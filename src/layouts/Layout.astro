@@ -88,9 +88,11 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   <meta name="darkreader-lock">
   <meta name="theme-color" content="#050B16">
   <script is:inline>
-    /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica */
+    /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica.
+       §35 R-DARK-2: Samsung Internet ricolora il sito anche se è già scuro: lì niente scritte a sfumatura */
     (function () {
       try {
+        if (/SamsungBrowser/i.test(navigator.userAgent)) document.documentElement.classList.add("samsung");
         var n = performance.getEntriesByType("navigation")[0], r = document.referrer;
         if ((n && n.type === "reload") || !r || r.indexOf(location.origin) !== 0) document.documentElement.classList.add("ld-now");
       } catch (e) {}
