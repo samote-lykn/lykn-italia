@@ -1,0 +1,29 @@
+---
+import Embed from "./Embed.astro";
+import { embedFor, platformOf } from "../lib/util.js";
+import { u } from "../lib/seo.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+interface Props { r: any; full?: boolean }
+const { full = false } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const r = L(Astro.props.r, lang);
+const H = full ? "h1" : "h2";
+---
+<article class="release">
+  <div class="cover-sq">
+    {r.coverUrl ? <img src={r.coverUrl} alt={r.imageAlt || t("rel.cover", { t: r.title })} width="300" height="300" loading={full ? "eager" : "lazy"}> : <span aria-hidden="true">♪</span>}
+  </div>
+  <div class="info">
+    <H>{full ? r.title : <a href={u(lp(lang, `/musica/${r.slug}/`))}>{r.title}</a>}</H>
+    <p class="muted">{r.type ? t(`type.${r.type}`) : ""}{r.date && <> · <time datetime={r.date.toISOString().slice(0, 10)}>{r.date.getFullYear()}</time></>}</p>
+    {r.description && <p lang={r.untranslated ? "it" : undefined}>{r.description}</p>}
+    {full && r.untranslated && <p class="untranslated">{t("untranslated")}</p>}
+    {r.spotifyUrl && embedFor(r.spotifyUrl) && <Embed url={r.spotifyUrl} title={r.title} />}
+    <div class="actions">
+      {r.spotifyUrl && !embedFor(r.spotifyUrl) && <a class="btn ghost" href={r.spotifyUrl} target="_blank" rel="noopener">{t("rel.listen", { p: "Spotify" })}</a>}
+      {r.youtubeUrl && <a class="btn ghost" href={r.youtubeUrl} target="_blank" rel="noopener">{t("rel.listen", { p: "YouTube" })}</a>}
+      {r.otherUrl && <a class="btn ghost" href={r.otherUrl} target="_blank" rel="noopener">{t("rel.listen", { p: platformOf(r.otherUrl) })}</a>}
+    </div>
+  </div>
+</article>

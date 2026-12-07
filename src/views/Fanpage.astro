@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Socials from "../components/Socials.astro";
+import Channels from "../components/Channels.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getSettings, getPages } from "../lib/data.js";
+import { breadcrumbs, bandChannels, memberChannels } from "../lib/seo.js";
+import { langOf, T } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const [settings, pages] = await Promise.all([getSettings(), getPages()]);
+const band = bandChannels(settings);
+// R-V17-8: i profili dei membri arrivano dalle loro pagine Bio (pannello admin), nell'ordine della biografia.
+const members = pages.filter((p) => p.type === "member").map((p) => [p.title, memberChannels(p)]).filter(([, l]) => l.length);
+const vars = { site: CONFIG.siteName, band: CONFIG.bandName };
+---
+<Layout title={t("fp.title")} description={t("fp.desc", vars)} path="/contatti/" jsonLd={[breadcrumbs([[t("fp.title"), "/contatti/"]], lang)]}>
+  <h1>{t("fp.title")}</h1>
+  <p set:html={t("fp.intro", vars)} />
+  {settings.contactEmail && <p>{t("fp.write")} <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></p>}
+  <h2 class="mt">{t("fp.follow")}</h2>
+  <Socials settings={settings} />
+  {band.length > 0 && (
+    <section class="official" aria-labelledby="official-title">
+      <h2 id="official-title">{t("fp.official")}</h2>
+      <p class="muted">{t("fp.officialText")}</p>
+      <h3 class="ch-name" translate="no">{CONFIG.bandName}</h3>
+      <Channels links={band} label={CONFIG.bandName} />
+      {members.length > 0 && (
+        <>
+          <h3 class="ch-group">{t("fp.members")}</h3>
+          <ul class="ch-members">
+            {members.map(([name, links]) => (
+              <li><strong translate="no">{name}</strong><Channels links={links} label={name} small /></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )}
+</Layout>

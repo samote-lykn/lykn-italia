@@ -1,0 +1,77 @@
+---
+// Cinema (spec §27.1): serie e film in cui compaiono i membri, con filtri per membro e per tipo (R-CIN-3/4/6).
+import Layout from "../layouts/Layout.astro";
+import ScreenCard from "../components/ScreenCard.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getScreen } from "../lib/data.js";
+import { breadcrumbs, abs, absImg, u } from "../lib/seo.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const list = await getScreen();
+const members = (CONFIG.people || []).filter(([id]: [string, string]) => id !== "lykn" && list.some((s) => (s.cast || []).some((c: any) => c.person === id)));
+const name = (id: string) => (CONFIG.people || []).find(([p]: [string, string]) => p === id)?.[1] || id;
+const src = (x = "") => (x.startsWith("/") ? abs(x) : absImg(x));
+const ld = {
+  "@context": "https://schema.org", "@type": "ItemList", name: t("cin.title"),
+  itemListElement: list.map((raw, i) => {
+    const s = L(raw, lang);
+    return {
+      "@type": "ListItem", position: i + 1,
+      item: {
+        "@type": s.kind === "film" ? "Movie" : "TVSeries", name: s.title, datePublished: s.date.toISOString().slice(0, 10),
+        ...(s.imageUrl && { image: src(s.imageUrl) }), ...(s.description && { description: s.description }),
+        actor: (s.cast || []).map((c: any) => ({ "@type": "PerformanceRole", actor: { "@type": "Person", name: name(c.person) }, ...(c.character && { characterName: c.character }) })),
+      },
+    };
+  }),
+};
+---
+<Layout title={t("cin.title")} description={t("cin.desc", { band: CONFIG.bandName })} path="/cinema/" jsonLd={[breadcrumbs([[t("cin.title"), "/cinema/"]], lang), ld]}>
+  <h1>{t("cin.title")}</h1>
+  <p>{t("cin.intro", { band: CONFIG.bandName })}</p>
+  {list.length ? (
+    <div data-screen>
+      <div class="sc-filters glass">
+        <fieldset class="chips"><legend class="sr-only">{t("cin.filterPeople")}</legend>
+          {members.map(([id, n]: [string, string]) => <label class="chip"><input type="checkbox" value={id} data-person><span translate="no">{n}</span></label>)}
+        </fieldset>
+        <div class="sc-kind" role="group" aria-label={t("cin.filterKind")}>
+          <button type="button" class="chip-btn" data-k="all" aria-pressed="true">{t("cin.all")}</button>
+          <button type="button" class="chip-btn" data-k="series" aria-pressed="false">{t("cin.series")}</button>
+          <button type="button" class="chip-btn" data-k="film" aria-pressed="false">{t("cin.film")}</button>
+        </div>
+        <p class="muted sc-count" aria-live="polite" data-count></p>
+      </div>
+      <div class="sc-grid">{list.map((s) => <ScreenCard s={s} />)}</div>
+      <p class="muted" data-none hidden>{t("cin.noMatch")}</p>
+    </div>
+  ) : <p class="muted">{t("cin.none")}</p>}
+</Layout>
+
+<script>
+  import { T, pageLang } from "../lib/i18n.js";
+  const t = T(pageLang());
+  const box = document.querySelector("[data-screen]");
+  if (box) {
+    const cards = [...box.querySelectorAll(".sc-card")];
+    let kind = "all";
+    const apply = () => {
+      const people = [...box.querySelectorAll("[data-person]:checked")].map((i) => i.value);
+      let n = 0;
+      for (const c of cards) {
+        const ok = (kind === "all" || c.dataset.kind === kind) && (!people.length || people.some((p) => c.dataset.people.split(" ").includes(p)));
+        c.hidden = !ok; if (ok) n++;
+      }
+      box.querySelector("[data-count]").textContent = t("cin.count", { n });
+      box.querySelector("[data-none]").hidden = n > 0;
+    };
+    box.addEventListener("change", apply);
+    box.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+      kind = b.dataset.k;
+      box.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      apply();
+    }));
+    apply();
+  }
+</script>

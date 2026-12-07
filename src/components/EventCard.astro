@@ -1,0 +1,50 @@
+---
+import { fmtDay, richText, icsFor, gcalFor, dayKey } from "../lib/util.js";
+import { evTz } from "../lib/tz.js";
+import { whenText } from "../lib/when.js";
+import { CONFIG } from "../../site.config.mjs";
+import { startOfToday } from "../lib/data.js";
+import { u } from "../lib/seo.js";
+import { langOf, lp, T, L, kindOf, KIND_KEY } from "../lib/i18n.js";
+interface Props { ev: any; full?: boolean; headingLevel?: "h1" | "h2" | "h3" }
+const { full = false, headingLevel = "h3" } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const ev = L(Astro.props.ev, lang);
+const H = headingLevel;
+// orari nel fuso del luogo (R-TZ-12); nel browser tz-view.js li porta nel fuso scelto
+const tz = evTz(ev);
+const { dd, mon } = fmtDay(ev.date, lang, tz);
+const upcoming = ev.date >= startOfToday() && ev.status !== "cancelled";
+const place = [ev.venue, ev.address, ev.city].filter(Boolean).join(", ");
+const href = u(lp(lang, `/eventi/${ev.slug}/`));
+const kind = kindOf(ev);
+// crepa disegnata al passaggio del mouse: due forme alternate
+const CRACKS = [
+  "M430 0 L410 40 L440 70 L415 110 L432 160 M410 40 L360 55 L320 48 M440 70 L500 82 L560 76 M415 110 L380 130",
+  "M120 160 L150 120 L118 90 L160 50 L140 0 M150 120 L210 130 L260 118 M160 50 L230 40 M118 90 L70 80",
+];
+const crack = CRACKS[(ev.id || "").length % 2];
+const people = (CONFIG.people || []).filter(([id]) => (ev.people || []).includes(id));
+// ricerca per titolo: funziona sia con il titolo italiano sia con quello inglese
+const searchTitle = [Astro.props.ev.title, Astro.props.ev.titleEn].filter(Boolean).join(" ");
+---
+<article class={`event ${kind}`} data-title={searchTitle} data-day={dayKey(ev.date, tz)} data-ts={ev.date.toISOString()} data-evtz={tz} data-notime={ev.noTime ? "" : undefined} data-people={(ev.people || []).join(",")}>
+  <svg class="crack" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><path d={crack} /></svg>
+  <time class="date" datetime={ev.date.toISOString()}><span>{dd}</span><small>{mon}</small></time>
+  <div class="info">
+    <span class="kind">{t(KIND_KEY[kind])}</span>
+    <H class="ev-title">{full ? ev.title : <a href={href}>{ev.title}</a>}{ev.status === "cancelled" && <span class="badge">{t("status.cancelled")}</span>}{ev.status === "postponed" && <span class="badge">{t("status.postponed")}</span>}</H>
+    <p class="muted"><span data-when={ev.date.toISOString()} data-evtz={tz} data-full={full ? "" : undefined} data-notime={ev.noTime ? "" : undefined}>{whenText(ev.date, tz, tz, lang, full, ev.noTime)}</span>{place && <><br>{place}</>}</p>
+    {people.length > 0 && <ul class="people" aria-label={t("people")}>{people.map(([id, name]) => <li class={id === "lykn" ? "group" : ""}>{name}</li>)}</ul>}
+    {full && ev.imageUrl && <img class="cover" src={ev.imageUrl} alt={ev.imageAlt || ev.title} width="1200" height="630" fetchpriority="high">}
+    {full && ev.description && <div lang={ev.untranslated ? "it" : undefined}><Fragment set:html={richText(ev.description)} /></div>}
+    {full && ev.untranslated && <p class="untranslated">{t("untranslated")}</p>}
+    <div class="actions">
+      {upcoming && ev.ticketUrl && <a class="btn" href={ev.ticketUrl} target="_blank" rel="noopener">{kind === "fanclub" ? t("btn.join") : t("btn.tickets")}</a>}
+      {upcoming && <a class="btn ghost" href={icsFor(ev)} download={`${ev.slug}.ics`}>{t("btn.addCal")}</a>}
+      {upcoming && <a class="btn ghost" href={gcalFor(ev)} target="_blank" rel="noopener">Google Calendar</a>}
+      {!full && <a class="btn ghost" href={href}>{t("btn.detailsComments")}</a>}
+    </div>
+  </div>
+</article>

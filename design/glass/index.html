@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vetro: tre varianti a confronto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --abisso: #04080A; --lastra: #0C1A1E; --bordo: rgba(190,235,240,.22); --ghiaccio: #8FE3E8; --testo: #EEF6F7; --muto: #9FB3B7; }
+  html, body { margin: 0; height: 100%; background: var(--abisso); color: var(--testo); font-family: "Instrument Sans", system-ui, sans-serif; color-scheme: dark; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--bordo); background: var(--lastra); }
+  h1 { margin: 0; font: 700 .9rem "Unbounded", sans-serif; letter-spacing: .08em; }
+  [role="tablist"] { display: flex; gap: 6px; }
+  [role="tab"] { font: 600 .9rem inherit; font-family: inherit; color: var(--muto); background: none; border: 1px solid var(--bordo); border-radius: 99px; padding: 7px 14px; cursor: pointer; }
+  [role="tab"][aria-selected="true"] { color: var(--abisso); background: var(--ghiaccio); border-color: var(--ghiaccio); }
+  [role="tab"]:focus-visible, .again:focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 2px; }
+  .info { flex: 1 1 320px; margin: 0; color: var(--muto); font-size: .9rem; }
+  .info b { color: var(--testo); }
+  .again { font: inherit; color: var(--testo); background: none; border: 1px solid var(--bordo); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vetro · 3 varianti</h1>
+  <div role="tablist" aria-label="Varianti">
+    <button role="tab" aria-selected="true" data-src="a-css.html" data-info="<b>A · CSS e SVG</b>: nessuna libreria, circa 10 KB. La lastra si crepa dal punto colpito e le schegge volano verso di te in 3D, alcune restano sospese intorno al titolo. Funziona ovunque.">A · CSS</button>
+    <button role="tab" aria-selected="false" data-src="b-shader.html" data-info="<b>B · Shader</b>: WebGL puro, circa 12 KB. Vetro appannato con gocce che scivolano e rifrangono le luci; il primo colpo crepa la lastra con aberrazione cromatica, il secondo la fa cadere.">B · Shader</button>
+    <button role="tab" aria-selected="false" data-src="c-three.html" data-info="<b>C · 3D</b>: Three.js, circa 170 KB in più (solo nell'hero). Vetro vero con spessore, rifrazione e riflessi iridescenti; esplosione al rallentatore, schegge sospese e, al tocco, la lastra si ricompone.">C · 3D</button>
+  </div>
+  <p class="info" aria-live="polite"></p>
+  <button class="again" type="button">↻ Ricomincia</button>
+</header>
+<iframe title="Anteprima della variante" src="a-css.html"></iframe>
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const frame = document.querySelector("iframe");
+  const info = document.querySelector(".info");
+  function pick(t) {
+    tabs.forEach((b) => b.setAttribute("aria-selected", b === t));
+    info.innerHTML = t.dataset.info;
+    frame.src = t.dataset.src;
+    history.replaceState(null, "", "#" + t.dataset.src.charAt(0));
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => pick(t)));
+  document.querySelector(".again").addEventListener("click", () => frame.contentWindow.location.reload());
+  pick(tabs.find((t) => t.dataset.src[0] === location.hash.slice(1)) || tabs[0]);
+</script>
+</body>
+</html>

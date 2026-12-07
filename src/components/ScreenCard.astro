@@ -1,0 +1,38 @@
+---
+// Scheda di una serie o di un film (spec §27.1, R-CIN-3). person: nella Bio di un membro si mostra solo il suo personaggio.
+import { CONFIG } from "../../site.config.mjs";
+import { u } from "../lib/seo.js";
+import { langOf, T, L } from "../lib/i18n.js";
+interface Props { s: any; level?: 2 | 3; person?: string }
+const { s: raw, level = 2, person } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const s = L(raw, lang);
+const name = (id: string) => (CONFIG.people || []).find(([p]: [string, string]) => p === id)?.[1] || id;
+const src = (x = "") => (x.startsWith("/") ? u(x) : x);
+const soon = s.date > new Date();
+const cast = (s.cast || []).filter((c: any) => !person || c.person === person);
+const H = level === 3 ? "h3" : "h2";
+---
+<article class="sc-card glass" data-kind={s.kind === "film" ? "film" : "series"} data-people={(s.cast || []).map((c: any) => c.person).join(" ")}>
+  <div class="sc-poster">
+    {s.imageUrl ? <img src={src(s.imageUrl)} alt={s.imageAlt || ""} loading="lazy" decoding="async" width="400" height="600" /> : <span class="sc-ph" aria-hidden="true">{s.kind === "film" ? "🎬" : "📺"}</span>}
+    {soon && <span class="sc-soon">{t("cin.soon")}</span>}
+  </div>
+  <div class="sc-body">
+    <p class="sc-meta"><span class="badge">{s.kind === "film" ? t("cin.film") : t("cin.series")}</span> <time datetime={s.date.toISOString().slice(0, 10)}>{s.date.getFullYear()}</time></p>
+    <H class="sc-title">{s.title}</H>
+    {s.description && !person && <p class="sc-desc">{s.description}</p>}
+    <ul class="sc-cast">
+      {cast.map((c: any) => (
+        <li><strong translate="no">{name(c.person)}</strong>{c.character && <> {t("cin.as")} <em>{c.character}</em></>}{c.episodes && <span class="muted"> · {c.episodes}</span>}</li>
+      ))}
+    </ul>
+    {(s.platforms || []).length > 0 && (
+      <p class="sc-watch">
+        <span class="sr-only">{t("cin.watch")}:</span>
+        {s.platforms.map((p: any) => <a class="btn ghost small" href={p.url} target="_blank" rel="noopener">{p.label || t("cin.watch")} <span aria-hidden="true">↗</span></a>)}
+      </p>
+    )}
+  </div>
+</article>

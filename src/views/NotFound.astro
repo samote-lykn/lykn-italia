@@ -1,0 +1,46 @@
+---
+// Pagina 404 (spec §29.2): una sola per italiano e inglese (GitHub Pages ne serve una sola).
+// Grande "404" cromato, frase in tutte e due le lingue, home e card delle sole sezioni accese (§28).
+import Layout from "../layouts/Layout.astro";
+import { u } from "../lib/seo.js";
+import { T, lp } from "../lib/i18n.js";
+import { getSettings } from "../lib/data.js";
+import { isOn } from "../lib/sections.js";
+import { ico } from "../lib/icons.js";
+const it = T("it"), en = T("en");
+const settings = await getSettings();
+// [sezione, percorso, chiave del nome, icona]
+const CARDS: [string, string, string, string][] = [
+  ["events", "/eventi/", "nav.live", "cal"],
+  ["board", "/fan/", "nav.board", "heart"],
+  ["bio", "/bio/", "", "star"],
+  ["video", "/video/", "nav.video", "play"],
+  ["music", "/musica/", "nav.music", "music"],
+  ["cinema", "/cinema/", "nav.cinema", "film"],
+  ["photocard", "/photocard/", "nav.photocard", "card"],
+  ["news", "/news/", "nav.news", "news"],
+  ["fanpage", "/contatti/", "nav.fanpage", "users"],
+];
+const cards = CARDS.filter(([k]) => isOn(settings, k));
+---
+<Layout title={`${it("nf.title")} · ${en("nf.title")}`} path="/404/" noindex noAlternate>
+  <section class="nf">
+    <p class="nf-num" aria-hidden="true">404</p>
+    <h1>{it("nf.lost")}</h1>
+    <p class="nf-en" lang="en">{en("nf.lost")}</p>
+    <p class="nf-actions">
+      <a class="btn" href={u("/")}>{it("nf.home")}</a>
+      <a class="btn ghost" href={u(lp("en", "/"))} lang="en">{en("nf.home")} (English)</a>
+    </p>
+    {cards.length > 0 && (
+      <nav class="nf-go" aria-labelledby="nf-go">
+        <h2 id="nf-go">{it("nf.go")} <span lang="en" class="muted">· {en("nf.go")}</span></h2>
+        <ul>
+          {cards.map(([, h, k, i]) => (
+            <li><a class="glass" href={u(h)}><Fragment set:html={ico(i)} /><span translate={k ? undefined : "no"}>{k ? it(k) : "LYKN"}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </section>
+</Layout>

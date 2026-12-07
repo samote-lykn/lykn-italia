@@ -1,0 +1,81 @@
+---
+import Layout from "../layouts/Layout.astro";
+import EventCard from "../components/EventCard.astro";
+import TzPicker from "../components/TzPicker.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getSettings, getEvents, startOfToday } from "../lib/data.js";
+import { musicEvent, breadcrumbs } from "../lib/seo.js";
+import { langOf, T, L } from "../lib/i18n.js";
+
+const lang = langOf(Astro);
+const t = T(lang);
+const [settings, events] = await Promise.all([getSettings(), getEvents()]);
+const today = startOfToday();
+const up = events.filter((e) => e.date >= today);
+const past = events.filter((e) => e.date < today).reverse();
+const cities = [...new Set(up.map((e) => e.city).filter(Boolean))].slice(0, 4).join(", ");
+const band = CONFIG.bandName;
+---
+<Layout
+  title={t("events.title")}
+  description={up.length ? t("events.desc", { band, cities: cities ? ` (${cities})` : "" }) : t("events.descNone", { band })}
+  path="/eventi/"
+  jsonLd={[breadcrumbs([[t("nav.live"), "/eventi/"]], lang), ...up.map((e) => musicEvent(L(e, lang), settings, lang))]}
+>
+  <h1>{t("events.h1")}</h1>
+
+  <!-- Filtri (§16.3, R-V17-13): settimana da scorrere, persone e fuso; titolo e giorno preciso in "Altri filtri".
+       Funzionano nel browser sugli eventi già nella pagina; senza JS resta l'elenco completo. -->
+  <form class="filters" role="search" aria-label={t("f.label")} data-filters hidden>
+    <div class="wk">
+      <p class="wk-label" data-week-label aria-live="polite"></p>
+      <div class="wk-row">
+        <button type="button" class="cal-arrow" data-wk="-1" aria-label={t("f.prevWeek")}>‹</button>
+        <div class="wk-days" role="group" aria-label={t("f.week")} data-week-days></div>
+        <button type="button" class="cal-arrow" data-wk="1" aria-label={t("f.nextWeek")}>›</button>
+      </div>
+    </div>
+    <div class="f-row2">
+      <fieldset class="chips">
+        <legend class="sr-only">{t("people")}</legend>
+        {(CONFIG.people || []).map(([id, name]) => (
+          <label class="chip"><input type="checkbox" name="persone" value={id}><span>{name}</span></label>
+        ))}
+      </fieldset>
+      <TzPicker />
+    </div>
+    <div class="filters-row end">
+      <p class="filter-count" role="status" aria-live="polite"></p>
+      <span class="f-actions">
+        <button class="btn ghost" type="button" data-more aria-haspopup="dialog">{t("f.more")} <span class="f-badge" data-more-n hidden></span></button>
+        <button class="btn ghost" type="button" data-reset>{t("f.reset")}</button>
+      </span>
+    </div>
+    <dialog class="f-modal" data-more-dialog aria-labelledby="fm-title">
+      <div class="fm-in">
+        <div class="fm-head"><h2 id="fm-title">{t("f.more")}</h2><button type="button" class="cal-arrow" data-more-close aria-label={t("f.close")}>×</button></div>
+        <label>{t("f.title")}<input type="search" name="q" placeholder={t("f.search")} autocomplete="off"></label>
+        <label>{t("f.day")}<input type="date" name="giorno"></label>
+        <div class="actions"><button type="button" class="btn" data-more-close>{t("f.apply")}</button></div>
+      </div>
+    </dialog>
+  </form>
+
+  <div data-group>
+    {up.length ? up.map((ev) => <EventCard ev={ev} headingLevel="h2" />) : <p class="muted" data-none>{t("events.none")}</p>}
+  </div>
+  {past.length > 0 && (
+    <section class="past" data-group>
+      <h2 class="mt">{t("events.past")}</h2>
+      {past.map((ev) => <EventCard ev={ev} headingLevel="h3" />)}
+    </section>
+  )}
+  <div class="no-results" hidden>
+    <p>{t("events.noResults")}</p>
+    <button class="btn ghost" type="button" data-reset>{t("f.reset")}</button>
+  </div>
+</Layout>
+
+<script>
+  import "../scripts/events-filter.js";
+</script>

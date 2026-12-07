@@ -1,0 +1,18 @@
+---
+import Embed from "./Embed.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { langOf, L, T } from "../lib/i18n.js";
+interface Props { v: any; level?: 2 | 3 }
+const lang = langOf(Astro);
+const t = T(lang);
+const v = L(Astro.props.v, lang);
+const H = Astro.props.level === 2 ? "h2" : "h3"; // nella pagina Video i titoli vengono subito dopo l'h1
+// D49: le persone presenti nel video si vedono come piccole etichette sotto il titolo
+const people = (CONFIG.people || []).filter(([id]) => (v.people || []).includes(id));
+---
+<article class="video">
+  <Embed url={v.url} title={v.title} />
+  <H class="video-title">{v.title}</H>
+  {people.length > 0 && <ul class="people" aria-label={t("people")}>{people.map(([id, name]) => <li class={id === "lykn" ? "group" : ""}>{name}</li>)}</ul>}
+  {v.description && <p class="muted" lang={v.untranslated ? "it" : undefined}>{v.description}</p>}
+</article>

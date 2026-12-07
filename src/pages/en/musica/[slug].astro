@@ -1,0 +1,9 @@
+---
+// Pagina sottile: il contenuto sta nella vista condivisa tra italiano e inglese (spec §18). Stesso slug nelle due lingue (R-I18N-11).
+import View from "../../../views/Release.astro";
+import { getReleases } from "../../../lib/data.js";
+export async function getStaticPaths() {
+  return (await getReleases()).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+---
+<View r={Astro.props.r} />

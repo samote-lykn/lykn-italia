@@ -1,0 +1,36 @@
+---
+// Mosaico dei messaggi LYKNYOU (spec §21.3): foglietti sparsi, 50 alla volta, clic = messaggio ingrandito.
+// I messaggi arrivano nel browser (wall.js); qui ci sono solo la struttura e l'elenco di partenza dei destinatari.
+import { langOf, T } from "../lib/i18n.js";
+interface Props { recipients: { id: string; name: string; color: string; hidden?: boolean }[] }
+const t = T(langOf(Astro));
+const { recipients } = Astro.props;
+---
+<section class="wall" aria-labelledby="wall-title" data-wall data-recipients={JSON.stringify(recipients)}>
+  <h2 id="wall-title" class="split">{t("board.mosaic")}</h2>
+  <ul class="notes" role="list"><li class="note-empty muted">{t("c.loading")}</li></ul>
+  <p class="wall-more">
+    <button type="button" class="btn ghost" data-more hidden>{t("w.more")}</button>
+    <span class="muted" data-end hidden>{t("w.end")}</span>
+  </p>
+  <noscript><p class="muted">{t("c.nojs")}</p></noscript>
+
+  <dialog class="note-dialog" aria-labelledby="note-dialog-title">
+    <div class="note-big">
+      <p class="note-to" id="note-dialog-title"></p>
+      <p class="note-text"></p>
+      <p class="note-from"></p>
+      <p class="note-meta muted"></p>
+    </div>
+    <div class="note-nav">
+      <button type="button" class="btn ghost" data-prev aria-label={t("w.prev")}>‹</button>
+      <span class="muted" data-pos></span>
+      <button type="button" class="btn ghost" data-next aria-label={t("w.next")}>›</button>
+      <button type="button" class="btn" data-close>{t("w.close")}</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import "../scripts/wall.js";
+</script>

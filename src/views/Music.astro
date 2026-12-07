@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Timeline from "../components/Timeline.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getReleases } from "../lib/data.js";
+import { breadcrumbs, bandChannels, u } from "../lib/seo.js";
+import { ROME } from "../lib/tz.js";
+import { getSettings } from "../lib/data.js";
+import Embed from "../components/Embed.astro";
+import { langOf, lp, T, L, LOCALE } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const [releases, settings] = await Promise.all([getReleases(), getSettings()]);
+const spotify = bandChannels(settings).find(([k]) => k === "spotify")?.[2];
+const spotifyTitle = t("music.spotify", { band: CONFIG.bandName });
+// Timeline delle uscite (spec §25.2, R-DISC-1/2, D57): dall'ultima in alto alla prima in fondo.
+// La card porta a Spotify (o YouTube); se ci sono entrambi compaiono due pulsanti.
+const month = new Intl.DateTimeFormat(LOCALE[lang], { month: "short", year: "numeric", timeZone: ROME });
+const items = releases.filter((r) => r.date).map((raw) => {
+  const r = L(raw, lang);
+  const page = u(lp(lang, `/musica/${r.slug}/`));
+  const listen = r.spotifyUrl || r.youtubeUrl || r.otherUrl;
+  const actions: [string, string, boolean?][] = [];
+  if (r.spotifyUrl) actions.push([t("rel.listen", { p: "Spotify" }), r.spotifyUrl, true]);
+  if (r.youtubeUrl) actions.push([t("rel.listen", { p: "YouTube" }), r.youtubeUrl, !r.spotifyUrl]);
+  actions.push([t("rel.details"), page]);
+  return {
+    key: r.id, date: r.date, label: month.format(r.date).replace(".", ""), title: r.title, href: listen || page,
+    sub: [r.type ? t(`type.${r.type}`) : "", String(r.date.getFullYear())].filter(Boolean).join(" · "),
+    text: r.description, img: r.coverUrl || "", imgAlt: r.imageAlt || t("rel.cover", { t: r.title }), actions, lang: r.untranslated ? "it" : undefined,
+  };
+});
+---
+<Layout title={t("music.title")} description={t("music.desc", { band: CONFIG.bandName })} path="/musica/" jsonLd={[breadcrumbs([[t("music.title"), "/musica/"]], lang)]}>
+  <h1>{t("music.title")}</h1>
+  {spotify && (
+    <section class="artist" aria-label={spotifyTitle}>
+      <Embed url={spotify} title={spotifyTitle} />
+      <p class="more"><a href={spotify} target="_blank" rel="noopener">{spotifyTitle}</a></p>
+    </section>
+  )}
+  {items.length ? (
+    <section aria-labelledby="disc-title" class="disc">
+      <h2 id="disc-title" class="sr-only">{t("music.timeline")}</h2>
+      <p class="muted disc-intro">{t("music.timeline")}</p>
+      <Timeline items={items} label={t("music.timeline")} level={3} />
+    </section>
+  ) : <p class="muted">{t("music.none")}</p>}
+</Layout>

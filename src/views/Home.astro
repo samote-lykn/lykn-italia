@@ -1,0 +1,179 @@
+---
+// Home "Notte azzurra" (spec §17.5): testata, calendario, prossimo live, nastro del motto, membri, video e news, bacheca.
+import Layout from "../layouts/Layout.astro";
+import { langOf, lp, T, L, kindOf, KIND_KEY } from "../lib/i18n.js";
+import VideoCard from "../components/VideoCard.astro";
+import PostCard from "../components/PostCard.astro";
+import Calendar from "../components/Calendar.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getSettings, getEvents, getVideos, getPosts, getPages, startOfToday } from "../lib/data.js";
+import { musicGroup, musicEvent, website, u } from "../lib/seo.js";
+import { fmtDateShort, TINTS } from "../lib/util.js";
+import { evTz } from "../lib/tz.js";
+import { whenText } from "../lib/when.js";
+import TzPicker from "../components/TzPicker.astro";
+import { isOn } from "../lib/sections.js";
+
+const lang = langOf(Astro);
+const t = T(lang);
+const [settings, events, videos, posts, pages] = await Promise.all([getSettings(), getEvents(), getVideos(), getPosts(), getPages()]);
+// §28: i blocchi delle sezioni spente non compaiono
+const evOn = isOn(settings, "events"), boardOn = isOn(settings, "board");
+const upcoming = events.filter((e) => e.date >= startOfToday() && e.status !== "cancelled");
+const next = L(upcoming[0], lang);
+const members = pages.filter((p) => p.type === "member").map((p) => L(p, lang));
+const nextKind = next ? kindOf(next) : "concert";
+const nextPlace = next ? [next.venue, next.city].filter(Boolean).join(", ") : "";
+const nextPeople = next ? (CONFIG.people || []).filter(([id]) => (next.people || []).includes(id)) : [];
+const left = next ? Math.max(0, next.date.getTime() - Date.now()) : 0;
+// §30 R-NT-7: senza orario contano solo i giorni che mancano al giorno dell'evento (la data è salvata a mezzogiorno)
+const ntDays = next?.noTime ? Math.max(0, Math.ceil((next.date.getTime() - 12 * 3600000 - Date.now()) / 86400000)) : 0;
+// §30 R-NT-13: evento senza orario che è oggi → "Oggi" invece di "00 giorni"
+const today = !!next?.noTime && ntDays === 0;
+const dd = next?.noTime ? ntDays : Math.floor(left / 86400000), hh = Math.floor((left % 86400000) / 3600000), mm = Math.floor((left % 3600000) / 60000);
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// frammenti di vetro della versione statica (senza 3D): posizione, larghezza, profondità, rotazione, forma
+const SHARDS = [
+  { x: 8, y: 16, w: 140, z: 80, r: -18, p: "0 0, 100% 30%, 40% 100%" },
+  { x: 80, y: 12, w: 100, z: 200, r: 22, p: "20% 0, 100% 60%, 0 100%" },
+  { x: 85, y: 58, w: 160, z: 50, r: 8, p: "0 20%, 100% 0, 70% 100%, 10% 80%" },
+  { x: 5, y: 66, w: 110, z: 150, r: 35, p: "50% 0, 100% 100%, 0 70%" },
+  { x: 30, y: 7, w: 64, z: 240, r: -40, p: "0 0, 100% 50%, 30% 100%" },
+  { x: 66, y: 78, w: 84, z: 130, r: 60, p: "0 30%, 80% 0, 100% 100%" },
+  { x: 46, y: 84, w: 50, z: 280, r: -12, p: "10% 0, 100% 40%, 0 100%" },
+  { x: 18, y: 40, w: 56, z: 220, r: 18, p: "20% 0, 100% 60%, 0 100%" },
+  { x: 72, y: 36, w: 70, z: 170, r: -28, p: "0 0, 100% 50%, 30% 100%" },
+];
+// frasi che salgono nell'invito alla bacheca: spunti, non messaggi veri
+const BUBBLES = t("bubbles") as unknown as string[];
+const vars = { band: CONFIG.bandName, site: CONFIG.siteName };
+const ribbon = `<span class="out">${CONFIG.motto[0].replace(/\.$/, "")}</span><span class="star">✦</span><span class="fill">${CONFIG.motto[1].replace(/!$/, "")}</span><span class="star">✦</span>`;
+---
+<Layout path="/" jsonLd={[website(settings, lang), musicGroup(settings, members, lang), ...upcoming.slice(0, 5).map((e) => musicEvent(L(e, lang), settings, lang))]}>
+  <!-- 1. Testata -->
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <canvas class="hero-gl" aria-hidden="true"></canvas>
+    <div class="hero-static" aria-hidden="true">
+      {SHARDS.map((s, i) => <span class="fs" style={`--x:${s.x}%;--y:${s.y}%;--w:${s.w}px;--z:${s.z}px;--r:${s.r}deg;--poly:polygon(${s.p});--dl:${-i * 1.1}s`}></span>)}
+    </div>
+    <canvas class="hero-rain" aria-hidden="true"></canvas>
+    <div class="hero-flash" aria-hidden="true"></div>
+    <div class="hero-title">
+      <p class="hero-eyebrow" aria-hidden="true">{t("hero.eyebrow")}</p>
+      <h1 id="hero-title"><span data-hero-name translate="no" aria-hidden="true">{CONFIG.bandName}</span><span class="sr-only">{t("hero.sr", vars)}</span></h1>
+    </div>
+    <div class="hero-foot">
+      <p class="motto">{CONFIG.motto[0]} <strong>{CONFIG.motto[1]}</strong></p>
+      {next && (
+        <div class={next.noTime ? "countdown notime" : "countdown"} data-countdown={next.date.toISOString()} data-notime={next.noTime ? "" : undefined}>
+          <span class="lbl">{t("hero.next")}<br><a href={u(lp(lang, `/eventi/${next.slug}/`))}>{next.city || next.title}, <span data-ts={next.date.toISOString()} data-tsfmt="short" data-evtz={evTz(next)} data-notime={next.noTime ? "" : undefined}>{fmtDateShort(next.date, lang, evTz(next))}</span></a></span>
+          <span class="u"><b data-d data-today={t("cd.today")}>{today ? t("cd.today") : pad(dd)}</b><small data-dl data-one={t("day")} data-many={t("cd.days")} hidden={today}>{dd === 1 ? t("day") : t("cd.days")}</small></span>
+          {next.noTime ? <span class="u nt"><small>{t("cd.notime")}</small></span> : (
+            <>
+              <span class="u"><b data-h>{pad(hh)}</b><small>{t("cd.hours")}</small></span>
+              <span class="u"><b data-m>{pad(mm)}</b><small>{t("cd.min")}</small></span>
+            </>
+          )}
+        </div>
+      )}
+      <button class="hero-hint" type="button" hidden>{t("hero.hint")}</button>
+    </div>
+    <span class="scroll-cue" aria-hidden="true"></span>
+  </section>
+
+  <!-- 2. Calendario -->
+  {evOn && <Calendar events={events} pages={pages} />}
+
+  <!-- 3. Prossimo live -->
+  {evOn && (
+  <section class="home-block" aria-labelledby="next-title">
+    <p class="kicker reveal">{t("next.kicker")}</p>
+    <h2 id="next-title" class="sr-only">{t("next.kicker")}</h2>
+    {next && <TzPicker />}
+    {next ? (
+      <article class={`glass next ${nextKind} reveal`}>
+        <div class="l">
+          <span class="kind">{t(KIND_KEY[nextKind])}</span>
+          <h3><a href={u(lp(lang, `/eventi/${next.slug}/`))}>{next.title}</a></h3>
+          <p class="when"><span data-when={next.date.toISOString()} data-evtz={evTz(next)} data-notime={next.noTime ? "" : undefined}>{whenText(next.date, evTz(next), evTz(next), lang, false, next.noTime)}</span>{nextPlace && <><br>{nextPlace}</>}</p>
+          {nextPeople.length > 0 && <ul class="people" aria-label={t("people")}>{nextPeople.map(([id, name]) => <li class={id === "lykn" ? "group" : ""}>{name}</li>)}</ul>}
+          <div class="actions">
+            {next.ticketUrl && <a class="btn" href={next.ticketUrl} target="_blank" rel="noopener">{nextKind === "fanclub" ? t("btn.join") : t("btn.tickets")}</a>}
+            <a class="btn ghost" href={u(lp(lang, `/eventi/${next.slug}/`))}>{t("btn.details")}</a>
+            <a class="btn ghost" href={u(lp(lang, "/eventi/"))}>{t("btn.allDates")}</a>
+          </div>
+        </div>
+        <div class="r" aria-hidden="true"><div class={today ? "ring today" : "ring"}><b data-days data-today={t("cd.today")}>{today ? t("cd.today") : dd}</b><small data-dl data-one={t("day")} data-many={t("days")} hidden={today}>{dd === 1 ? t("day") : t("days")}</small></div></div>
+      </article>
+    ) : (
+      <div class="glass empty-next reveal">
+        <p>{t("next.none")}</p>
+        <a class="btn ghost" href={u(lp(lang, "/eventi/"))}>{t("btn.pastDates")}</a>
+      </div>
+    )}
+  </section>
+  )}
+
+  <!-- 4. Nastro del motto -->
+  <div class="ribbon" aria-hidden="true">
+    <div class="track" set:html={ribbon.repeat(6)} />
+    <div class="track" set:html={ribbon.repeat(6)} />
+  </div>
+
+  <!-- 5. I membri -->
+  {members.length > 0 && (
+    <section class="home-block center" aria-labelledby="members-title">
+      <p class="kicker reveal">{t("members.kicker")}</p>
+      <h2 id="members-title" class="split" set:html={t("members.title")} />
+      <ul class="members float-row">
+        {members.map((m, i) => (
+          <li class="reveal" style={`--n:${i};--dl:${i * 0.08}s`}><a class="holo-card" data-tilt href={u(lp(lang, `/bio/${m.slug}/`))} style={`--tint:${TINTS[m.color] || TINTS.default}`}>
+            <span class="ph">{m.imageUrl ? <img src={m.imageUrl} alt="" width="200" height="260" loading="lazy"> : <span aria-hidden="true">{m.title[0] || "?"}</span>}</span>
+            <span class="txt"><strong>{m.title}</strong><span class="r">{m.role || ""}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- 6. Ultimo video e news -->
+  {(videos[0] || posts.length > 0) && (
+    <section class="home-block" aria-labelledby="latest-title">
+      <p class="kicker reveal">{t("latest.kicker")}</p>
+      <h2 id="latest-title" class="split" set:html={t("latest.title")} />
+      <div class="duo">
+        {videos[0] && <div class="reveal"><VideoCard v={videos[0]} /><p class="more"><a href={u(lp(lang, "/video/"))}>{t("allVideos")}</a></p></div>}
+        {posts.length > 0 && (
+          <div class="reveal" style="--dl:.12s">
+            <div class="news-stack">{posts.slice(0, 2).map((p) => <PostCard p={p} />)}</div>
+            <p class="more"><a href={u(lp(lang, "/news/"))}>{t("allNews")}</a></p>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- 7. Invito alla bacheca -->
+  {boardOn && (
+  <section class="home-block" aria-labelledby="board-title">
+    <div class="glass board reveal">
+      <div>
+        <p class="kicker">{t("board.kicker")}</p>
+        <h2 id="board-title" class="split" set:html={t("board.title")} />
+        <p>{t("board.text", vars)}</p>
+        <a class="btn" href={u(lp(lang, "/fan/#scrivi"))}>{t("board.cta")}</a>
+      </div>
+      <!-- bolle che salgono (concept-v2): nel browser diventano gli ultimi messaggi veri della bacheca (bubbles.js) -->
+      <div class="bubbles" aria-hidden="true" data-bubbles>
+        {BUBBLES.map((t, i) => <span class="bub" style={`--x:${[4, 26, 10, 32, 16][i]}%;--d:${-i * 2.5}s`}>{t}</span>)}
+      </div>
+    </div>
+  </section>
+  )}
+</Layout>
+
+<script>
+  import "../scripts/hero.js";
+  import "../scripts/bubbles.js";
+</script>

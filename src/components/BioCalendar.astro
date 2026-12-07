@@ -1,0 +1,34 @@
+---
+// Calendario nella Bio (spec §25.1, R-BIO-4, D54): eventi della persona + eventi di gruppo LYKN,
+// mese per volta, e sotto la lista dei prossimi.
+import Calendar from "./Calendar.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { startOfToday } from "../lib/data.js";
+import { evTz } from "../lib/tz.js";
+import { whenText } from "../lib/when.js";
+import { u } from "../lib/seo.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+interface Props { events: any[]; pages: any[]; person?: string; name: string }
+const { events, pages, person, name } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const GROUP = "lykn";
+const mine = events.filter((e) => (e.people || []).includes(GROUP) || (person && (e.people || []).includes(person)));
+const next = mine.filter((e) => e.date >= startOfToday() && e.status !== "cancelled").slice(0, 5).map((e) => L(e, lang));
+const people = CONFIG.people || [];
+---
+<Calendar events={mine} pages={pages} kicker={t("bio.calKicker")} title={t("bio.calTitle", { name })} note={person ? t("bio.calNote", { name }) : t("bio.calNoteBand")} />
+<div class="bio-next glass reveal">
+  <h3>{t("bio.next")}</h3>
+  {next.length ? (
+    <ul class="next-list">
+      {next.map((e) => (
+        <li>
+          <a href={u(lp(lang, `/eventi/${e.slug}/`))}>{e.title}</a>
+          <span class="muted"><span data-when={e.date.toISOString()} data-evtz={evTz(e)} data-notime={e.noTime ? "" : undefined}>{whenText(e.date, evTz(e), evTz(e), lang, false, e.noTime)}</span>{e.city ? ` · ${e.city}` : ""}</span>
+          {(e.people || []).length > 0 && <span class="people-inline">{e.people.map((p: string) => people.find(([id]: [string, string]) => id === p)?.[1] || p).join(", ")}</span>}
+        </li>
+      ))}
+    </ul>
+  ) : <p class="muted">{t("bio.noNext")}</p>}
+</div>

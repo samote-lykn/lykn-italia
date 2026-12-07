@@ -1,0 +1,42 @@
+---
+// Form commenti in HTML; il JS (site.js) invia i messaggi e carica quelli approvati.
+// Un solo filo per evento/news, condiviso tra italiano e inglese (D32).
+import { langOf, T, countries } from "../lib/i18n.js";
+// wall: modulo della bacheca LYKNYOU (§21.4) con DA e A; i messaggi li mostra il mosaico, non questo blocco.
+interface Props { target: string; title?: string; wall?: boolean; recipients?: { id: string; name: string; hidden?: boolean }[]; anchor?: string }
+const lang = langOf(Astro);
+const t = T(lang);
+const list = countries(lang);
+const top = ["IT", "TH"].map((c) => list.find(([k]) => k === c)).filter(Boolean);
+const { target, title = t("c.title"), wall = false, recipients = [], anchor } = Astro.props;
+const id = "c-" + target.replace(/[^a-z0-9]/gi, "-");
+---
+<section class="comments-block" data-comments={target} aria-labelledby={id} id={anchor}>
+  <h2 id={id}>{title}</h2>
+  <form class="comment-form" novalidate>
+    <label for={`${id}-name`}>{wall ? t("w.from") : t("c.name")} <span class="muted">{t("c.optional")}</span></label>
+    <input id={`${id}-name`} name="name" maxlength="40" autocomplete="nickname" placeholder={t("c.namePh")}>
+    {wall && (
+      <>
+        <label for={`${id}-to`}>{t("w.to")} <span class="muted">({t("w.toLabel").toLowerCase()})</span></label>
+        <select id={`${id}-to`} name="to" required data-recipients>
+          {recipients.filter((r) => !r.hidden).map((r, i) => <option value={r.id} selected={i === 0}>{r.name}</option>)}
+        </select>
+      </>
+    )}
+    <label for={`${id}-country`}>{t("c.country")} <span class="muted">{t("c.optional")}</span></label>
+    <select id={`${id}-country`} name="country" autocomplete="country">
+      <option value="">{t("c.countryNone")}</option>
+      {top.map(([code, name]) => <option value={code}>{name}</option>)}
+      <option disabled>──────────</option>
+      {list.map(([code, name]) => <option value={code}>{name}</option>)}
+    </select>
+    <label for={`${id}-text`}>{t("c.msg")}</label>
+    <textarea id={`${id}-text`} name="text" required minlength="2" maxlength="1000" rows="3" placeholder={t("c.msgPh")}></textarea>
+    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn">{t("c.send")}</button>
+    <p class="form-msg muted" role="status" aria-live="polite"></p>
+  </form>
+  {!wall && <div class="comments" aria-live="polite"><p class="muted">{t("c.loading")}</p></div>}
+  <noscript><p class="muted">{t("c.nojs")}</p></noscript>
+</section>

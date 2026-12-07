@@ -1,0 +1,11 @@
+---
+interface Props { settings: any; small?: boolean; label?: string }
+const { settings, small = false, label } = Astro.props;
+const LABELS: Record<string, string> = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", spotify: "Spotify", facebook: "Facebook" };
+const links = Object.keys(LABELS).filter((k) => settings[k]);
+---
+{links.length > 0 && (
+  <ul class={small ? "socials small" : "socials"} aria-label={label}>
+    {links.map((k) => <li><a href={settings[k]} target="_blank" rel="noopener me">{LABELS[k]}</a></li>)}
+  </ul>
+)}

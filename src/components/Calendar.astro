@@ -1,0 +1,55 @@
+---
+// Calendario mensile della home (spec §16.2, R-CAL-2). Il mese corrente è già nell'HTML (R-CAL-7);
+// src/scripts/calendar.js lo aggiorna alla data vera del visitatore e permette di cambiare mese.
+import { u } from "../lib/seo.js";
+import { dayKey, personColors } from "../lib/util.js";
+import { monthHtml, monthLabel, groupByDay, monthKey } from "../lib/calendar.js";
+import { langOf, lp, T } from "../lib/i18n.js";
+import { CONFIG } from "../../site.config.mjs";
+import { evTz } from "../lib/tz.js";
+import TzPicker from "./TzPicker.astro";
+interface Props { events: any[]; pages: any[]; kicker?: string; title?: string; note?: string }
+// kicker/title/note: per il calendario nelle pagine Bio (spec §25, R-BIO-4)
+const { events, pages, kicker, title, note } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const people = CONFIG.people || [];
+const colors = personColors(people, pages);
+// giorno nel fuso del luogo; nel browser calendar.js lo ricalcola nel fuso scelto (R-TZ-8)
+// z: fuso del luogo, solo per gli eventi senza orario (restano nel loro giorno, §30 R-NT-6)
+const data = events.map((e) => ({ d: dayKey(e.date, evTz(e)), t: e.date.toISOString(), p: e.people || [], ...(e.noTime && { z: evTz(e) }) }));
+const today = dayKey(new Date());
+const [y, m] = today.split("-").map(Number);
+const base = u(lp(lang, "/eventi/"));
+const byDay = groupByDay(data);
+const hasThisMonth = data.some((e) => e.d.startsWith(monthKey(y, m - 1)));
+const opts = { lang, people, colors };
+---
+<section class="home-block" aria-labelledby="cal-title">
+<p class="kicker reveal">{kicker ?? t("cal.kicker")}</p>
+<h2 id="cal-title" class="split" set:html={title ?? t("cal.title")} />
+{note && <p class="muted cal-note">{note}</p>}
+<div class="cal reveal" data-cal data-base={base}>
+  <div class="cal-head">
+    <p class="cal-month" aria-live="polite">{monthLabel(y, m - 1, lang)}</p>
+    <div class="cal-nav">
+      <button class="cal-arrow" type="button" data-prev aria-label={t("cal.prev")} hidden>‹</button>
+      <button class="btn ghost cal-today" type="button" data-today hidden>{t("cal.today")}</button>
+      <button class="cal-arrow" type="button" data-next aria-label={t("cal.next")} hidden>›</button>
+    </div>
+  </div>
+  <TzPicker />
+  <div class="cal-body" set:html={monthHtml(y, m - 1, byDay, today, base, opts)} />
+  <p class="cal-empty muted" hidden={hasThisMonth}>{t("cal.empty")} <a href={base}>{t("btn.allDates")}</a></p>
+  <ul class="cal-legend" aria-label={t("cal.legend")}>
+    <li><i class="dot g"></i> {t("cal.group")}</li>
+    {people.filter(([id]) => id !== "lykn").map(([id, name]) => <li><i class="dot" style={`--c:${colors[id]}`}></i> {name}</li>)}
+    <li><i class="dot n"></i> {t("cal.noone")}</li>
+  </ul>
+  <script type="application/json" data-cal-events set:html={JSON.stringify({ events: data, colors, people })} />
+</div>
+</section>
+
+<script>
+  import "../scripts/calendar.js";
+</script>

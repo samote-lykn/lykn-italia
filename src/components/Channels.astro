@@ -1,0 +1,12 @@
+---
+// Pillole con i link ai canali ufficiali (band o membro). links: [[chiave, etichetta, url]].
+import { langOf, T } from "../lib/i18n.js";
+interface Props { links: any[]; label?: string; small?: boolean }
+const { links, label, small = false } = Astro.props;
+const t = T(langOf(Astro));
+---
+{links.length > 0 && (
+  <ul class={small ? "socials small" : "socials"} aria-label={label}>
+    {links.map(([k, name, url]) => <li><a href={url} target="_blank" rel="noopener" data-net={k}>{k === "label" ? t("fp.label") : name}</a></li>)}
+  </ul>
+)}

@@ -1,0 +1,30 @@
+---
+// Player esterno: in HTML c'è solo il riquadro di consenso; il JS lo sostituisce con l'iframe (R-PRIV-2).
+import { embedFor, platformOf } from "../lib/util.js";
+import { u } from "../lib/seo.js";
+import { langOf, lp, T } from "../lib/i18n.js";
+interface Props { url: string; title: string }
+const { url, title } = Astro.props;
+const lang = langOf(Astro);
+const t = T(lang);
+const e = embedFor(url);
+const NAMES: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", spotify: "Spotify" };
+const name = e ? NAMES[e.platform] : platformOf(url);
+// link che non si può incorporare: si mostra il nome del sito (es. "example.com") invece di "Link"
+const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+const cls = ["embed", "consent", e?.vertical && "vertical", e?.audio && "audio", e?.tall && "tall"].filter(Boolean).join(" ");
+---
+{e ? (
+  <div class={cls} data-src={e.src} data-title={title}>
+    <div class="consent-box">
+      <button class="btn" type="button" data-load>{t("embed.load", { p: name })}</button>
+      <label><input type="checkbox" data-remember> {t("embed.remember")}</label>
+      <small>{t("embed.cookies", { p: name })} <a href={u(lp(lang, "/privacy/"))}>Privacy</a> · <a href={url} target="_blank" rel="noopener">{t("embed.open", { p: name })}</a></small>
+    </div>
+  </div>
+) : (
+  <a class="embed ext-link" href={url} target="_blank" rel="noopener">
+    <span class="ext-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+    <span class="btn">{t("embed.watch", { p: name === "Link" || !name ? host : name })}</span>
+  </a>
+)}

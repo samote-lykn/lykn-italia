@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Regole di sicurezza Firestore.
+// Qui l'UID dell'admin resta un segnaposto (INSERISCI_UID_ADMIN): quello vero sta in .env (ADMIN_UID).
+// 1) npm run rules → crea firestore.deploy.rules con l'UID vero (file non pubblicato nel repository)
+// 2) Pubblica: Firebase Console → Firestore → Regole → incolla firestore.deploy.rules → Pubblica
+//    (oppure: firebase deploy --only firestore:rules)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "INSERISCI_UID_ADMIN";
+    }
+    // §28 R-SEZ-4: una sezione spenta dal pannello (settings/site.sections.<k> == false) non si legge dall'esterno.
+    // Senza la mappa "sections" tutto resta acceso.
+    // Se settings/site non esiste ancora (database appena creato) è tutto acceso.
+    function on(k) {
+      let site = /databases/$(database)/documents/settings/site;
+      return !exists(site) || get(site).data.get("sections", {}).get(k, true) != false;
+    }
+
+    // Contenuti: tutti leggono, solo l'admin scrive.
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /videos/{id}   { allow read: if isAdmin() || on("video"); allow write: if isAdmin(); }
+    match /posts/{id}    { allow read: if isAdmin() || on("news"); allow write: if isAdmin(); }
+    match /pages/{id}    { allow read: if isAdmin() || on("bio"); allow write: if isAdmin(); }
+    match /releases/{id} { allow read: if isAdmin() || on("music"); allow write: if isAdmin(); }
+
+    match /events/{id}   { allow read: if isAdmin() || on("events"); allow write: if isAdmin(); }
+    // Timeline dell'evoluzione e premi (spec §25)
+    match /timeline/{id} { allow read: if isAdmin() || on("bio"); allow write: if isAdmin(); }
+    match /awards/{id}   { allow read: if isAdmin() || on("bio"); allow write: if isAdmin(); }
+    // Cinema e photocard (spec §27)
+    match /screen/{id}     { allow read: if isAdmin() || on("cinema"); allow write: if isAdmin(); }
+    match /photocards/{id} { allow read: if isAdmin() || on("photocard"); allow write: if isAdmin(); }
+
+    // Cartina dei fan (spec §19): un solo documento con il numero di messaggi pubblicati per paese.
+    match /stats/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Destinatari della bacheca (spec §21, R-LY-11): lists/recipients = { items: [...], ids: [...] }.
+    // Lo crea il pannello admin al primo accesso.
+    match /lists/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Commenti anonimi: chiunque può crearne uno (in attesa di approvazione),
+    // il pubblico vede solo quelli approvati, l'admin modera.
+    match /comments/{id} {
+      allow read: if isAdmin() || (resource.data.approved == true &&
+        (resource.data.target != "guestbook" || on("board")));
+      allow create: if
+        // §28: niente messaggi nuovi nelle sezioni spente
+        (request.resource.data.target != "guestbook" || on("board")) &&
+        (!request.resource.data.target.matches("^event:.*") || on("events")) &&
+        (!request.resource.data.target.matches("^post:.*") || on("news")) &&
+        request.resource.data.keys().hasOnly(["target", "name", "text", "country", "to", "createdAt", "approved"]) &&
+        // bacheca: "to" obbligatorio e presente nell'elenco dei destinatari (R-LY-14); eventi e news: niente "to" (R-LY-16)
+        ((request.resource.data.target == "guestbook" && "to" in request.resource.data && request.resource.data.to is string &&
+          request.resource.data.to in get(/databases/$(database)/documents/lists/recipients).data.ids) ||
+         (request.resource.data.target != "guestbook" && !("to" in request.resource.data))) &&
+        (!("country" in request.resource.data) || (request.resource.data.country is string && request.resource.data.country.matches("^[A-Z]{2}$"))) &&
+        request.resource.data.approved == false &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.target is string && request.resource.data.target.size() <= 100 &&
+        request.resource.data.target.matches("^(guestbook|event:[A-Za-z0-9]+|post:[A-Za-z0-9]+)$") &&
+        request.resource.data.name is string && request.resource.data.name.size() <= 40 &&
+        request.resource.data.text is string && request.resource.data.text.size() >= 2 &&
+        request.resource.data.text.size() <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Tutto il resto è chiuso.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,24 @@
+---
+// Timeline dell'evoluzione dei LYKN (spec §25.3, R-EVO-1), impostata dal pannello (sezione Timeline).
+import Timeline from "./Timeline.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { fmtIn, ROME } from "../lib/tz.js";
+import { langOf, T, L, LOCALE } from "../lib/i18n.js";
+interface Props { items: any[] }
+const lang = langOf(Astro);
+const t = T(lang);
+const month = new Intl.DateTimeFormat(LOCALE[lang], { month: "long", year: "numeric", timeZone: ROME });
+const label = (x: any) => x.precision === "year" ? String(x.date.getFullYear()) : x.precision === "month" ? month.format(x.date) : fmtIn(x.date, lang, "date", ROME);
+// dalla prima tappa all'ultima: è una storia, si legge in ordine
+const items = Astro.props.items.map((raw: any) => {
+  const x = L(raw, lang);
+  return { key: x.id, date: x.date, label: label(x), title: x.title, text: x.description, href: x.url || undefined, img: x.imageUrl || undefined, imgAlt: x.imageAlt, lang: x.untranslated ? "it" : undefined };
+});
+---
+{items.length > 0 && (
+  <section class="home-block evo" aria-labelledby="evo-title">
+    <p class="kicker reveal">{t("evo.kicker")}</p>
+    <h2 id="evo-title" class="split" set:html={t("evo.title", { band: CONFIG.bandName })} />
+    <Timeline items={items} label={t("evo.kicker")} level={3} />
+  </section>
+)}

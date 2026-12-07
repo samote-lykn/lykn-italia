@@ -1,0 +1,50 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getSettings, getPages, getEvents, getTimeline, getAwards } from "../lib/data.js";
+import BioBlocks from "../components/BioBlocks.astro";
+import Evolution from "../components/Evolution.astro";
+import Awards from "../components/Awards.astro";
+import BioCalendar from "../components/BioCalendar.astro";
+import { musicGroup, breadcrumbs, u } from "../lib/seo.js";
+import { excerpt, TINTS } from "../lib/util.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const [settings, all, events, timeline, awards] = await Promise.all([getSettings(), getPages(), getEvents(), getTimeline(), getAwards()]);
+const pages = all.map((p) => L(p, lang));
+const band = pages.filter((p) => p.type !== "member");
+const members = pages.filter((p) => p.type === "member");
+---
+<Layout
+  title={t("bio.title")}
+  description={excerpt(band[0]?.body || t("bio.desc", { band: CONFIG.bandName }))}
+  image={band[0]?.imageUrl}
+  path="/bio/"
+  jsonLd={[musicGroup(settings, members, lang), breadcrumbs([["Bio", "/bio/"]], lang)]}
+>
+  <h1>{t("bio.title")}</h1>
+  {band.map((p, i) => (
+    <div class="bio-band">
+      {p.imageUrl && <img class="portrait wide" src={p.imageUrl} alt={p.imageAlt || CONFIG.bandName} width="1040" height="520">}
+      <h2>{p.title}</h2>
+      <BioBlocks page={all.filter((x) => x.type !== "member")[i]} level={3} />
+    </div>
+  ))}
+  {members.length > 0 && (
+    <section>
+      <h2 class="mt">{t("bio.members")}</h2>
+      <ul class="members float-row">
+        {members.map((m, i) => (
+          <li style={`--n:${i}`}><a class="holo-card" data-tilt href={u(lp(lang, `/bio/${m.slug}/`))} style={`--tint:${TINTS[m.color] || TINTS.default}`}>
+            <span class="ph">{m.imageUrl ? <img src={m.imageUrl} alt="" width="200" height="260" loading="lazy"> : <span aria-hidden="true">{m.title[0] || "?"}</span>}</span>
+            <span class="txt"><strong>{m.title}</strong><span class="r">{m.role || ""}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <Evolution items={timeline} />
+  <Awards awards={awards} />
+  <BioCalendar events={events} pages={all} name={CONFIG.bandName} />
+</Layout>

@@ -1,0 +1,29 @@
+---
+// Cartina dei fan (spec §19): i paesi si colorano nel browser leggendo un solo documento, stats/countries (R-MAP-5).
+import { worldPaths, MAP_W, MAP_H } from "../lib/worldmap.js";
+import { langOf, T } from "../lib/i18n.js";
+const t = T(langOf(Astro));
+const paths = worldPaths();
+---
+<section class="fanmap glass reveal" aria-labelledby="map-title" data-fanmap>
+  <div class="fanmap-head">
+    <div>
+      <p class="kicker">{t("map.kicker")}</p>
+      <h2 id="map-title" class="split" set:html={t("map.title")} />
+    </div>
+    <p class="fanmap-total" data-total aria-live="polite"></p>
+  </div>
+  <div class="fanmap-wrap">
+    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={t("map.label")}>
+      {paths.map((p) => <path d={p.d} data-c={p.code} />)}
+    </svg>
+    <div class="fanmap-tip" role="presentation" hidden></div>
+  </div>
+  <h3 class="fanmap-top-title">{t("map.top")}</h3>
+  <ul class="fanmap-top" data-top><li class="muted">…</li></ul>
+  <p class="muted fanmap-note" data-note hidden></p>
+</section>
+
+<script>
+  import "../scripts/fanmap.js";
+</script>

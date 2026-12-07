@@ -1,0 +1,48 @@
+---
+import Layout from "../layouts/Layout.astro";
+import EventCard from "../components/EventCard.astro";
+import Comments from "../components/Comments.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getSettings, getEvents, startOfToday } from "../lib/data.js";
+import { musicEvent, breadcrumbs, u } from "../lib/seo.js";
+import { fmtDateShort, excerpt } from "../lib/util.js";
+import { evTz } from "../lib/tz.js";
+import TzPicker from "../components/TzPicker.astro";
+import { langOf, lp, T, L, kindOf } from "../lib/i18n.js";
+
+interface Props { ev: any }
+const lang = langOf(Astro);
+const t = T(lang);
+const ev = L(Astro.props.ev, lang);
+const [settings, events] = await Promise.all([getSettings(), getEvents()]);
+const others = events.filter((e) => e.date >= startOfToday() && e.id !== ev.id).slice(0, 3);
+const kind = kindOf(ev);
+const where = [ev.venue, ev.city].filter(Boolean).join(", ");
+const vars = { site: CONFIG.siteName, band: CONFIG.bandName, title: ev.title, date: fmtDateShort(ev.date, lang, evTz(ev)) };
+const autoTitle = kind === "concert"
+  ? t("event.titleLive", { ...vars, where: ev.city ? t("event.in", { city: ev.city }) : "" })
+  : t("event.titleFan", vars);
+const what = t(kind === "fanclub" ? "event.whatFan" : kind === "official" ? "event.whatOfficial" : "event.whatLive");
+const autoDesc = excerpt(t("event.desc", { ...vars, what, where: where ? ` (${where})` : "", text: ev.description || "" }));
+const path = `/eventi/${ev.slug}/`;
+---
+<Layout
+  fullTitle={ev.seoTitle || autoTitle}
+  description={ev.seoDescription || autoDesc}
+  image={ev.imageUrl}
+  imageAlt={ev.imageAlt}
+  path={path}
+  jsonLd={[musicEvent(ev, settings, lang), breadcrumbs([[t("nav.live"), "/eventi/"], [ev.title, path]], lang)]}
+>
+  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/eventi/"))}>{t("btn.allDates")}</a></nav>
+  {ev.date < startOfToday() && <p class="badge-line">{t("event.over")}</p>}
+  <TzPicker />
+  <EventCard ev={Astro.props.ev} full headingLevel="h1" />
+  <Comments target={`event:${ev.id}`} />
+  {others.length > 0 && (
+    <section>
+      <h2>{t("event.others")}</h2>
+      {others.map((e) => <EventCard ev={e} headingLevel="h3" />)}
+    </section>
+  )}
+</Layout>

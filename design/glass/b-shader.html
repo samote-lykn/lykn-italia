@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vetro B · Shader WebGL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;900&display=swap" rel="stylesheet">
+<style>
+  :root { --abisso: #04080A; --ghiaccio: #8FE3E8; --testo: #EEF6F7; --muto: #9FB3B7; --display: "Unbounded", "Arial Black", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--abisso); color: var(--testo); overflow: hidden; color-scheme: dark; }
+  .hero { position: relative; height: 100vh; cursor: crosshair; }
+  .hero.shake { animation: shake .28s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake { 20% { translate: -7px 4px } 40% { translate: 6px -5px } 60% { translate: -4px 3px } 80% { translate: 2px -1px } }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas.confetti { pointer-events: none; }
+  .hint { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; z-index: 2; cursor: pointer;
+    background: none; border: 1px solid rgba(190,235,240,.25); border-radius: 99px; padding: 10px 20px;
+    font: 400 .7rem var(--display); letter-spacing: .32em; text-transform: uppercase; color: var(--muto); animation: pulse 2.2s ease-in-out infinite; }
+  .hint:focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 3px; }
+  @keyframes pulse { 50% { color: var(--testo); border-color: var(--ghiaccio) } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .err { position: absolute; inset: 0; display: grid; place-content: center; font-family: var(--display); }
+  @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1 class="sr">LYKN fan site</h1>
+  <canvas class="gl" aria-hidden="true"></canvas>
+  <canvas class="confetti" aria-hidden="true"></canvas>
+  <button class="hint" type="button">Colpisci il vetro</button>
+</section>
+
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform sampler2D uTex;
+uniform vec2 uImpact;     // punto colpito, coordinate 0..1
+uniform float uCrack;     // secondi dalla crepa (-1 = intatto)
+uniform float uShatter;   // secondi dalla rottura (-1 = no)
+uniform float uGlass;     // 0..1 presenza della lastra (si riforma dopo un reset)
+uniform float uFlash;     // lampo
+uniform vec2 uMouse;
+uniform float uSeed;
+out vec4 o;
+#define PI 3.14159265
+
+float h11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float h21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec2 h22(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+float vnoise(float x) { float i = floor(x), f = fract(x); return mix(h11(i), h11(i + 1.), smoothstep(0., 1., f)); }
+
+// Luci del palco (bokeh) sullo sfondo verde-acqua scuro. blur = quanto sono sfocate.
+vec3 stage(vec2 uv, float blur) {
+  float asp = uRes.x / uRes.y;
+  vec2 p = vec2(uv.x * asp, uv.y) + uMouse * .03;
+  vec3 col = mix(vec3(.071, .2, .227), vec3(.016, .031, .039), smoothstep(0., .95, length((uv - vec2(.5, .62)) * vec2(1., 1.25))));
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    vec2 c = vec2(h11(fi * 3.17) * asp, .15 + .85 * h11(fi * 7.73));
+    c += .07 * vec2(sin(uTime * .21 + fi * 1.7), cos(uTime * .17 + fi * 1.3));
+    float r = .025 + .07 * h11(fi * 1.91);
+    float soft = .018 + blur * .05;
+    float a = smoothstep(r + soft, r - soft, length(p - c)) * (.18 + .3 * h11(fi * 5.3));
+    vec3 tint = i < 6 ? vec3(1., .56, .85) : i < 11 ? vec3(.78, .72, 1.) : vec3(.56, .89, .91);
+    col += tint * a;
+  }
+  return col;
+}
+
+// Gocce sul vetro. xy = normale (per la rifrazione), z = maschera della goccia (lì il vetro è limpido).
+vec3 rain(vec2 uv, float t) {
+  float asp = uRes.x / uRes.y;
+  vec2 p = vec2(uv.x * asp, uv.y);
+  vec2 n = vec2(0); float m = 0.;
+  // goccioline ferme che compaiono e svaniscono
+  for (int L = 0; L < 2; L++) {
+    float sc = L == 0 ? 22. : 38.;
+    vec2 g = p * sc + float(L) * 13.1;
+    vec2 id = floor(g), f = fract(g) - .5;
+    vec2 rn = h22(id + uSeed);
+    vec2 c = (rn - .5) * .6;
+    float life = fract(t * .08 + rn.x * 9.);
+    float r = (.14 + .22 * rn.y) * step(.55, h21(id * 1.7 + uSeed)) * smoothstep(0., .15, life) * smoothstep(1., .7, life);
+    vec2 d = (f - c);
+    float k = smoothstep(r, r * .55, length(d));
+    n += d / max(r, 1e-3) * k; m = max(m, k);
+  }
+  // gocce grandi che scivolano lasciando una scia
+  float cw = .085;
+  float col = floor(p.x / cw);
+  float cr = h11(col * 13.7 + uSeed);
+  float lx = fract(p.x / cw) - .5;
+  float cyc = fract(t * (.05 + .07 * cr) + cr * 7.);
+  float y = 1.15 - cyc * 1.35 + sin(cyc * 40. + cr * 6.) * .01;
+  float x = (cr - .5) * .5 + sin(p.y * 22. + cr * 9.) * .06;
+  vec2 d = vec2((lx - x) * cw, p.y - y);
+  float R = .011 + .012 * h11(col * 3.3);
+  float drop = smoothstep(R, R * .5, length(d * vec2(1., .85))) * step(.25, cr);
+  n += d / R * drop * 1.4; m = max(m, drop);
+  float trail = smoothstep(R * .45, 0., abs(d.x)) * smoothstep(0., .02, d.y) * smoothstep(.35, 0., d.y) * step(.25, cr);
+  m = max(m, trail * .6);
+  return vec3(n, m);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float asp = uRes.x / uRes.y;
+  float t = uTime;
+
+  // --- crepe a ragnatela intorno al punto colpito ---
+  vec2 v = vec2((uv.x - uImpact.x) * asp, uv.y - uImpact.y);
+  float r = length(v);
+  float ang = atan(v.y, v.x);
+  float N = 13.;
+  float s = (ang / (2. * PI) + .5) * N + (vnoise(r * 14. + uSeed) - .5) * .55 + (vnoise(r * 55. + uSeed * 2.) - .5) * .12;
+  float sector = floor(s);
+  float dSpoke = (.5 - abs(fract(s) - .5)) * (2. * PI / N) * r;
+  float lr = log(max(r, 1e-4) / .035) / log(1.62) + (vnoise(ang * 2.2 + sector * 1.7 + uSeed) - .5) * .7;
+  float ring = floor(lr);
+  float dRing = (.5 - abs(fract(lr) - .5)) * r * log(1.62);
+  if (r < .035) dRing = 1.;
+  float edge = min(dSpoke, dRing);
+  vec2 cid = vec2(sector, ring);
+
+  float crackR = uCrack < 0. ? 0. : 1.8 * (1. - exp(-uCrack * 4.5));
+  float cracked = smoothstep(crackR, crackR - .04, r);
+  float lw = .0012 + .004 * exp(-r * 9.);
+  float line = smoothstep(lw, 0., edge) * cracked;
+  float glow = exp(-edge * 260.) * cracked;
+
+  // --- caduta delle schegge ---
+  float alive = 1.;
+  vec2 fall = vec2(0);
+  if (uShatter >= 0.) {
+    float delay = r * .45 + h21(cid + uSeed) * .18;
+    float ft = max(uShatter - delay, 0.);
+    alive = 1. - smoothstep(0., .55, ft);
+    fall = vec2((h21(cid * 1.3) - .5) * ft * .3, ft * ft * 1.6) ;
+  }
+  float glass = alive * uGlass;
+
+  // --- rifrazione: gocce + inclinazione di ogni scheggia ---
+  vec3 rn = rain(uv, t);
+  vec2 tilt = (h22(cid + uSeed) - .5) * .018 * cracked;
+  vec2 off = (rn.xy * .03 + tilt) * glass + fall * (1. - alive) * 0.;
+  float fog = glass * (1. - rn.z) * (1. - cracked * .35);
+  float lod = fog * 5.5;
+  float ca = (.0025 + .006 * exp(-edge * 120.) * cracked + rn.z * .003) * glass;
+
+  vec2 su = uv + off + fall * glass * .25;
+  vec3 col = stage(su, fog);
+  vec2 dir = normalize(v + 1e-4);
+  vec4 tr = textureLod(uTex, su + vec2(ca, 0.) * dir.x, lod);
+  vec4 tg = textureLod(uTex, su, lod);
+  vec4 tb = textureLod(uTex, su - vec2(ca, 0.) * dir.x, lod);
+  col = col * (1. - tg.a) + vec3(tr.r, tg.g, tb.b);
+
+  // --- aspetto del vetro: tinta, riflesso che scorre, luci sulle gocce, bordi delle crepe ---
+  col = mix(col, col * vec3(.82, .95, 1.) + vec3(.015, .04, .05), glass * .7);
+  float shade = (h21(cid * 2.1 + uSeed) - .5) * .14 * cracked * glass;
+  col += shade;
+  float band = dot(uv - .5, normalize(vec2(1., .55)));
+  float sweep = fract(t * .06) * 3. - 1.5;
+  col += smoothstep(.07, 0., abs(band - sweep)) * .07 * glass;
+  col += rn.z * max(0., dot(normalize(rn.xy + 1e-4), vec2(-.55, .83))) * .35 * glass;
+  float spark = 1. + (1. - alive) * 3.;
+  col += (line * vec3(1.) * 1.3 + glow * vec3(.56, .89, .91) * .55) * glass * spark;
+  col += vec3(1., .98, 1.) * smoothstep(.045, 0., r) * cracked * .8 * glass;
+
+  // lampo
+  col += uFlash * vec3(.75, .82, 1.) * (.25 + .55 * exp(-r * 2.5));
+  // vignettatura
+  col *= .55 + .45 * smoothstep(1.25, .25, length((uv - .5) * vec2(asp * .7, 1.)));
+  o = vec4(col, 1.);
+}
+</script>
+
+<script type="module">
+import { drawTitle, Confetti, canFlash, reduceMotion } from "./fx.js";
+
+const hero = document.querySelector(".hero");
+const cv = document.querySelector("canvas.gl");
+const hint = document.querySelector(".hint");
+const confetti = new Confetti(document.querySelector("canvas.confetti"));
+const gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+if (!gl) {
+  hero.insertAdjacentHTML("beforeend", '<p class="err">WebGL2 non disponibile su questo browser</p>');
+  throw new Error("no webgl2");
+}
+
+const vs = `#version 300 es
+in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+function sh(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "p");
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const U = {};
+for (const n of ["uRes", "uTime", "uTex", "uImpact", "uCrack", "uShatter", "uGlass", "uFlash", "uMouse", "uSeed"]) U[n] = gl.getUniformLocation(prog, n);
+
+// texture del titolo (cromato, con trasparenza)
+const tex = gl.createTexture();
+const titleCanvas = document.createElement("canvas");
+async function buildTexture() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  await drawTitle(titleCanvas, Math.round(innerWidth * dpr), Math.round(innerHeight * dpr));
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, titleCanvas);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+let rt;
+addEventListener("resize", () => { resize(); clearTimeout(rt); rt = setTimeout(buildTexture, 150); });
+
+// stato della scena
+let state = "whole"; // whole | cracked | shattered
+let impact = [0.57, 0.56], crackAt = -1, shatterAt = -1, glassFrom = 0, glassTo = 1, glassAt = 0;
+let flash = 0, nextStorm = 6000, seed = Math.random() * 100;
+let mouse = [0, 0], mouseT = [0, 0];
+const now = () => performance.now() / 1000;
+
+function crack(x, y) {
+  impact = [x / innerWidth, 1 - y / innerHeight];
+  seed = Math.random() * 100;
+  crackAt = now(); state = "cracked";
+  flash = Math.max(flash, 0.35);
+  hero.classList.remove("shake"); void hero.offsetWidth; hero.classList.add("shake");
+  hint.textContent = "Colpisci ancora";
+}
+function shatter() {
+  shatterAt = now(); state = "shattered";
+  if (canFlash()) flash = 1;
+  hero.classList.remove("shake"); void hero.offsetWidth; hero.classList.add("shake");
+  confetti.burst(impact[0] * innerWidth, (1 - impact[1]) * innerHeight, 260, 1.15);
+  hint.textContent = "Tocca per ricomporre";
+}
+function reform() {
+  crackAt = -1; shatterAt = -1; state = "whole";
+  glassFrom = 0; glassTo = 1; glassAt = now();
+  hint.textContent = "Colpisci il vetro";
+}
+function hit(x, y) {
+  if (state === "whole") crack(x, y);
+  else if (state === "cracked") shatter();
+  else reform();
+}
+hero.addEventListener("pointerdown", (e) => { if (e.target !== hint) hit(e.clientX, e.clientY); });
+hint.addEventListener("click", () => hit(innerWidth * 0.57, innerHeight * 0.44));
+hero.addEventListener("pointermove", (e) => { mouseT = [e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight]; });
+
+let last = performance.now();
+function frame(ms) {
+  const dt = Math.min((ms - last) / 1000, 0.05); last = ms;
+  const t = ms / 1000;
+  mouse = mouse.map((m, i) => m + (mouseT[i] - m) * 0.06);
+  flash *= Math.pow(0.02, dt);
+  // temporale: un lampo ogni tanto (mai più di uno ogni 5 s)
+  if (ms > nextStorm) { if (canFlash()) flash = Math.max(flash, 0.55); nextStorm = ms + 7000 + Math.random() * 9000; }
+  const g = glassFrom + (glassTo - glassFrom) * Math.min(1, (now() - glassAt) / 1.4);
+
+  gl.uniform2f(U.uRes, cv.width, cv.height);
+  gl.uniform1f(U.uTime, t);
+  gl.uniform1i(U.uTex, 0);
+  gl.uniform2f(U.uImpact, impact[0], impact[1]);
+  gl.uniform1f(U.uCrack, crackAt < 0 ? -1 : now() - crackAt);
+  gl.uniform1f(U.uShatter, shatterAt < 0 ? -1 : now() - shatterAt);
+  gl.uniform1f(U.uGlass, g);
+  gl.uniform1f(U.uFlash, flash);
+  gl.uniform2f(U.uMouse, mouse[0], mouse[1]);
+  gl.uniform1f(U.uSeed, seed);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!reduceMotion) requestAnimationFrame(frame);
+}
+
+resize();
+await buildTexture();
+if (reduceMotion) {
+  glassFrom = glassTo = 0.35; // vetro appena accennato, nessuna animazione
+  hint.hidden = true;
+  frame(performance.now());
+  addEventListener("resize", () => setTimeout(() => frame(performance.now()), 200));
+} else {
+  requestAnimationFrame(frame);
+  setTimeout(() => state === "whole" && crack(innerWidth * 0.57, innerHeight * 0.44), 1200);
+  setTimeout(() => state === "cracked" && shatter(), 2600);
+}
+</script>
+</body>
+</html>

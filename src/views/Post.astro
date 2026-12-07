@@ -1,0 +1,35 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Comments from "../components/Comments.astro";
+import { getSettings } from "../lib/data.js";
+import { blogPosting, breadcrumbs, u } from "../lib/seo.js";
+import { fmtDate, richText, excerpt } from "../lib/util.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+interface Props { p: any }
+const lang = langOf(Astro);
+const t = T(lang);
+const p = L(Astro.props.p, lang);
+const settings = await getSettings();
+const path = `/news/${p.slug}/`;
+---
+<Layout
+  title={p.seoTitle ? undefined : p.title}
+  fullTitle={p.seoTitle}
+  description={p.seoDescription || excerpt(p.body)}
+  image={p.imageUrl}
+  imageAlt={p.imageAlt}
+  path={path}
+  ogType="article"
+  jsonLd={[blogPosting(p, settings, lang), breadcrumbs([["News", "/news/"], [p.title, path]], lang)]}
+>
+  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/news/"))}>{t("allNews")}</a></nav>
+  <article class="post">
+    {p.imageUrl && <img class="cover" src={p.imageUrl} alt={p.imageAlt || ""} width="1200" height="630" fetchpriority="high">}
+    <h1>{p.title}</h1>
+    {p.date && <p class="muted"><time datetime={p.date.toISOString()}>{fmtDate(p.date, lang)}</time></p>}
+    {p.untranslated && <p class="untranslated">{t("untranslated")}</p>}
+    <div lang={p.untranslated ? "it" : undefined}><Fragment set:html={richText(p.body)} /></div>
+  </article>
+  <Comments target={`post:${p.id}`} />
+  <p><a href={u(lp(lang, "/"))}>{t("backHome")}</a></p>
+</Layout>

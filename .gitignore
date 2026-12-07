@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-demo/
+.astro/
+.DS_Store
+.env
+.env.*
+!.env.example
+firestore.deploy.rules
+.idea/
+import/

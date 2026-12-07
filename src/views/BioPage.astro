@@ -1,0 +1,63 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { breadcrumbs, abs, u, memberChannels } from "../lib/seo.js";
+import Channels from "../components/Channels.astro";
+import BioBlocks from "../components/BioBlocks.astro";
+import Evolution from "../components/Evolution.astro";
+import Awards from "../components/Awards.astro";
+import BioCalendar from "../components/BioCalendar.astro";
+import ScreenCard from "../components/ScreenCard.astro";
+import { getPages, getEvents, getTimeline, getAwards, getScreen, getSettings } from "../lib/data.js";
+import { isOn } from "../lib/sections.js";
+import { excerpt } from "../lib/util.js";
+import { langOf, lp, T, L } from "../lib/i18n.js";
+interface Props { p: any }
+const lang = langOf(Astro);
+const t = T(lang);
+const p = L(Astro.props.p, lang);
+const path = `/bio/${p.slug}/`;
+const isMember = p.type === "member";
+const [pages, events, timeline, awards, screen, settings] = await Promise.all([getPages(), getEvents(), getTimeline(), getAwards(), getScreen(), getSettings()]);
+// id della persona nel calendario e nei premi = slug della pagina del membro (come per i colori)
+const person = isMember ? Astro.props.p.slug : undefined;
+// R-CIN-5: serie e film del membro (solo con la sezione Cinema accesa, R-SEZ-2)
+const films = isMember && isOn(settings, "cinema") ? screen.filter((x) => (x.cast || []).some((c: any) => c.person === Astro.props.p.slug)) : [];
+const social = isMember ? memberChannels(Astro.props.p) : [];
+const ld = isMember
+  ? { "@context": "https://schema.org", "@type": "Person", name: p.title, url: abs(lp(lang, path)), ...(p.role && { jobTitle: p.role }), ...(social.length && { sameAs: social.map(([, , l]) => l) }), memberOf: { "@type": "MusicGroup", "@id": abs("/") + "#band", name: CONFIG.bandName } }
+  : null;
+---
+<Layout
+  title={(p.seoTitle || isMember) ? undefined : p.title}
+  fullTitle={p.seoTitle || (isMember ? t("bio.memberTitle", { name: p.title, band: CONFIG.bandName, site: CONFIG.siteName }) : undefined)}
+  description={p.seoDescription || excerpt(p.body)}
+  image={p.imageUrl}
+  imageAlt={p.imageAlt || p.title}
+  path={path}
+  ogType={isMember ? "profile" : "website"}
+  jsonLd={[...(ld ? [ld] : []), breadcrumbs([["Bio", "/bio/"], [p.title, path]], lang)]}
+>
+  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/bio/"))}>{t("bio.crumb", { band: CONFIG.bandName })}</a></nav>
+  <article class="bio">
+    {p.imageUrl && <img class="portrait" src={p.imageUrl} alt={p.imageAlt || p.title} width="520" height="520" fetchpriority="high">}
+    <div>
+      <h1>{p.title}</h1>
+      {p.role && <p class="role">{p.role}</p>}
+      {social.length > 0 && <h2 class="ch-group">{t("bio.social")}</h2>}
+      <Channels links={social} label={`${p.title}: ${t("bio.social")}`} />
+    </div>
+  </article>
+  <BioBlocks page={Astro.props.p} />
+  {!isMember && <Evolution items={timeline} />}
+  <Awards awards={awards} person={person} />
+  {films.length > 0 && (
+    <section class="home-block bio-films" aria-labelledby="films-title">
+      <p class="kicker reveal">{t("cin.kicker")}</p>
+      <h2 id="films-title" class="split" set:html={t("cin.bioTitle")} />
+      <div class="sc-grid">{films.map((x) => <ScreenCard s={x} level={3} person={person} />)}</div>
+      <p><a class="btn ghost" href={u(lp(lang, "/cinema/"))}>{t("cin.allLink")} <span aria-hidden="true">→</span></a></p>
+    </section>
+  )}
+  {isOn(settings, "events") && <BioCalendar events={events} pages={pages} person={person} name={p.title} />}
+</Layout>

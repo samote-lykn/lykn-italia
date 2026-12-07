@@ -1,0 +1,31 @@
+---
+// LYKNYOU Messages (spec §21): titolo, cartina, ultimi 4 messaggi, modulo con DA e A, tutti i messaggi.
+import Layout from "../layouts/Layout.astro";
+import Comments from "../components/Comments.astro";
+import FanMap from "../components/FanMap.astro";
+import Wall from "../components/Wall.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { breadcrumbs } from "../lib/seo.js";
+import { getPages } from "../lib/data.js";
+import { defaultRecipients } from "../lib/recipients.js";
+import { langOf, T } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const band = CONFIG.bandName;
+// Elenco di partenza; nel browser lo sostituisce quello del database (lists/recipients), modificabile dal pannello.
+const recipients = defaultRecipients(await getPages());
+---
+<Layout title={t("board.pageTitle")} description={t("board.desc", { band })} path="/fan/" jsonLd={[breadcrumbs([[t("board.pageTitle"), "/fan/"]], lang)]}>
+  <h1 translate="no">{t("board.pageTitle")}</h1>
+  <p>{t("board.intro", { band })}</p>
+  <p><a class="btn" href="#scrivi">{t("board.cta")}</a></p>
+  <!-- R-LY-19: cartina, ultimi 4 messaggi, modulo, poi tutti i messaggi (scorrimento infinito) -->
+  <FanMap />
+  <!-- R-LY-20: il blocco compare solo se c'è almeno un messaggio -->
+  <section class="wall latest" aria-labelledby="latest-title" data-latest-box hidden>
+    <h2 id="latest-title" class="split">{t("board.latest")}</h2>
+    <ul class="notes" role="list" data-latest></ul>
+  </section>
+  <Comments target="guestbook" title={t("board.messages")} wall recipients={recipients} anchor="scrivi" />
+  <Wall recipients={recipients} />
+</Layout>

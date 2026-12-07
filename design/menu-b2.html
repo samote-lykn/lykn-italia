@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu del sito: proposta B rivista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--notte:#050B16;--profondo:#0A1626;--vetro:rgba(124,203,255,.08);--bordo:rgba(184,241,245,.16);--azzurro:#7CCBFF;--ghiaccio:#B8F1F5;--lilla:#B9B4FF;--rosa:#FF9AD5;--testo:#EAF4F8;--muto:#A3B6C4;
+--olo:linear-gradient(100deg,#9EE7FF,#B9B4FF 30%,#FFB8E6 55%,#A8F5DA 80%,#9EE7FF);--display:"Unbounded",sans-serif;--body:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--notte) radial-gradient(1200px 600px at 70% -10%,rgba(124,203,255,.12),transparent 60%);color:var(--testo);font:16px/1.6 var(--body)}
+body{margin:0;padding:40px clamp(16px,4vw,56px) 80px}
+h1{font:700 clamp(1.6rem,3vw,2.4rem)/1.15 var(--display);margin:0 0 8px}
+h2{font:700 1.1rem/1.2 var(--display);margin:0 0 10px}
+.intro{color:var(--muto);max-width:75ch;margin:0 0 14px}
+.rules{margin:0 0 36px;padding-left:1.2em;color:var(--muto);max-width:80ch;font-size:.95rem}.rules b{color:var(--testo)}
+.cap{font-size:.8rem;color:var(--muto);margin:0 0 8px;text-transform:uppercase;letter-spacing:.12em}
+.block{margin:0 0 40px}
+.scroller{overflow-x:auto;padding-bottom:6px}
+.screen{position:relative;overflow:hidden;border:1px solid var(--bordo);border-radius:18px;background:var(--notte);height:460px;
+ background-image:radial-gradient(1.2px 1.2px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(1.4px 1.4px at 45% 80%,#fff7,transparent),radial-gradient(1px 1px at 85% 20%,#fff6,transparent)}
+.pc .screen{min-width:1160px}
+.devices{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.tablet .screen{width:520px;height:640px;border-radius:28px}
+.phone .screen{width:300px;height:620px;border-radius:34px}
+.page{padding:120px 32px 0}.page .ph{height:14px;border-radius:7px;background:rgba(255,255,255,.07);margin:0 0 12px}.page .ph.t{height:30px;width:60%;background:rgba(255,255,255,.12);margin-bottom:20px}
+button{font:inherit;color:inherit}
+.logo{font:700 1rem var(--display);white-space:nowrap}.logo small{font:600 .6rem var(--body);letter-spacing:.2em;color:var(--muto);margin-left:6px}
+.lang{display:inline-flex;border:1px solid var(--bordo);border-radius:99px;padding:3px;font:600 .72rem var(--body);flex:none}.lang span{padding:4px 9px;border-radius:99px}.lang span:first-child{background:var(--ghiaccio);color:var(--notte)}
+svg.i{width:20px;height:20px;flex:none}
+.hint{position:absolute;left:50%;top:84px;translate:-50% 0;font-size:.72rem;color:var(--muto);background:rgba(5,11,22,.8);padding:4px 10px;border-radius:99px;white-space:nowrap}
+
+/* ---------- PC: barra in alto con tutto il menu ---------- */
+.top{position:absolute;left:18px;right:18px;top:16px;display:flex;align-items:center;gap:18px;padding:8px 10px 8px 22px;border:1px solid var(--bordo);border-radius:99px;background:rgba(10,22,38,.72);backdrop-filter:blur(14px)}
+.nav{display:flex;align-items:center;gap:4px;margin:0 auto}
+.nav > a,.nav > div > button{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;border:0;background:none;color:var(--muto);text-decoration:none;font-size:.9rem;font-weight:600;white-space:nowrap;cursor:pointer}
+.nav > a:hover,.nav > div > button:hover{color:var(--testo);background:var(--vetro)}
+.nav svg.i{width:17px;height:17px}
+/* le tre voci principali: icona colorata, testo chiaro, bordo */
+.nav .key{color:var(--testo);border:1px solid var(--bordo);background:rgba(124,203,255,.07)}
+.nav .key svg{color:var(--c)}
+.nav .key.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.nav .sep{width:1px;height:22px;background:var(--bordo);margin:0 6px}
+.nav .caret{width:12px;height:12px;transition:rotate .2s}
+.dd{position:relative}
+.dd-menu{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% -6px;width:250px;padding:8px;border:1px solid var(--bordo);border-radius:20px;background:rgba(10,22,38,.97);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s}
+.dd.open .dd-menu{opacity:1;translate:-50% 0;pointer-events:auto}.dd.open .caret{rotate:180deg}
+.dd-menu a{display:grid;grid-template-columns:34px 1fr;gap:0 10px;align-items:center;padding:9px;border-radius:14px;color:var(--testo);text-decoration:none}
+.dd-menu a:hover{background:var(--vetro)}
+.dd-menu a i{grid-row:span 2;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(185,180,255,.14);color:var(--lilla)}
+.dd-menu a i svg{width:17px;height:17px}.dd-menu b{font-size:.92rem}.dd-menu small{color:var(--muto);font-size:.74rem;line-height:1.3}
+
+/* ---------- iPad e telefono: dock in basso ---------- */
+.mtop{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 18px;border:1px solid var(--bordo);border-radius:99px;background:rgba(10,22,38,.72);backdrop-filter:blur(14px)}
+.dock{position:absolute;left:10px;right:10px;bottom:12px;display:flex;gap:2px;padding:6px;border:1px solid var(--bordo);border-radius:26px;background:rgba(10,22,38,.88);backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tablet .dock{left:50%;right:auto;translate:-50% 0;bottom:18px}
+.dock a,.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 2px 5px;border-radius:20px;border:0;background:none;color:var(--muto);text-decoration:none;font-size:.62rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tablet .dock a,.tablet .dock button{min-width:70px;font-size:.68rem}
+.dock .ic{width:34px;height:30px;display:grid;place-items:center;border-radius:12px}
+.dock svg.i{width:19px;height:19px}
+.dock .key{color:var(--testo)}
+.dock .key .ic{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.dock .on .ic{background:var(--c);color:var(--notte);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.dock .on:not(.key){color:var(--testo)}
+.pop{position:absolute;bottom:86px;width:210px;padding:8px;border:1px solid var(--bordo);border-radius:20px;background:rgba(10,22,38,.97);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.55);opacity:0;translate:0 8px;pointer-events:none;transition:.2s}
+.tablet .pop{bottom:96px}
+.pop.open{opacity:1;translate:0 0;pointer-events:auto}
+.pop a{display:grid;grid-template-columns:32px 1fr;gap:0 10px;align-items:center;padding:8px;border-radius:14px;color:var(--testo);text-decoration:none}
+.pop a:hover{background:var(--vetro)}
+.pop a i{grid-row:span 2;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(124,203,255,.12);color:var(--azzurro)}
+.pop.link a i{background:rgba(185,180,255,.14);color:var(--lilla)}
+.pop a i svg{width:16px;height:16px}.pop b{font-size:.9rem}.pop small{color:var(--muto);font-size:.72rem;line-height:1.3}
+.pop .foot{margin:6px 8px 2px;padding-top:8px;border-top:1px solid var(--bordo);font-size:.68rem;color:var(--muto)}
+.up{position:absolute;right:16px;bottom:96px;width:40px;height:40px;border-radius:50%;border:1px solid var(--bordo);background:rgba(6,14,26,.86);display:grid;place-items:center;font-size:1rem}
+.tablet .up{bottom:104px}
+.pc .up{bottom:16px}
+
+/* ---------- footer e avviso cookie ---------- */
+h2.sec{font:700 1.4rem/1.2 var(--display);margin:56px 0 6px}
+.sitefoot{border:1px solid var(--bordo);border-radius:18px;padding:40px 36px 26px;background:linear-gradient(180deg,transparent,rgba(124,203,255,.05))}
+.f-motto{font:700 1.6rem/1.1 var(--display);margin:0 0 30px}.f-motto span{background:var(--olo);-webkit-background-clip:text;color:transparent}
+.f-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.f-cols{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.f-cols{grid-template-columns:1fr}}
+.f-cols h3{margin:0 0 10px;font:600 .7rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muto)}
+.f-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}
+.f-cols a{color:var(--testo);text-decoration:none}.f-cols a:hover{color:var(--azzurro)}
+.f-cols .key a{font-weight:600}
+.bubbles{display:flex;flex-wrap:wrap;gap:6px}.bubbles a{padding:5px 12px;border:1px solid var(--bordo);border-radius:99px;background:var(--vetro);font-size:.8rem}
+.f-sub{font-size:.75rem;color:var(--muto);margin:14px 0 6px}
+.f-credits{font-size:.84rem;color:var(--muto);line-height:1.5}
+.f-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:32px;padding-top:16px;border-top:1px solid var(--bordo);font-size:.78rem;color:var(--muto)}
+.ck-demo{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.ck{position:absolute;left:12px;right:12px;bottom:88px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px 16px 14px;border-radius:24px;
+ background:linear-gradient(rgba(10,22,38,.96),rgba(10,22,38,.96)) padding-box,var(--olo) border-box;border:1px solid transparent;backdrop-filter:blur(16px);
+ box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 40px rgba(185,180,255,.18);font-size:.82rem;line-height:1.45;animation:ck-in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ck-in{from{opacity:0;translate:0 24px}}
+.ck-ico{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#F4D9A8,#C9965A 70%);box-shadow:0 0 0 4px rgba(244,217,168,.12),0 0 24px rgba(244,217,168,.35);position:relative;animation:ck-bob 4s ease-in-out infinite}
+.ck-ico::before,.ck-ico::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#6B4423;top:12px;left:13px;box-shadow:13px 5px 0 -1px #6B4423,4px 15px 0 0 #6B4423}
+.ck-ico::after{width:10px;height:10px;background:none;box-shadow:none;top:-6px;right:-6px;left:auto;
+ background:conic-gradient(from 45deg,transparent 0 12%,#fff 12% 13%,transparent 13% 37%,#fff 37% 38%,transparent 38% 62%,#fff 62% 63%,transparent 63% 87%,#fff 87% 88%,transparent 88%);
+ clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);background:#fff;filter:drop-shadow(0 0 4px #B8F1F5)}
+@keyframes ck-bob{50%{rotate:-8deg;translate:0 -2px}}
+.ck b{font:700 .95rem var(--display);display:block}
+.ck p{margin:0;color:var(--muto)}.ck a{color:var(--ghiaccio)}
+.ck-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:8px}
+.ck button{border:0;border-radius:99px;padding:9px 20px;font-weight:700;background:var(--ghiaccio);color:var(--notte);cursor:pointer;box-shadow:0 0 20px rgba(184,241,245,.35);transition:box-shadow .2s,translate .2s}
+.ck button:hover{translate:0 -1px;box-shadow:0 0 28px rgba(184,241,245,.6)}
+@media (prefers-reduced-motion:reduce){.ck,.ck-ico{animation:none}}
+.pcck .screen{min-width:560px}
+.pcck .ck{left:auto;right:20px;bottom:20px;width:400px}
+</style>
+</head>
+<body>
+<h1>Menu del sito: proposta B rivista</h1>
+<p class="intro">Le voci sono le stesse su tutti gli schermi. Su PC il menu è tutto visibile in una barra in alto. Su iPad e telefono c'è il dock in basso. Le tre voci principali, <b>Eventi</b>, <b>LYKNYOU</b> e <b>Link</b>, hanno ognuna un'icona colorata e un bordo. Le anteprime sono cliccabili: prova Link e Altro.</p>
+<ul class="rules">
+ <li><b>Ordine:</b> Home (solo su PC), Eventi, LYKNYOU, LYKN, Link, Altro. Su iPad e telefono Home non c'è nel dock: si torna alla home toccando il logo "LYKN Italia" in alto.</li>
+ <li><b>LYKN</b> apre la biografia del gruppo e dei membri.</li>
+ <li><b>Link</b> apre un sottomenu con <b>Video</b> e <b>Musica</b>.</li>
+ <li><b>Altro</b> raccoglie <b>News</b> e <b>Fanpage</b>. Su PC, dove c'è spazio, News e Fanpage stanno direttamente nella barra.</li>
+ <li>La pagina in cui sei si accende: se sei su Video o Musica, si accende Link.</li>
+ <li>La scelta della lingua resta in alto a destra.</li>
+ <li>Il pulsante ↑ sale sopra il dock su iPad e telefono.</li>
+</ul>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20Z"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></symbol>
+ <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+ <symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h13v16H6a2 2 0 0 1-2-2ZM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+ <symbol id="i-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<template id="sub-link">
+ <a href="#"><i><svg class="i"><use href="#i-play"/></svg></i><b>Video</b><small>Clip, live, interviste</small></a>
+ <a href="#"><i><svg class="i"><use href="#i-music"/></svg></i><b>Musica</b><small>Tutte le uscite</small></a>
+</template>
+<template id="sub-more">
+ <a href="#"><i><svg class="i"><use href="#i-news"/></svg></i><b>News</b><small>Le ultime notizie</small></a>
+ <a href="#"><i><svg class="i"><use href="#i-users"/></svg></i><b>Fanpage</b><small>Chi siamo e contatti</small></a>
+ <p class="foot">Fan site non ufficiale</p>
+</template>
+<template id="dock">
+ <a href="#" class="key on" style="--c:var(--azzurro)"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Eventi</a>
+ <a href="#" class="key" style="--c:var(--rosa)"><span class="ic"><svg class="i"><use href="#i-heart"/></svg></span>LYKNYOU</a>
+ <a href="#"><span class="ic"><svg class="i"><use href="#i-star"/></svg></span>LYKN</a>
+ <button class="key" style="--c:var(--lilla)" data-pop="link"><span class="ic"><svg class="i"><use href="#i-link"/></svg></span>Link</button>
+ <button data-pop="more"><span class="ic"><svg class="i"><use href="#i-more"/></svg></span>Altro</button>
+</template>
+
+<div class="block pc"><p class="cap">PC (1280px)</p>
+ <div class="scroller"><div class="screen">
+  <header class="top">
+   <span class="logo">LYKN Italia<small>FAN SITE</small></span>
+   <nav class="nav">
+    <a href="#"><svg class="i"><use href="#i-home"/></svg>Home</a>
+    <a href="#" class="key on" style="--c:var(--azzurro)"><svg class="i"><use href="#i-cal"/></svg>Eventi</a>
+    <a href="#" class="key" style="--c:var(--rosa)"><svg class="i"><use href="#i-heart"/></svg>LYKNYOU</a>
+    <a href="#"><svg class="i"><use href="#i-star"/></svg>LYKN</a>
+    <div class="dd"><button class="key" style="--c:var(--lilla)" data-dd aria-expanded="false"><svg class="i"><use href="#i-link"/></svg>Link<svg class="caret"><use href="#i-caret"/></svg></button>
+     <div class="dd-menu" data-fill="sub-link"></div></div>
+    <span class="sep"></span>
+    <a href="#">News</a>
+    <a href="#">Fanpage</a>
+   </nav>
+   <span class="lang"><span>IT</span><span>EN</span></span>
+  </header>
+  <div class="page"><div class="ph t"></div><div class="ph"></div><div class="ph" style="width:80%"></div><div class="ph" style="width:65%"></div></div>
+  <span class="up">↑</span>
+ </div></div>
+</div>
+
+<div class="devices">
+ <div class="block tablet"><p class="cap">iPad (verticale)</p>
+  <div class="screen">
+   <div class="mtop"><span class="logo">LYKN Italia<small>FAN SITE</small></span><span class="lang"><span>IT</span><span>EN</span></span></div>
+   <div class="page"><div class="ph t"></div><div class="ph"></div><div class="ph" style="width:80%"></div></div>
+   <span class="up">↑</span>
+   <div class="pop link" data-fill="sub-link"></div><div class="pop more" data-fill="sub-more"></div>
+   <nav class="dock" data-fill="dock"></nav>
+  </div></div>
+ <div class="block phone"><p class="cap">Telefono</p>
+  <div class="screen">
+   <div class="mtop"><span class="logo">LYKN Italia</span><span class="lang"><span>IT</span><span>EN</span></span></div>
+   <div class="page"><div class="ph t"></div><div class="ph"></div><div class="ph" style="width:80%"></div></div>
+   <span class="up">↑</span>
+   <div class="pop link" data-fill="sub-link"></div><div class="pop more" data-fill="sub-more"></div>
+   <nav class="dock" data-fill="dock"></nav>
+  </div></div>
+</div>
+
+<h2 class="sec">Footer</h2>
+<p class="intro">Il footer ripete tutto il menu, raccoglie i social ufficiali (band e membri) e i social della fanpage, e ha i credits. Su telefono le colonne si mettono una sotto l'altra.</p>
+<footer class="sitefoot block">
+ <p class="f-motto">Motto della fanpage <span>LYKNYOU!</span></p>
+ <div class="f-cols">
+  <div><h3>Menu</h3><ul>
+   <li><a href="#">Home</a></li><li class="key"><a href="#">Eventi</a></li><li class="key"><a href="#">LYKNYOU</a></li><li><a href="#">LYKN</a></li>
+   <li class="key"><a href="#">Link: Video</a></li><li class="key"><a href="#">Link: Musica</a></li><li><a href="#">News</a></li><li><a href="#">Fanpage</a></li></ul></div>
+  <div><h3>LYKN ufficiali</h3>
+   <div class="bubbles"><a href="#">X</a><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Facebook</a><a href="#">Spotify</a><a href="#">YouTube</a></div>
+   <p class="f-sub">I membri</p>
+   <ul><li><a href="#">Nut</a> · <a href="#">Hong</a> · <a href="#">Tui</a> · <a href="#">William</a> · <a href="#">Lego</a></li></ul></div>
+  <div><h3>La fanpage</h3>
+   <div class="bubbles"><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">X</a><a href="#">Email</a></div>
+   <ul style="margin-top:14px"><li><a href="#">Chi siamo e contatti</a></li><li><a href="#">Privacy</a></li><li><a href="#">Cookie</a></li></ul></div>
+  <div><h3>Credits</h3>
+   <p class="f-credits">Sito fatto da fan per fan dalla fanpage LYKN Italia. Foto e video appartengono ai rispettivi proprietari. Testo modificabile dal pannello admin (Sito › Impostazioni).</p></div>
+ </div>
+ <div class="f-bottom"><span>© 2026 LYKN Italia</span><span>Fan site non ufficiale, non collegato ai LYKN né alla loro agenzia.</span></div>
+</footer>
+
+<h2 class="sec">Avviso cookie tecnici</h2>
+<p class="intro">Il sito usa solo memoria tecnica: lingua scelta, "ricorda la scelta" dei player e l'avviso stesso. Le statistiche non usano cookie. Per i soli cookie tecnici la legge italiana non chiede un consenso, ma basta un'informativa: quindi un avviso piccolo e simpatico (cookie disegnato con la stellina, bordo olografico, entra scivolando) con un solo pulsante "Ho capito" e il link alla pagina Cookie. Compare alla prima visita e, una volta chiuso, non torna più. Su telefono sta sopra il dock, su PC in basso a destra.</p>
+<div class="ck-demo">
+ <div class="block phone"><p class="cap">Telefono</p>
+  <div class="screen">
+   <div class="mtop"><span class="logo">LYKN Italia</span><span class="lang"><span>IT</span><span>EN</span></span></div>
+   <div class="page"><div class="ph t"></div><div class="ph"></div><div class="ph" style="width:80%"></div></div>
+   <div class="ck" role="region" aria-label="Avviso cookie"><span class="ck-ico" aria-hidden="true"></span><b>Solo cookie tecnici</b><p>Ricordiamo solo la lingua e le tue preferenze. Niente pubblicità, niente tracciamento.</p><div class="ck-actions"><a href="#">Dettagli</a><button>Ho capito ✦</button></div></div>
+   <nav class="dock" data-fill="dock"></nav>
+  </div></div>
+ <div class="block pc pcck" style="flex:1;min-width:0"><p class="cap">PC</p>
+  <div class="scroller"><div class="screen" style="height:300px">
+   <div class="page" style="padding-top:40px"><div class="ph t"></div><div class="ph"></div><div class="ph" style="width:80%"></div></div>
+   <div class="ck" role="region" aria-label="Avviso cookie"><span class="ck-ico" aria-hidden="true"></span><b>Solo cookie tecnici</b><p>Ricordiamo solo la lingua e le tue preferenze. Niente pubblicità, niente tracciamento.</p><div class="ck-actions"><a href="#">Dettagli</a><button>Ho capito ✦</button></div></div>
+  </div></div></div>
+</div>
+
+<script>
+document.querySelectorAll("[data-fill]").forEach((el) => el.append(document.getElementById(el.dataset.fill).content.cloneNode(true)));
+document.addEventListener("click", (e) => {
+  if (e.target.closest("a")) e.preventDefault();
+  const dd = e.target.closest("[data-dd]");
+  const pb = e.target.closest("[data-pop]");
+  document.querySelectorAll(".dd").forEach((d) => { if (!dd || !d.contains(dd)) d.classList.remove("open"); });
+  if (dd) { const d = dd.parentElement; d.classList.toggle("open"); dd.setAttribute("aria-expanded", d.classList.contains("open")); }
+  document.querySelectorAll(".screen").forEach((s) => {
+    s.querySelectorAll(".pop").forEach((p) => { const mine = pb && s.contains(pb) && p.classList.contains(pb.dataset.pop); const open = mine && !p.classList.contains("open");
+      if (open) { // centra il riquadro sopra il pulsante, senza uscire dallo schermo
+        const sr = s.getBoundingClientRect(), br = pb.getBoundingClientRect(), w = p.offsetWidth;
+        p.style.left = Math.max(10, Math.min(sr.width - w - 10, br.left - sr.left + br.width / 2 - w / 2)) + "px";
+      }
+      p.classList.toggle("open", open); });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+---
+// Photocard (spec §27.2): edizioni con numero di card per membro, galleria ingrandibile e template da scaricare (R-PC-3/4).
+import Layout from "../layouts/Layout.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getPhotocards } from "../lib/data.js";
+import { breadcrumbs, u } from "../lib/seo.js";
+import { langOf, T, L, countryLabel } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const eds = (await getPhotocards()).map((e) => L(e, lang));
+const MEMBERS = (CONFIG.people || []).filter(([id]: [string, string]) => id !== "lykn");
+const src = (x = "") => (x.startsWith("/") ? u(x) : x);
+const total = (e: any) => Object.values(e.counts || {}).reduce((a: number, n: any) => a + (Number(n) || 0), 0);
+const years = [...new Set(eds.map((e) => e.year).filter(Boolean))];
+const alt = (im: any) => (lang === "en" && im.altEn) || im.alt || "";
+const lab = (x: any) => (lang === "en" && x.labelEn) || x.label || t("pc.download");
+---
+<Layout title={t("pc.title")} description={t("pc.desc", { band: CONFIG.bandName })} path="/photocard/" jsonLd={[breadcrumbs([[t("pc.title"), "/photocard/"]], lang)]}>
+  <h1>{t("pc.title")}</h1>
+  <p>{t("pc.intro", { band: CONFIG.bandName })}</p>
+  {eds.length ? (
+    <div data-pc>
+      <div class="pc-filters glass">
+        <div role="group" aria-label={t("pc.filterYear")} class="pc-fgroup">
+          <button type="button" class="chip-btn" data-y="all" aria-pressed="true">{t("pc.allYears")}</button>
+          {years.map((y) => <button type="button" class="chip-btn" data-y={String(y)} aria-pressed="false">{y}</button>)}
+        </div>
+        <div role="group" aria-label={t("pc.filterScope")} class="pc-fgroup">
+          <button type="button" class="chip-btn" data-s="all" aria-pressed="true">{t("pc.allScopes")}</button>
+          <button type="button" class="chip-btn" data-s="lykn" aria-pressed="false">{t("pc.lykn")}</button>
+          <button type="button" class="chip-btn" data-s="gmmtv" aria-pressed="false">GMMTV</button>
+        </div>
+        <p class="muted" aria-live="polite" data-count></p>
+      </div>
+      <div class="pc-list">
+        {eds.map((e, k) => (
+          <article class="pc-ed glass" data-year={String(e.year)} data-scope={e.scope === "gmmtv" ? "gmmtv" : "lykn"} aria-labelledby={`pc-${k}`}>
+            <div class="pc-cover">
+              {(e.images || [])[0]?.url ? <img src={src(e.images[0].url)} alt={alt(e.images[0])} loading="lazy" decoding="async" /> : <span class="sc-ph" aria-hidden="true">🃏</span>}
+            </div>
+            <div class="pc-body">
+              <p class="sc-meta"><span class={`badge ${e.scope === "gmmtv" ? "gmmtv" : ""}`}>{e.scope === "gmmtv" ? "GMMTV" : t("pc.lykn")}</span> {e.year}{(e.city || e.country) && <> · {[e.city, e.country && countryLabel(e.country, lang).replace(/^\S+\s/, "")].filter(Boolean).join(", ")}</>}</p>
+              <h2 id={`pc-${k}`} class="sc-title">{e.title}</h2>
+              {e.description && <p class="sc-desc">{e.description}</p>}
+              {e.perPack > 0 && <p class="pc-pack">{t("pc.perPack", { n: e.perPack })}</p>}
+              <table class="pc-table">
+                <caption class="sr-only">{t("pc.tableCap", { name: e.title })}</caption>
+                <thead><tr>{MEMBERS.map(([, n]: [string, string]) => <th scope="col" translate="no">{n}</th>)}<th scope="col">{t("pc.group")}</th><th scope="col" class="tot">{t("pc.total")}</th></tr></thead>
+                <tbody><tr>{MEMBERS.map(([id]: [string, string]) => <td>{Number(e.counts?.[id]) || 0}</td>)}<td>{Number(e.counts?.group) || 0}</td><td class="tot">{total(e)}</td></tr></tbody>
+              </table>
+              {(e.images || []).length > 0 && (
+                <ul class="pc-thumbs" aria-label={t("pc.gallery")}>
+                  {e.images.map((im: any, i: number) => (
+                    <li><button type="button" data-img={src(im.url)} data-alt={alt(im)} aria-label={t("pc.open", { i: i + 1, n: e.images.length })}><img src={src(im.url)} alt="" loading="lazy" decoding="async" /></button></li>
+                  ))}
+                </ul>
+              )}
+              {(e.templates || []).length > 0 && (
+                <p class="pc-dl">{e.templates.map((x: any) => <a class="btn" href={src(x.url)} download target="_blank" rel="noopener">⤓ {t("pc.downloadOf", { label: lab(x) })}</a>)}</p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="muted" data-none hidden>{t("pc.noMatch")}</p>
+      <dialog class="pc-dialog" aria-label={t("pc.gallery")}>
+        <figure><img alt="" data-big /><figcaption class="muted" data-cap></figcaption></figure>
+        <div class="note-nav">
+          <button type="button" class="btn ghost" data-prev aria-label={t("pc.prev")}>‹</button>
+          <span class="muted" data-pos></span>
+          <button type="button" class="btn ghost" data-next aria-label={t("pc.next")}>›</button>
+          <button type="button" class="btn" data-close>{t("w.close")}</button>
+        </div>
+      </dialog>
+    </div>
+  ) : <p class="muted">{t("pc.none")}</p>}
+</Layout>
+
+<script>
+  import { T, pageLang } from "../lib/i18n.js";
+  const t = T(pageLang());
+  const box = document.querySelector("[data-pc]");
+  if (box) {
+    const eds = [...box.querySelectorAll(".pc-ed")];
+    let y = "all", sc = "all";
+    const apply = () => {
+      let n = 0;
+      for (const e of eds) { const ok = (y === "all" || e.dataset.year === y) && (sc === "all" || e.dataset.scope === sc); e.hidden = !ok; if (ok) n++; }
+      box.querySelector("[data-count]").textContent = t("pc.count", { n });
+      box.querySelector("[data-none]").hidden = n > 0;
+    };
+    const group = (attr, set) => box.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener("click", () => {
+      set(b.getAttribute(attr));
+      box.querySelectorAll(`[${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      apply();
+    }));
+    group("data-y", (v) => (y = v));
+    group("data-s", (v) => (sc = v));
+    apply();
+
+    // galleria ingrandita con le frecce ‹ › (come i messaggi LYKNYOU)
+    const dlg = box.querySelector(".pc-dialog");
+    const big = dlg.querySelector("[data-big]");
+    let imgs = [], cur = 0, opener = null;
+    const show = (i) => {
+      cur = (i + imgs.length) % imgs.length;
+      big.src = imgs[cur].dataset.img; big.alt = imgs[cur].dataset.alt;
+      dlg.querySelector("[data-cap]").textContent = imgs[cur].dataset.alt;
+      dlg.querySelector("[data-pos]").textContent = t("w.count", { i: cur + 1, n: imgs.length });
+      dlg.querySelector("[data-prev]").disabled = dlg.querySelector("[data-next]").disabled = imgs.length < 2;
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-img]");
+      if (!b) return;
+      opener = b;
+      imgs = [...b.closest(".pc-thumbs").querySelectorAll("[data-img]")];
+      show(imgs.indexOf(b));
+      dlg.showModal();
+    });
+    dlg.querySelector("[data-prev]").onclick = () => show(cur - 1);
+    dlg.querySelector("[data-next]").onclick = () => show(cur + 1);
+    dlg.querySelector("[data-close]").onclick = () => dlg.close();
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
+    dlg.addEventListener("close", () => opener?.focus());
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+import { fmtDate, excerpt } from "../lib/util.js";
+import { u } from "../lib/seo.js";
+import { langOf, lp, L } from "../lib/i18n.js";
+interface Props { p: any }
+const lang = langOf(Astro);
+const p = L(Astro.props.p, lang);
+---
+<article class="postcard">
+  <h3><a href={u(lp(lang, `/news/${p.slug}/`))}>{p.title}</a></h3>
+  {p.date && <p class="muted"><time datetime={p.date.toISOString()}>{fmtDate(p.date, lang)}</time></p>}
+  <p lang={p.untranslated ? "it" : undefined}>{excerpt(p.body, 180)}</p>
+</article>

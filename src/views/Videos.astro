@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+import VideoCard from "../components/VideoCard.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getVideos } from "../lib/data.js";
+import { breadcrumbs } from "../lib/seo.js";
+import { langOf, T } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const videos = await getVideos();
+---
+<Layout title={t("video.title")} description={t("video.desc", { band: CONFIG.bandName })} path="/video/" jsonLd={[breadcrumbs([[t("video.title"), "/video/"]], lang)]}>
+  <h1>{t("video.title")}</h1>
+  {videos.length ? <div class="videos">{videos.map((v) => <VideoCard v={v} level={2} />)}</div> : <p class="muted">{t("video.none")}</p>}
+</Layout>

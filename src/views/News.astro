@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PostCard from "../components/PostCard.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getPosts } from "../lib/data.js";
+import { breadcrumbs } from "../lib/seo.js";
+import { langOf, T } from "../lib/i18n.js";
+const lang = langOf(Astro);
+const t = T(lang);
+const posts = await getPosts();
+---
+<Layout title={t("news.title")} description={t("news.desc", { band: CONFIG.bandName })} path="/news/" jsonLd={[breadcrumbs([["News", "/news/"]], lang)]}>
+  <h1>{t("news.title")}</h1>
+  {posts.length ? posts.map((p) => <PostCard p={p} />) : <p class="muted">{t("news.none")}</p>}
+</Layout>

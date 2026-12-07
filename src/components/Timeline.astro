@@ -1,0 +1,28 @@
+---
+// Timeline verticale (spec §25.2 e §25.3): linea luminosa al centro (a sinistra su telefono), card alternate ai due lati.
+// items: { date, label, title, href?, sub?, text?, img?, imgAlt?, actions?: [label, href][] }
+// href: tutta la card è cliccabile (link "allungato" sul titolo); le azioni restano cliccabili sopra.
+interface Item { key: string; date: Date; label: string; title: string; href?: string; sub?: string; text?: string; img?: string; imgAlt?: string; actions?: [string, string, boolean?][]; lang?: string; }
+interface Props { items: Item[]; label: string; level?: 2 | 3 }
+const { items, label, level = 2 } = Astro.props;
+const H = level === 3 ? "h3" : "h2";
+---
+<ol class="timeline" aria-label={label}>
+  {items.map((it, i) => (
+    <li class={`tl-item reveal ${i % 2 ? "right" : "left"}`}>
+      <time class="tl-date" datetime={it.date.toISOString().slice(0, 10)}>{it.label}</time>
+      <span class="tl-dot" aria-hidden="true"></span>
+      <article class={`tl-card glass ${it.href ? "link" : ""}`}>
+        {it.img !== undefined && <div class="tl-img">{it.img ? <img src={it.img} alt={it.imgAlt || ""} width="240" height="240" loading="lazy"> : <span aria-hidden="true">♪</span>}</div>}
+        <div class="tl-body">
+          <H class="tl-title">{it.href ? <a href={it.href} target={it.href.startsWith("http") ? "_blank" : undefined} rel={it.href.startsWith("http") ? "noopener" : undefined}>{it.title}</a> : it.title}</H>
+          {it.sub && <p class="tl-sub muted">{it.sub}</p>}
+          {it.text && <p class="tl-text" lang={it.lang}>{it.text}</p>}
+          {it.actions && it.actions.length > 0 && (
+            <div class="actions tl-actions">{it.actions.map(([l, h, primary]) => <a class={`btn ${primary ? "" : "ghost"}`} href={h} target={h.startsWith("http") ? "_blank" : undefined} rel={h.startsWith("http") ? "noopener" : undefined}>{l}</a>)}</div>
+          )}
+        </div>
+      </article>
+    </li>
+  ))}
+</ol>
