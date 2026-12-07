@@ -1,0 +1,97 @@
+---
+// Giochi per LYKYOU (spec §38). La pagina elenca i giochi che hanno abbastanza contenuti (R-GAME-6);
+// ogni gioco si apre nella stessa pagina (/giochi/#memory …, R-GAME-2) ed è disegnato da src/scripts/games.js.
+// Qui si preparano solo i dati, già nella lingua della pagina.
+import Layout from "../layouts/Layout.astro";
+import { CONFIG } from "../../site.config.mjs";
+import { getGames, getReleases, getTimeline, getAwards, getPages } from "../lib/data.js";
+import { breadcrumbs, u } from "../lib/seo.js";
+import { langOf, T, L, lp } from "../lib/i18n.js";
+import { slugify } from "../lib/util.js";
+import { ico } from "../lib/icons.js";
+
+const lang = langOf(Astro);
+const t = T(lang);
+const en = lang === "en";
+const pick = (o: any, k: string) => (en && o[k + "En"]) || o[k] || "";
+const src = (x = "") => (x.startsWith("/") ? u(x) : x);
+const year = (d: any) => (d ? new Date(d).getFullYear() : undefined);
+const PEOPLE: [string, string][] = CONFIG.people || [];
+const MEMBERS = PEOPLE.filter(([id]) => id !== "lykn");
+const nameOf = (id: string) => PEOPLE.find(([p]) => p === id)?.[1] || id;
+
+const [games, releases, timeline, awards, pages] = await Promise.all([getGames(), getReleases(), getTimeline(), getAwards(), getPages()]);
+const relHref = (r: any) => u(lp(lang, `/musica/${r.slug}/`));
+
+// Memory (R-GAME-7/8)
+const memory = games.memory.map((m: any) => ({ url: src(m.imageUrl), alt: pick(m, "imageAlt") || nameOf(m.person), person: m.person, name: nameOf(m.person) }));
+
+// Quiz (R-GAME-10/11): domande tue + dati per le domande automatiche
+const quiz = games.quiz.map((q: any) => {
+  const answers = [1, 2, 3, 4].map((i) => pick(q, "a" + i)).filter(Boolean);
+  return { q: pick(q, "question"), answers, correct: Math.max(0, (Number(q.correct) || 1) - 1), exp: pick(q, "explanation") };
+}).filter((q: any) => q.q && q.answers.length >= 2 && q.correct < q.answers.length);
+const rel = releases.map((r: any) => ({ title: r.title, th: r.titleTh || "", year: year(r.date), type: r.type || "", artist: r.artist && r.artist !== "lykn" ? nameOf(r.artist) : "" }));
+const tl = timeline.map((x: any) => ({ title: pick(x, "title"), year: year(x.date) })).filter((x: any) => x.title && x.year);
+const aw = awards.map((a: any) => ({ title: [a.title, pick(a, "category")].filter(Boolean).join(" · "), year: a.year, won: a.result === "won" })).filter((a: any) => a.title && a.year);
+
+// Che membro sei? (R-GAME-16/17): domande in ordine, risultati dalle pagine dei membri
+const persona = games.persona.map((q: any) => ({
+  q: pick(q, "question"),
+  answers: [1, 2, 3, 4].map((i) => ({ t: pick(q, "a" + i), who: (q["w" + i] || []).filter((p: string) => p !== "lykn") })).filter((a: any) => a.t),
+})).filter((q: any) => q.q && q.answers.length >= 2).slice(0, 8);
+const memberPage = (id: string) => pages.find((p: any) => p.type === "member" && (slugify(p.title) === id || slugify(p.title).startsWith(id)));
+const songFor = (id: string) => releases.find((r: any) => r.artist === id) || releases.find((r: any) => (r.artist || "lykn") === "lykn");
+const results = Object.fromEntries(MEMBERS.map(([id, name]) => {
+  const p: any = memberPage(id) || {};
+  const s: any = songFor(id);
+  return [id, { name, img: p.imageUrl ? src(p.imageUrl) : "", alt: pick(p, "imageAlt") || name, text: pick(p, "personaText") || t("g.per.def", { name }), song: s ? { title: s.title, href: relHref(s) } : null }];
+}));
+
+// Collega la foto concept (R-GAME-19/20/21)
+const concepts = releases.map((r: any) => ({
+  title: r.title,
+  photos: (r.concepts || []).filter((c: any) => c.url && c.url !== r.coverUrl).map((c: any) => ({ url: src(c.url), alt: (en && c.altEn) || c.alt || "" })),
+})).filter((r: any) => r.photos.length);
+
+// soglie: le stesse dello stato nel pannello (R-GAME-23)
+const LIST = [
+  { id: "memory", ok: memory.length >= 6, icon: "card" },
+  { id: "quiz", ok: quiz.length + Math.min(rel.length, 20) + Math.min(tl.length, 10) + Math.min(aw.length, 10) >= 5, icon: "star" },
+  { id: "persona", ok: persona.length >= 4, icon: "users" },
+  { id: "concept", ok: concepts.length >= 4, icon: "link" },
+].filter((g) => g.ok);
+const KEY: Record<string, string> = { memory: "mem", quiz: "quiz", persona: "per", concept: "con" };
+const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz, rel, tl, aw,  persona, results, concepts };
+---
+<Layout title={t("g.title")} description={t("g.desc", { band: CONFIG.bandName })} path="/giochi/" jsonLd={[breadcrumbs([[t("nav.games"), "/giochi/"]], lang)]}>
+  <h1>{t("g.title")}</h1>
+  <p>{t("g.intro", { band: CONFIG.bandName })}</p>
+  {LIST.length ? (
+    <div data-games>
+      <ul class="game-list" data-game-list>
+        {LIST.map((g) => (
+          <li class="game-card glass">
+            <span class="game-ic" aria-hidden="true"><Fragment set:html={ico(g.icon)} /></span>
+            <h2>{t(`g.${KEY[g.id]}.name`)}</h2>
+            <p class="muted">{t(`g.${KEY[g.id]}.sub`)}</p>
+            <p class="game-best muted" data-best={g.id}></p>
+            <a class="btn" href={`#${g.id}`}>{t("g.play")}</a>
+          </li>
+        ))}
+      </ul>
+      <section class="game-stage glass" data-stage hidden aria-labelledby="game-title">
+        <p class="game-top"><a class="btn ghost" href="#" data-back>‹ {t("g.back")}</a></p>
+        <h2 id="game-title" tabindex="-1" data-title></h2>
+        <div data-body></div>
+        <p class="sr-only" aria-live="polite" data-live></p>
+      </section>
+      <script type="application/json" id="games-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+    </div>
+  ) : <p class="muted">{t("g.none")}</p>}
+</Layout>
+
+<script>
+  import { start } from "../scripts/games.js";
+  start();
+</script>

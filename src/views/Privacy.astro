@@ -9,7 +9,9 @@ const t = T(lang);
 const settings = await getSettings();
 const mail = settings.contactEmail;
 const email = mail ? t("privacy.email", { email: `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` }) : "";
-const body = (t("privacy.body") as unknown as string[]).map((h) => h.replace("{site}", esc(CONFIG.siteName)).replace("{email}", email)).join("\n");
+// §39 R-BOT-10: il paragrafo su reCAPTCHA compare solo con App Check acceso
+const recaptcha = CONFIG.appCheck?.siteKey ? t("privacy.recaptcha") : "";
+const body = (t("privacy.body") as unknown as string[]).map((h) => h.replace("{site}", esc(CONFIG.siteName)).replace("{email}", email).replace("{recaptcha}", recaptcha)).join("\n");
 ---
 <Layout title="Privacy" description={t("privacy.desc", { site: CONFIG.siteName })} path="/privacy/" noindex>
   <article class="post">

@@ -109,6 +109,7 @@ const SECTIONS = {
       ["spotifyUrl", "Link Spotify (album, traccia o playlist)", "url"],
       ["youtubeUrl", "Link YouTube (video o playlist; nella timeline compare accanto a Spotify)", "url"],
       ["otherUrl", "Altro link (Bandcamp, Apple Music…)", "url"],
+      ["concepts", "Foto concept (per il gioco \"Collega la foto alla canzone\" e la pagina dell'uscita; non la copertina)", "rows:url=Foto (URL):url|alt=Descrizione|altEn=🇬🇧 Descrizione in inglese"],
       ["tracks", "Brani (album ed EP: uno per riga)", "textarea"],
       ["description", "Descrizione", "textarea"],
       ...SEO_FIELDS,
@@ -153,11 +154,12 @@ const SECTIONS = {
       ["order", "Ordine", "number"],
       ["imageUrl", "Foto principale (URL)", "url"], ["imageAlt", "Descrizione della foto (testo alternativo)"],
       ["blocks", "Blocchi della biografia", "blocks"],
+      ["personaText", "Gioco \"Che membro sei?\": descrizione del risultato (solo membri, 2 righe)", "textarea-short"],
       ["socialX", "Profilo X personale (solo membri; vuoto = quello in site.config.mjs)", "url"],
       ["socialInstagram", "Profilo Instagram personale (solo membri)", "url"], ["socialTiktok", "Profilo TikTok personale (solo membri)", "url"], ["socialSpotify", "Profilo Spotify personale (solo membri)", "url"],
       ...SEO_FIELDS,
       ["titleEn", EN("Titolo (solo se diverso, es. \"I LYKN\" → \"LYKN\")")], ["roleEn", EN("Ruolo")],
-      ["imageAltEn", EN("Descrizione della foto")],
+      ["imageAltEn", EN("Descrizione della foto")], ["personaTextEn", EN("Descrizione del risultato \"Che membro sei?\""), "textarea-short"],
       ...SEO_EN,
     ],
     filters: [
@@ -246,6 +248,53 @@ const SECTIONS = {
       { k: "q", type: "text", label: "Nome", test: (d, v) => has(`${d.title} ${d.city}`, v) },
       { k: "year", type: "select", label: "Anno", options: (docs) => [...new Set(docs.map((d) => d.year).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.year) === v },
       { k: "scope", type: "select", label: "Tipo", options: () => [["lykn", "Solo LYKN"], ["gmmtv", "GMMTV"]], test: (d, v) => (d.scope || "lykn") === v },
+    ],
+  },
+  memory: {
+    label: "Giochi: Memory", one: "foto", nuovo: "Nuova foto", orderBy: ["person", "asc"],
+    row: (d) => `${d.imageUrl ? `<img class="adm-thumb" src="${esc(d.imageUrl)}" alt="" loading="lazy">` : ""} <strong>${esc(personName(d.person))}</strong> <span class="muted">${esc(d.imageAlt || "")}</span>`,
+    fields: [
+      ["imageUrl", "Foto (URL; meglio quadrata, si vede bene il viso)", "url", true],
+      ["person", "Membro", `select:${MEMBERS.map(([id, n]) => `${id}=${n}`).join("|")}`, true],
+      ["imageAlt", "Descrizione della foto (testo alternativo)", "text", true], ["imageAltEn", EN("Descrizione della foto")],
+    ],
+    filters: [
+      { k: "person", type: "select", label: "Membro", options: () => MEMBERS, test: (d, v) => d.person === v },
+    ],
+  },
+  quiz: {
+    label: "Giochi: Quiz", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"],
+    row: (d) => `<strong>${esc(d.question)}</strong> <span class="muted">→ ${esc(d["a" + (d.correct || 1)] || "")}</span>`,
+    fields: [
+      ["question", "Domanda", "text", true],
+      ["a1", "Risposta 1", "text", true], ["a1En", EN("Risposta 1")],
+      ["a2", "Risposta 2", "text", true], ["a2En", EN("Risposta 2")],
+      ["a3", "Risposta 3", "text", false], ["a3En", EN("Risposta 3")],
+      ["a4", "Risposta 4", "text", false], ["a4En", EN("Risposta 4")],
+      ["correct", "Risposta giusta", "select:1=Risposta 1|2=Risposta 2|3=Risposta 3|4=Risposta 4", true],
+      ["explanation", "Spiegazione (facoltativa, compare dopo la risposta)", "textarea-short"],
+      ["questionEn", EN("Domanda")], ["explanationEn", EN("Spiegazione"), "textarea-short"],
+    ],
+    filters: [
+      { k: "q", type: "text", label: "Testo", test: (d, v) => has(`${d.question} ${d.a1} ${d.a2} ${d.a3} ${d.a4}`, v) },
+      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => !d.questionEn },
+    ],
+  },
+  persona: {
+    label: "Giochi: Che membro sei?", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"], sort: (a, b) => (a.order ?? 99) - (b.order ?? 99),
+    row: (d) => `#${d.order ?? ""} — <strong>${esc(d.question)}</strong> <span class="muted">${[1, 2, 3, 4].filter((i) => d["a" + i]).length} risposte</span>`,
+    fields: [
+      ["order", "Ordine", "number"],
+      ["question", "Domanda", "text", true],
+      ["a1", "Risposta 1", "text", true], ["a1En", EN("Risposta 1")], ["w1", "Risposta 1: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
+      ["a2", "Risposta 2", "text", true], ["a2En", EN("Risposta 2")], ["w2", "Risposta 2: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
+      ["a3", "Risposta 3", "text", false], ["a3En", EN("Risposta 3")], ["w3", "Risposta 3: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
+      ["a4", "Risposta 4", "text", false], ["a4En", EN("Risposta 4")], ["w4", "Risposta 4: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
+      ["questionEn", EN("Domanda")],
+    ],
+    filters: [
+      { k: "q", type: "text", label: "Testo", test: (d, v) => has(`${d.question} ${d.a1} ${d.a2} ${d.a3} ${d.a4}`, v) },
+      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => !d.questionEn },
     ],
   },
   comments: {
@@ -366,14 +415,14 @@ function renderShell(u) {
   go(current);
 }
 // Sezione del sito di ogni sezione del pannello: se è spenta, nel menu compare "spenta" (R-SEZ-6)
-const SITE_KEY = { events: "events", videos: "video", releases: "music", posts: "news", pages: "bio", timeline: "bio", awards: "bio", screen: "cinema", photocards: "photocard" };
+const SITE_KEY = { events: "events", videos: "video", releases: "music", posts: "news", pages: "bio", timeline: "bio", awards: "bio", screen: "cinema", photocards: "photocard", memory: "games", quiz: "games", persona: "games" };
 let siteSettings = {};
 const offTag = (k) => (SITE_KEY[k] && !isOn(siteSettings, SITE_KEY[k]) ? ' <span class="badge off">spenta</span>' : "");
 
 // ---------- Menu del pannello come quello del sito (§32 R-AM-1…3) ----------
 // PC: barra a pillole con le tendine "Contenuti" e "Impostazioni". iPad verticale e telefono: dock in basso con i riquadri.
 const NAV_GROUPS = {
-  content: ["videos", "releases", "posts", "pages", "timeline", "awards", "screen", "photocards"],
+  content: ["videos", "releases", "posts", "pages", "timeline", "awards", "screen", "photocards", "memory", "quiz", "persona"],
   site: ["settings", "recipients"],
 };
 const NAV_INFO = {
@@ -381,6 +430,7 @@ const NAV_INFO = {
   posts: ["news", "News", "Articoli della fanpage"], pages: ["users", "Biografia", "Band e membri"],
   timeline: ["timeline", "Timeline", "Le tappe dei LYKN"], awards: ["award", "Premi", "Premi e nomination"],
   screen: ["film", "Cinema", "Serie e film"], photocards: ["card", "Photocard", "Edizioni e città"],
+  memory: ["game", "Giochi: Memory", "Foto dei ragazzi"], quiz: ["game", "Giochi: Quiz", "Domande scritte da te"], persona: ["game", "Giochi: Che membro sei?", "Domande del test"],
   settings: ["gear", "Impostazioni del sito", "Sezioni, social e testi"], recipients: ["chat", "Destinatari dei messaggi", "A chi si può scrivere"],
 };
 let openSubBtn = null;
@@ -508,7 +558,8 @@ async function load(col) {
     if (!recipients.length) recipients = await loadRecipients();
     return (await fs.getDocs(fs.query(fs.collection(db, "comments"), fs.orderBy("createdAt", "desc"), fs.limit(500)))).docs.map(toPlain);
   }
-  return (await fs.getDocs(fs.query(fs.collection(db, col), fs.orderBy(...SECTIONS[col].orderBy)))).docs.map(toPlain);
+  const rows = (await fs.getDocs(fs.query(fs.collection(db, col), fs.orderBy(...SECTIONS[col].orderBy)))).docs.map(toPlain);
+  return SECTIONS[col].sort ? rows.sort(SECTIONS[col].sort) : rows;
 }
 
 // ---------- Filtri (R-ADM-4) ----------
@@ -567,6 +618,22 @@ function bindFilters(panel, col, draw) {
 let eventsView = (() => { try { return localStorage.getItem("adminEventsView") || "list"; } catch { return "list"; } })();
 let calMonth = null, calSel = null, colorsCache = {};
 
+// §38 R-GAME-23: cosa manca perché ogni gioco compaia sul sito (stesse soglie di src/scripts/games.js)
+const GAME_COLS = ["memory", "quiz", "persona"];
+async function gamesStatus(box) {
+  const { fs, db } = fb;
+  const all = async (c) => (await fs.getDocs(fs.collection(db, c))).docs.map(toPlain);
+  const [mem, quiz, per, rel, tl, aw] = await Promise.all(["memory", "quiz", "persona", "releases", "timeline", "awards"].map((c) => all(c).catch(() => [])));
+  const lines = [
+    ["Memory", mem.filter((m) => m.imageUrl && m.person).length, 6, "foto"],
+    ["Quiz LYKN", quiz.length + Math.min(rel.length, 20) + Math.min(tl.length, 10) + Math.min(aw.length, 10), 5, "domande possibili (tue + automatiche da discografia, timeline e premi)"],
+    ["Che membro sei?", per.filter((q) => q.question && [1, 2, 3, 4].filter((i) => q["a" + i]).length >= 2).length, 4, "domande"],
+    ["Collega la foto concept", rel.filter((r) => (r.concepts || []).some((c) => c.url && c.url !== r.coverUrl)).length, 4, "uscite con foto concept"],
+  ];
+  box.innerHTML = `<p><strong>Stato dei giochi</strong>${isOn(siteSettings, "games") ? "" : ' <span class="badge off">sezione spenta</span>'}</p><ul>${lines.map(([g, n, min, what]) =>
+    `<li>${n >= min ? "✓" : "✕"} <strong>${g}</strong>: ${n} ${what}${n >= min ? "" : ` (ne servono almeno ${min}: finché mancano il gioco non compare)`}</li>`).join("")}</ul>`;
+}
+
 async function renderSection(panel, col) {
   const s = SECTIONS[col];
   docsCache = await load(col);
@@ -585,9 +652,11 @@ async function renderSection(panel, col) {
       <span class="row-actions">${tools}</span></div>
     ${filterHtml(col, docsCache)}
     <p class="muted form-msg" id="list-msg" role="status" aria-live="polite"></p>
+    ${GAME_COLS.includes(col) ? `<div class="game-status glass" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
     <div id="results"></div>
     ${col === "comments" ? `<p class="muted">I messaggi compaiono sul sito subito dopo l'approvazione: non serve pubblicare. "Nascondi" li toglie dal sito e dalla lista da approvare, senza cancellarli.</p>` : ""}`;
   const results = panel.querySelector("#results");
+  if (GAME_COLS.includes(col)) gamesStatus(panel.querySelector("#game-status")).catch(() => {});
   const draw = () => {
     const list = filtered(col, docsCache);
     selShown = isEv && eventsView === "cal" ? [] : list; // §37 R-MASS-1/3: selezione in ogni lista, non nel calendario
@@ -617,13 +686,13 @@ async function renderSection(panel, col) {
 const empty = (txt) => `<p class="muted empty">${txt}</p>`;
 const noneMsg = () => (docsCache.length ? "Nessun risultato con questi filtri." : "Ancora vuoto: usa + per aggiungere il primo.");
 // §37: nomi per i conteggi e campi cambiabili in blocco (R-MASS-4, D81)
-const MANY = { events: "eventi", videos: "video", releases: "uscite", posts: "news", pages: "pagine", timeline: "tappe", awards: "premi", screen: "titoli", photocards: "edizioni", comments: "messaggi" };
+const MANY = { events: "eventi", videos: "video", releases: "uscite", posts: "news", pages: "pagine", timeline: "tappe", awards: "premi", screen: "titoli", photocards: "edizioni", comments: "messaggi", memory: "foto", quiz: "domande", persona: "domande" };
 const oneOf = (col) => (col === "comments" ? "messaggio" : SECTIONS[col].one);
 const countOf = (col, n) => `${n} ${n === 1 ? oneOf(col) : MANY[col]}`;
 const BULK = {
   events: ["kind", "status", "people", "tz", "venue", "city", "country"], videos: ["people"], releases: ["artist", "type", "featuring"],
   posts: [], pages: ["type", "color"], timeline: ["precision", "people"], awards: ["year", "result", "people"], screen: ["kind"],
-  photocards: ["year", "country", "city", "scope"],
+  photocards: ["year", "country", "city", "scope"], memory: ["person"], quiz: [], persona: [],
 };
 const selBox = (d, name) => `<label class="sel-box"><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Seleziona ${esc(name)}"></label>`;
 // R-SEL-1: "Seleziona tutti" subito sopra la lista, allineato alle caselle delle righe
@@ -633,7 +702,8 @@ const editDel = (d, name) => `${ib("edit", `Modifica ${name}`, `data-edit="${d.i
 function listHtml(col, list) {
   const s = SECTIONS[col];
   const link = (d) => (s.path && d.slug ? il("external", `Vedi "${d.title}" sul sito`, `${BASE}${s.path}/${d.slug}/`, 'target="_blank" rel="noopener"') : "");
-  return list.length ? `${selHead(list)}<ul class="list selectable">${list.map((d) => `<li>${selBox(d, `"${d.title || ""}"`)}<span>${s.row(d)}</span><span class="row-actions">${link(d)}${editDel(d, `"${esc(d.title || "")}"`)}</span></li>`).join("")}</ul>` : empty(noneMsg());
+  const nm = (d) => d.title || d.question || (d.person ? `la foto di ${personName(d.person)}` : "");
+  return list.length ? `${selHead(list)}<ul class="list selectable">${list.map((d) => `<li>${selBox(d, `"${nm(d)}"`)}<span>${s.row(d)}</span><span class="row-actions">${link(d)}${editDel(d, `"${esc(nm(d))}"`)}</span></li>`).join("")}</ul>` : empty(noneMsg());
 }
 
 const dots = (people = []) => (people.length ? people : [""]).map((p) =>

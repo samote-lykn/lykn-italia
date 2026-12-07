@@ -21,10 +21,12 @@ const DUP = {
   screen: (d) => norm(d.title) + "|" + (d.date?.getFullYear?.() || ""),
   photocards: (d) => norm(d.title) + "|" + d.year,
   pages: (d) => norm(d.title),
+  memory: (d) => norm(d.imageUrl), quiz: (d) => norm(d.question), persona: (d) => norm(d.question),
 };
 const DUP_TEXT = {
   videos: "Stesso link di un video già presente.", posts: "Stesso titolo nello stesso giorno.", timeline: "Stesso titolo nello stesso giorno.",
   awards: "Stesso premio, categoria e anno.", screen: "Stesso titolo nello stesso anno.", photocards: "Stessa edizione nello stesso anno.", pages: "Esiste già una pagina con questo nome.",
+  memory: "Stessa foto già presente.", quiz: "Stessa domanda già presente.", persona: "Stessa domanda già presente.",
 };
 
 /** Colonne del modello: [intestazione, campo, obbligatoria, larghezza, spiegazione, tipo] */
@@ -184,7 +186,7 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
     const ok = rows.filter((r) => r.state === "ok");
     const n = (st) => rows.filter((r) => r.state === st).length;
     const label = { ok: "✓ Pronta", dup: "⚠ Già presente", error: "✕ Errore" };
-    const titleCol = cols.find(([, k]) => k === "title") || cols[0];
+    const titleCol = cols.find(([, k]) => k === "title") || cols.find(([, k]) => k === "question") || cols[0];
     result.innerHTML = rows.length ? `
       <p class="import-sum"><strong>${ok.length} pronte</strong> · ${n("dup")} già presenti · ${n("error")} con errori</p>
       <div class="import-table"><table><thead><tr><th scope="col">Riga</th><th scope="col">Esito</th><th scope="col">${esc(titleCol[0])}</th><th scope="col">Dettagli</th></tr></thead><tbody>

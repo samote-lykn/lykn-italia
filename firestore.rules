@@ -20,6 +20,15 @@ service cloud.firestore {
       return !exists(site) || get(site).data.get("sections", {}).get(k, true) != false;
     }
 
+    // §39 R-BOT-1/2: contatore dei messaggi del giorno (giorno UTC = millisecondi / 86400000).
+    function today() {
+      return string(request.time.toMillis() / 86400000); // divisione tra interi: già arrotondata per difetto
+    }
+    // §39 R-BOT-5: niente link nei messaggi
+    function noLinks(s) {
+      return !s.matches('(?is).*(https?://|www\\.).*');
+    }
+
     // Contenuti: tutti leggono, solo l'admin scrive.
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /videos/{id}   { allow read: if isAdmin() || on("video"); allow write: if isAdmin(); }
@@ -34,6 +43,25 @@ service cloud.firestore {
     // Cinema e photocard (spec §27)
     match /screen/{id}     { allow read: if isAdmin() || on("cinema"); allow write: if isAdmin(); }
     match /photocards/{id} { allow read: if isAdmin() || on("photocard"); allow write: if isAdmin(); }
+    // Giochi (spec §38): foto del Memory, domande del quiz, test "Che membro sei?"
+    match /memory/{id}  { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
+    match /quiz/{id}    { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
+    match /persona/{id} { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
+
+    // §39 R-BOT-1…4: un messaggio ogni 20 secondi da tutto il sito, al massimo 300 al giorno.
+    // Il sito aggiorna throttle/<giorno> nella stessa operazione del messaggio (vedi comments → create).
+    match /throttle/{d} {
+      allow read, delete: if isAdmin();
+      allow create: if d == today() &&
+        request.resource.data.keys().hasOnly(["last", "count"]) &&
+        request.resource.data.last == request.time && request.resource.data.count == 1;
+      allow update: if d == today() &&
+        request.resource.data.keys().hasOnly(["last", "count"]) &&
+        request.resource.data.last == request.time &&
+        request.time > resource.data.last + duration.value(20, "s") &&
+        request.resource.data.count == resource.data.count + 1 &&
+        request.resource.data.count <= 300;
+    }
 
     // Cartina dei fan (spec §19): un solo documento con il numero di messaggi pubblicati per paese.
     match /stats/{id} {
@@ -70,7 +98,11 @@ service cloud.firestore {
         request.resource.data.target.matches("^(guestbook|event:[A-Za-z0-9]+|post:[A-Za-z0-9]+)$") &&
         request.resource.data.name is string && request.resource.data.name.size() <= 40 &&
         request.resource.data.text is string && request.resource.data.text.size() >= 2 &&
-        request.resource.data.text.size() <= 1000;
+        request.resource.data.text.size() <= 1000 &&
+        // §39 R-BOT-5: niente link
+        noLinks(request.resource.data.text) && noLinks(request.resource.data.name) &&
+        // §39 R-BOT-1: il contatore del giorno è aggiornato nello stesso istante (stessa operazione)
+        getAfter(/databases/$(database)/documents/throttle/$(today())).data.last == request.time;
       allow update, delete: if isAdmin();
     }
 

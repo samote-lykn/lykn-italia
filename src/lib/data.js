@@ -4,6 +4,7 @@ import { CONFIG, DEMO_MODE } from "../../site.config.mjs";
 import { DEMO } from "./demo.js";
 import { slugify, eventSlug } from "./util.js";
 import { SITE_SECTIONS, isOn } from "./sections.js";
+import { appCheckHeaders } from "./appcheck-rest.js";
 
 const API = `https://firestore.googleapis.com/v1/projects/${CONFIG.firebase.projectId}/databases/(default)/documents`;
 
@@ -28,7 +29,7 @@ async function fetchCollection(col) {
   let token = "";
   do {
     const url = `${API}/${col}?pageSize=300&key=${CONFIG.firebase.apiKey}${token ? `&pageToken=${token}` : ""}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: await appCheckHeaders(CONFIG.firebase) });
     // §28 R-SEZ-4: le raccolte di una sezione spenta non si leggono dall'esterno: per il sito sono vuote
     if (res.status === 403) return [];
     if (!res.ok) throw new Error(`Firestore ${col}: HTTP ${res.status} ${await res.text()}`);
@@ -97,6 +98,11 @@ export async function getScreen() {
 /** Photocard (spec §27.2): edizioni dalla più recente. */
 export async function getPhotocards() {
   return (await load("photocards")).sort((a, b) => (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(String(b.title)));
+}
+/** Giochi (spec §38): foto del Memory, domande del quiz e del test "Che membro sei?". */
+export async function getGames() {
+  const [memory, quiz, persona] = await Promise.all([load("memory"), load("quiz"), load("persona")]);
+  return { memory: memory.filter((m) => m.imageUrl && m.person), quiz, persona: persona.sort((a, b) => (a.order ?? 99) - (b.order ?? 99)) };
 }
 export async function getMeta() {
   return (await load("settings")).find((s) => s.id === "meta") || {};

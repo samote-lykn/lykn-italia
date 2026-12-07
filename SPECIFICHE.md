@@ -1335,3 +1335,98 @@ Liste interessate: **Eventi, Video, Discografia, News, Biografia, Timeline, Prem
 - Import: Eventi e Discografia usano i loro modelli (§§ precedenti, §36); le altre liste un modello generato dai campi della sezione, con foglio "Istruzioni" e tendine. Le righe già presenti e quelle con errori sono mostrate e saltate.
 - Le scritture vanno a gruppi di 400. Le modifiche ai contenuti vanno online con "Pubblica ora"; i messaggi subito.
 - Discografia (aggiunta su richiesta): ogni riga mostra le icone dei link presenti (Spotify, YouTube, altro link), che aprono il link in una nuova scheda. Nuovo filtro "Link mancanti": senza Spotify, senza YouTube, senza nessuno dei due, senza almeno uno dei due.
+
+## 38. [v1.25, approvata e realizzata] Giochi per LYKYOU
+
+Richiesta diretta (7 dicembre 2026): una sezione di giochini per le fan. Scelti: **Memory dei ragazzi**, **Quiz LYKN**, **Indovina la canzone dal brano**, **Che membro sei?** e **Collega la foto concept alla canzone**.
+
+### 38.1 La sezione
+- **R-GAME-1** Nuova pagina **Giochi** (`/giochi/` e `/en/giochi/`), con interruttore in Impostazioni → Sezioni come le altre (§28). Nel menu del sito sta in "Altro" (D84).
+- **R-GAME-2** La pagina è un elenco di schede, una per gioco, con titolo, una riga di spiegazione e "Gioca". Ogni gioco si apre nella stessa pagina (`/giochi/#memory` ecc.), così si può condividere il link diretto.
+- **R-GAME-3** Tutto gira nel browser: nessun account, nessuna classifica, niente salvato sul database. Il **record personale** (tempo migliore, punteggio migliore) resta solo sul dispositivo (memoria del browser, non un cookie); la pagina Privacy lo dice in una riga.
+- **R-GAME-4** A fine partita: risultato, "Gioca ancora" e **"Condividi"** (testo tipo "Ho fatto 8/10 al Quiz LYKN di LYKN Italia" + link). Sul telefono usa la condivisione del sistema, sul PC copia il testo.
+- **R-GAME-5** Tutti i giochi si usano con dita, mouse e tastiera, hanno testi alternativi sulle foto, rispettano "riduci animazioni" e sono in italiano e inglese. Si controllano su telefono, iPad e PC.
+- **R-GAME-6** I giochi usano i contenuti già presenti (discografia, timeline, premi, foto) e si aggiornano a ogni pubblicazione. Un gioco senza abbastanza contenuti non compare (es. Memory con meno di 6 foto).
+
+### 38.2 Memory dei ragazzi
+- **R-GAME-7** Carte coperte a coppie, con le foto dei membri. Tre livelli: **Facile** 12 carte (6 coppie), **Medio** 16, **Difficile** 24. Si contano mosse e tempo.
+- **R-GAME-8** Le foto vengono da una nuova lista del pannello **Giochi → Foto del Memory** (foto, membro, testo alternativo), così puoi scegliere foto quadrate e riconoscibili (D85). Ogni partita pesca a caso tra quelle presenti.
+- **R-GAME-9** Quando una coppia è trovata compare il nome del membro sotto le due carte.
+
+### 38.3 Quiz LYKN
+- **R-GAME-10** 10 domande a scelta multipla (4 risposte), una alla volta; dopo ogni risposta si vede subito quella giusta, con una riga di spiegazione se c'è.
+- **R-GAME-11** Domande di due tipi, mescolate:
+  - **automatiche**, create dai contenuti: "In che anno è uscito *X*?", "Qual è il titolo thai di *X*?", "Chi canta *X* da solista?", "Quale premio hanno vinto nel *anno*?", "Cosa è successo il *data*?" (dalla timeline);
+  - **scritte da te** nel pannello, lista **Giochi → Domande del quiz** (domanda, 4 risposte, quella giusta, spiegazione, in italiano e inglese), con import da Excel come le altre liste.
+- **R-GAME-12** Ogni partita è diversa (domande a caso). Una "sfida del giorno" uguale per tutti si può aggiungere dopo (D86).
+
+### 38.4 Indovina la canzone dal brano [tolto, vedi 38.9]
+- **R-GAME-13** Si ascolta un pezzo di una canzone e si sceglie il titolo tra 4. 10 round, punti in base a quanto in fretta rispondi.
+- **R-GAME-14** **Limite da decidere (D87)**: il sito non può ospitare l'audio delle canzoni (diritti), quindi il suono deve venire da un lettore ufficiale. Il lettore di **YouTube** si può far partire dal secondo che scegli, ma mostra il titolo del video e non può essere coperto o nascosto (regole di YouTube). Il lettore di **Spotify** non permette di scegliere il punto né di nascondere il titolo. Tre strade:
+  - **A (proposta)** Lettore YouTube visibile ma **piccolo e senza immagine utile**: si usa il video del brano con l'audio (non l'MV), si parte da un secondo scelto da te a metà canzone e il titolo compare solo nella barra del lettore. Va provato su un prototipo prima di confermarlo: se il titolo è troppo visibile si passa a B.
+  - **B** Senza audio: si indovina da **indizi** (copertina sfocata che si schiarisce, anno, titolo thai, artista). Dopo la risposta parte il brano per ascoltarlo.
+  - **C** File audio caricati da te (5–10 secondi): sconsigliato per i diritti.
+- **R-GAME-15** Nel pannello, in Discografia, un campo facoltativo **"Gioco: secondo di partenza"** e **"Gioco: link YouTube audio"**; le uscite senza link non entrano nel gioco.
+
+### 38.5 Che membro sei?
+- **R-GAME-16** Test di **8 domande** di personalità; ogni risposta dà punti a uno o più membri. Alla fine: il membro, una foto, due righe di descrizione e **una sua canzone da ascoltare** (dalla discografia), più "Condividi".
+- **R-GAME-17** Domande, risposte e descrizioni finali si scrivono nel pannello, lista **Giochi → Test "Che membro sei?"**. Tono scherzoso e affettuoso: nessuna frase sul fisico o sulla vita privata dei ragazzi (D88). Preparo io una prima versione da correggere.
+- **R-GAME-18** In caso di pareggio vince il membro con più risposte "forti" (2 punti); se resta pari, a caso.
+
+### 38.6 Collega la foto concept alla canzone
+- **R-GAME-19** Da una parte 4–5 **foto concept**, dall'altra i titoli delle canzoni: si collegano toccando una foto e poi un titolo (sul PC anche trascinando). Più round, punti per le coppie giuste al primo colpo.
+- **R-GAME-20** Le foto concept stanno nella Discografia: nuovo campo **"Foto concept"** (una o più foto con testo alternativo) su ogni uscita. Nel gioco entrano solo le uscite che ne hanno almeno una. Le foto concept compaiono anche nella pagina dell'uscita sul sito (D89).
+- **R-GAME-21** Per non rendere il gioco troppo facile, la foto concept non è la copertina: se è uguale alla copertina non viene usata.
+
+### 38.7 Pannello
+- **R-GAME-22** Nuova voce **Giochi** nel menu del pannello con: Foto del Memory, Domande del quiz, Test "Che membro sei?". Ogni lista ha selezione multipla, modifica in blocco e import da Excel (§37).
+- **R-GAME-23** In alto, per ogni gioco, una riga di stato: "Memory: 14 foto ✓", "Collega: 3 uscite con foto concept (ne servono almeno 4)" ecc., così vedi cosa manca perché un gioco compaia.
+
+### 38.8 Decisioni (approvate)
+| # | Domanda | Proposta |
+|---|---|---|
+| D84 | Dove sta "Giochi" nel menu del sito | **In "Altro"**; se diventa molto usato si sposta tra le voci principali |
+| D85 | Foto del Memory: lista apposita o le foto principali dei membri | **Lista apposita** (servono almeno 6 foto diverse, quadrate) |
+| D86 | Classifica e "sfida del giorno" | **Non ora**: la classifica richiede nickname e moderazione. Solo record personale sul dispositivo |
+| D87 | Indovina la canzone: da dove viene il suono | **A, con prototipo**; se il titolo si vede troppo, **B** |
+| D88 | Chi scrive il test "Che membro sei?" | **Prima versione scritta da me**, poi la correggi dal pannello |
+| D89 | Foto concept visibili anche nella pagina dell'uscita | **Sì**, sotto la copertina |
+| D90 | Ordine di realizzazione | **Memory e Quiz**, poi **Collega foto concept** (servono le foto), poi **Che membro sei?**, infine **Indovina la canzone** |
+
+### 38.9 Note di realizzazione
+- **Indovina la canzone: tolto** su richiesta (7 dicembre 2026). La prova A (D87) mostrava il titolo del video in grande nel lettore YouTube; dopo la prova si è deciso di non tenere il gioco. Restano 4 giochi; i campi del pannello per questo gioco non ci sono.
+- **Pagina**: `/giochi/` e `/en/giochi/`, voce "Giochi" in "Altro" (sul PC accanto a News) e nel footer; interruttore "Giochi" in Impostazioni → Sezioni. Una scheda per gioco con il record personale; ogni gioco si apre con `#memory`, `#quiz`, `#persona`, `#concept`.
+- **Record**: in memoria del browser con la chiave `games` (aggiunta all'elenco della pagina Privacy). Memory: meno mosse, poi meno tempo, per livello. Quiz e Collega: percentuale migliore.
+- **Memory**: le coppie alternano i membri; un livello si disattiva se non ci sono abbastanza foto diverse (Facile 6, Medio 8, Difficile 12).
+- **Quiz**: fino a metà domande tue, il resto automatiche (anno di uscita, titolo thai, chi canta da solista, tipo di uscita, anno di una tappa della timeline, anno di un premio o nomination). Le domande automatiche usano solo titoli che compaiono una volta.
+- **Che membro sei?**: le prime 8 domande in ordine. Una risposta con un solo membro vale 2 punti, con più membri 1 punto ciascuno; a pari punti vince chi ha più risposte da 2 punti, poi a caso. Il risultato usa la foto principale della pagina del membro (Biografia) e il nuovo campo **"Che membro sei?: descrizione del risultato"** della pagina; se è vuoto c'è una frase generica. La canzone consigliata è l'ultima uscita solista del membro, altrimenti l'ultima dei LYKN. Prima versione delle domande: `import/che-membro-sei.csv`, da importare in Giochi: Che membro sei? e da correggere.
+- **Collega**: 3 round da 4–5 foto (meno se ci sono poche uscite). Punti = coppie giuste al primo tentativo. Sul telefono le foto sono quadrate, 3 per riga.
+- **Foto concept nella pagina dell'uscita** (D89): dopo i brani, prima della descrizione (la copertina resta piccola).
+- **Pannello**: Contenuti → Giochi: Memory, Giochi: Quiz, Giochi: Che membro sei?, con lo stato dei giochi in alto (R-GAME-23), selezione multipla, modifica in blocco e import da Excel.
+- **Regole di Firestore**: le nuove raccolte `memory`, `quiz`, `persona` vanno aggiunte alle regole pubblicate (`npm run rules`, poi incollare `firestore.deploy.rules` in Firebase Console → Firestore → Regole → Pubblica). Finché non sono pubblicate il pannello non può salvarle e il sito mostra solo il Quiz con le domande automatiche.
+
+## 39. [v1.26, approvata e realizzata] Protezione dai bot: limite dei messaggi, niente link, App Check
+
+Richiesta diretta (7 dicembre 2026): "applica punti 1-2-3" dopo l'analisi dei rischi. Problema: la trappola per bot e l'attesa di 30 secondi (R-COM-5) sono controlli della pagina. Uno script che scrive direttamente nel database li salta e può riempire la moderazione o esaurire la quota gratuita di Firebase (circa 20.000 scritture e 50.000 letture al giorno). Se la quota finisce, fino al giorno dopo il sito, il pannello e la pubblicazione non leggono e non scrivono. I giochi non sono a rischio: non scrivono nel database.
+
+### 39.1 Limite dei messaggi nel database (gratuito)
+- **R-BOT-1** Ogni messaggio nuovo si salva insieme a un contatore del giorno (`throttle/<giorno>`), nella stessa operazione. Le regole di Firestore accettano un messaggio solo se il contatore viene aggiornato nello stesso istante.
+- **R-BOT-2** **Al massimo un messaggio ogni 20 secondi** da tutto il sito e **al massimo 300 messaggi al giorno** (giorno UTC). Così anche un bot non può superare circa 600 scritture al giorno.
+- **R-BOT-3** Se il limite blocca un messaggio, il fan vede "Stiamo ricevendo tanti messaggi: riprova tra un minuto (il tuo testo è ancora qui)". Il testo scritto resta nel modulo.
+- **R-BOT-4** Il contatore non è leggibile dal pubblico. Lo legge solo l'admin.
+
+### 39.2 Niente link nei messaggi (gratuito)
+- **R-BOT-5** Le regole rifiutano nome e testo che contengono `http://`, `https://` o `www.`. Il modulo lo controlla prima dell'invio e dice "I link non sono ammessi nei messaggi".
+
+### 39.3 Firebase App Check con reCAPTCHA v3 (gratuito)
+- **R-BOT-6** Nelle pagine che usano il database (messaggi, bacheca, "Ci sarò!", pannello) il sito ottiene un "lasciapassare" da Google reCAPTCHA v3, invisibile per i fan. Con App Check **attivato** in Firebase, il database rifiuta le richieste senza lasciapassare: uno script esterno non può più né scrivere né leggere a raffica.
+- **R-BOT-7** La pubblicazione automatica (GitHub Actions) e il controllo orario usano un **token di debug** di App Check salvato nei segreti di GitHub (`APPCHECK_DEBUG_TOKEN`). In locale si mette nello stesso nome in `.env`.
+- **R-BOT-8** La chiave del sito reCAPTCHA (pubblica) sta nella variabile `PUBLIC_RECAPTCHA_SITE_KEY`. Finché manca, App Check è spento e tutto funziona come prima.
+- **R-BOT-9** Ordine sicuro per accenderlo: (1) chiave reCAPTCHA e registrazione dell'app in App Check; (2) variabile e segreto su GitHub; (3) pubblicazione; (4) dopo qualche giorno, quando in App Check → Metriche le richieste risultano "verificate", si attiva l'applicazione (Enforce) per Firestore.
+- **R-BOT-10** La pagina Privacy dice che nelle pagine con i messaggi si usa Google reCAPTCHA contro lo spam, con il link all'informativa di Google.
+
+### 39.4 Note di realizzazione
+- Regole provate con l'emulatore di Firestore (12 casi): primo messaggio accettato; secondo entro 20 secondi, messaggio senza contatore, link nel testo (anche su un'altra riga) o nel nome, giorno sbagliato, messaggio n. 301 e contatore manomesso rifiutati; il pubblico non legge il contatore, l'admin sì.
+- Il giorno del contatore è quello UTC (in Italia cambia all'1 o alle 2 di notte).
+- Le pagine rimaste aperte con la versione precedente del sito non riescono a inviare messaggi dopo la pubblicazione delle nuove regole: basta ricaricare.
+- Con App Check spento (manca `PUBLIC_RECAPTCHA_SITE_KEY`) il sito non carica reCAPTCHA e la pagina Privacy non ne parla.

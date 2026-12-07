@@ -78,6 +78,9 @@ export const CONFIG = {
     appId: FB.appId || E.PUBLIC_FIREBASE_APP_ID || "INSERISCI_APP_ID",
   },
 
+  // §39 Firebase App Check con reCAPTCHA v3: chiave del SITO (pubblica). Vuota = App Check spento.
+  appCheck: { siteKey: (E.PUBLIC_RECAPTCHA_SITE_KEY || "").trim() },
+
   // Statistiche visite (gratis, senza cookie → niente banner GDPR).
   // provider: "goatcounter" | "cloudflare" | null
   analytics: { provider: null, id: "" },

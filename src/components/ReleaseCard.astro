@@ -12,6 +12,9 @@ const r = L(Astro.props.r, lang);
 const H = full ? "h1" : "h2";
 const artistName = r.artist && r.artist !== "lykn" ? (CONFIG.people || []).find(([id]: [string, string]) => id === r.artist)?.[1] : "";
 const tracks = String(r.tracks || "").split("\n").map((x) => x.trim()).filter(Boolean);
+// §38 D89: foto concept sotto la copertina, solo nella pagina dell'uscita
+const concepts = full ? (r.concepts || []).filter((c: any) => c.url) : [];
+const cAlt = (c: any) => (lang === "en" && c.altEn) || c.alt || "";
 ---
 <article class="release">
   <div class="cover-sq">
@@ -22,6 +25,7 @@ const tracks = String(r.tracks || "").split("\n").map((x) => x.trim()).filter(Bo
     {r.titleTh && <p class="rel-alt" lang="th">{r.titleTh}</p>}
     <p class="muted">{r.type ? t(`type.${r.type}`) : ""}{r.date && <> · <time datetime={r.date.toISOString().slice(0, 10)}>{r.date.getFullYear()}</time></>}{artistName && <> · <span translate="no">{artistName}</span></>}{r.featuring && <> · {t("rel.with", { p: r.featuring })}</>}</p>
     {full && tracks.length > 0 && <><h2 class="sr-only">{t("rel.tracks")}</h2><ol class="rel-tracks" aria-label={t("rel.tracks")}>{tracks.map((x) => <li>{x}</li>)}</ol></>}
+    {concepts.length > 0 && <><h2 class="rel-concepts-h">{t("rel.concepts")}</h2><ul class="rel-concepts">{concepts.map((c: any) => <li><img src={c.url} alt={cAlt(c)} loading="lazy" decoding="async"></li>)}</ul></>}
     {r.description && <p lang={r.untranslated ? "it" : undefined}>{r.description}</p>}
     {full && r.untranslated && <p class="untranslated">{t("untranslated")}</p>}
     {r.spotifyUrl && embedFor(r.spotifyUrl) && <Embed url={r.spotifyUrl} title={r.title} />}

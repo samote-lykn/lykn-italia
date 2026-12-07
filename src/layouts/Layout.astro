@@ -41,9 +41,9 @@ const ogImage = absImg(image || settings.heroImage || "/og-default.png");
 // §26 (R-MENU-1…7): voci del menu. key = una delle tre voci principali, con il suo colore.
 const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const LINK_SUB: [string, string, string, string][] = ([["/video/", "nav.video", "play", "menu.videoSub"], ["/musica/", "nav.music", "music", "menu.musicSub"], ["/cinema/", "nav.cinema", "film", "menu.cinemaSub"], ["/photocard/", "nav.photocard", "card", "menu.photocardSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
-const MORE_SUB: [string, string, string, string][] = ([["/news/", "nav.news", "news", "menu.newsSub"], ["/contatti/", "nav.fanpage", "users", "menu.fanpageSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
+const MORE_SUB: [string, string, string, string][] = ([["/news/", "nav.news", "news", "menu.newsSub"], ["/giochi/", "nav.games", "game", "menu.gamesSub"], ["/contatti/", "nav.fanpage", "users", "menu.fanpageSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
 // colonna Menu del footer: tutte le voci accese (f = in evidenza)
-const FOOT_MENU: [string, string, boolean][] = ([["/", "nav.home", false], ["/eventi/", "nav.live", true], ["/fan/", "nav.board", true], ["/bio/", "", false], ["/video/", "nav.video", true], ["/musica/", "nav.music", true], ["/cinema/", "nav.cinema", true], ["/photocard/", "nav.photocard", true], ["/news/", "nav.news", false], ["/contatti/", "nav.fanpage", false]] as [string, string, boolean][]).filter(([h]) => on(h));
+const FOOT_MENU: [string, string, boolean][] = ([["/", "nav.home", false], ["/eventi/", "nav.live", true], ["/fan/", "nav.board", true], ["/bio/", "", false], ["/video/", "nav.video", true], ["/musica/", "nav.music", true], ["/cinema/", "nav.cinema", true], ["/photocard/", "nav.photocard", true], ["/news/", "nav.news", false], ["/giochi/", "nav.games", false], ["/contatti/", "nav.fanpage", false]] as [string, string, boolean][]).filter(([h]) => on(h));
 const onLink = LINK_SUB.some(([h]) => here(h));
 const onMore = MORE_SUB.some(([h]) => here(h));
 const cur = (href: string) => (here(href) ? "page" : undefined);

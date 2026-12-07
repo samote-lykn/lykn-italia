@@ -4,6 +4,7 @@ import { firebase } from "./firebase.js";
 import { confettiAt, reduceMotion } from "./fx.js";
 import { T, pageLang, LOCALE, countryLabel } from "../lib/i18n.js";
 import "./scroll-help.js";
+const LINK_RE = /https?:\/\/|www\./i; // §39 R-BOT-5
 
 const lang = pageLang();
 const t = T(lang);
@@ -117,6 +118,12 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
       form.elements.text.focus();
       return;
     }
+    // §39 R-BOT-5: niente link (lo controllano anche le regole del database)
+    if (LINK_RE.test(text) || LINK_RE.test(String(fd.get("name") || ""))) {
+      msg.textContent = t("c.noLinks");
+      form.elements.text.focus();
+      return;
+    }
     const wait = 30000 - (Date.now() - store.get("lastComment", 0));
     if (wait > 0) {
       msg.textContent = t("c.wait", { s: Math.ceil(wait / 1000) });
@@ -128,7 +135,10 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
     try {
       if (!DEMO_MODE) {
         const { fs, db } = await firebase();
-        await fs.addDoc(fs.collection(db, "comments"), {
+        // §39 R-BOT-1: messaggio e contatore del giorno nella stessa operazione
+        const batch = fs.writeBatch(db);
+        batch.set(fs.doc(db, "throttle", String(Math.floor(Date.now() / 86400000))), { last: fs.serverTimestamp(), count: fs.increment(1) }, { merge: true });
+        batch.set(fs.doc(fs.collection(db, "comments")), {
           target,
           name: String(fd.get("name") || "").trim().slice(0, 40),
           text: text.slice(0, 1000),
@@ -137,6 +147,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
           createdAt: fs.serverTimestamp(),
           approved: false,
         });
+        await batch.commit();
       }
       store.set("lastComment", Date.now());
       form.reset();
@@ -146,7 +157,8 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
       msg.textContent = DEMO_MODE ? t("c.demo") : t("c.sent");
     } catch (err) {
       console.error(err);
-      msg.textContent = t("c.fail");
+      // §39 R-BOT-3: il limite del sito (o un link sfuggito al controllo) → riprova più tardi; il testo resta nel modulo
+      msg.textContent = err?.code === "permission-denied" ? t("c.busy") : t("c.fail");
     } finally {
       btn.disabled = false;
       btn.textContent = t("c.send");

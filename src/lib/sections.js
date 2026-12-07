@@ -12,6 +12,7 @@ export const SITE_SECTIONS = [
   { key: "fanpage", label: "Fanpage (chi siamo e contatti)", path: "/contatti/", cols: [] },
   { key: "cinema", label: "Cinema", path: "/cinema/", cols: ["screen"] },
   { key: "photocard", label: "Photocard", path: "/photocard/", cols: ["photocards"] },
+  { key: "games", label: "Giochi", path: "/giochi/", cols: ["memory", "quiz", "persona"] },
 ];
 
 /** Una sezione è accesa se non è stata spenta esplicitamente (i siti esistenti restano come sono). */

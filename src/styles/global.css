@@ -1263,3 +1263,78 @@ body.has-ck .scroll-help, body.has-ck .demo { opacity: 0; pointer-events: none; 
 .bulk-in > label, .bulk-in > fieldset { margin: 0; }
 .bulk-mode { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
 @media (max-width: 520px) { .bulk-f { grid-template-columns: 1fr; } }
+
+/* ---------- Giochi (§38) ---------- */
+.game-list { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.game-card { padding: 22px; border-radius: var(--r); display: flex; flex-direction: column; gap: 6px; }
+.game-card h2 { font-size: 1.15rem; margin: 6px 0 0; }
+.game-card p { margin: 0; }
+.game-card .btn { align-self: flex-start; margin-top: auto; }
+.game-card .game-best:empty { display: none; }
+.game-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--olo); color: var(--notte); }
+.game-ic .ico { width: 24px; height: 24px; }
+.game-stage { padding: 22px; border-radius: var(--r); margin: 24px 0; scroll-margin-top: 90px; }
+.game-stage h2 { margin: 8px 0 12px; }
+.game-top { margin: 0; }
+.game-hud { color: var(--muto); font-variant-numeric: tabular-nums; }
+.game-levels { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-levels small { opacity: .75; font-weight: 400; margin-left: 4px; }
+.game-end { text-align: center; padding: 12px 0; }
+.game-big { font-family: var(--display); font-size: clamp(1.4rem, 4vw, 2rem); margin: 8px 0; }
+.game-newbest { color: var(--rosa); font-weight: 700; }
+.game-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.game-copied { flex-basis: 100%; }
+/* Memory */
+.mem-grid { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); max-width: 560px; }
+.mem-grid.mem-24 { grid-template-columns: repeat(4, 1fr); max-width: 640px; }
+@media (min-width: 700px) { .mem-grid.mem-24 { grid-template-columns: repeat(6, 1fr); max-width: 760px; } }
+.mem-grid li { position: relative; display: flex; flex-direction: column; }
+.mem-card { position: relative; aspect-ratio: 1; width: 100%; padding: 0; border: 1px solid var(--bordo); border-radius: 14px; overflow: hidden; cursor: pointer; background: var(--profondo); transition: transform .35s var(--ease); }
+.mem-back { position: absolute; inset: 0; background: var(--olo); opacity: .85; display: grid; place-items: center; transition: opacity .25s; }
+.mem-back::after { content: "✦"; color: var(--notte); font-size: 1.4rem; }
+.mem-front { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+.mem-card.open .mem-front { opacity: 1; }
+.mem-card.open .mem-back { opacity: 0; }
+.mem-card.open { transform: rotateY(0) scale(1.02); }
+.mem-card.found { border-color: var(--azzurro); box-shadow: 0 0 0 2px var(--azzurro); cursor: default; }
+.mem-card:focus-visible { outline: 3px solid var(--ghiaccio); outline-offset: 2px; }
+.mem-name { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: .78rem; font-weight: 700; color: var(--notte); background: var(--ghiaccio); border-radius: 0 0 14px 14px; padding: 2px 0; pointer-events: none; }
+/* Quiz e canzoni */
+.quiz-q { font-size: 1.15rem; font-weight: 700; margin: 8px 0 14px; }
+.quiz-a { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.quiz-a .btn { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; min-height: 48px; }
+.quiz-a .btn.right { background: rgba(59,184,154,.25); border-color: #3BB89A; color: var(--testo); opacity: 1; }
+.quiz-a .btn.wrong { background: rgba(212,90,115,.25); border-color: #D45A73; color: var(--testo); opacity: 1; }
+.fb-ok { color: #7BE3C4; font-weight: 700; }
+.fb-no { color: var(--rosa); font-weight: 700; }
+.per-res img { width: min(220px, 60vw); aspect-ratio: 1; object-fit: cover; border-radius: 22px; margin: 6px auto 10px; display: block; }
+/* Collega la foto concept */
+.con-board { display: grid; gap: 18px; grid-template-columns: 1fr; margin-top: 10px; }
+@media (min-width: 760px) { .con-board { grid-template-columns: 3fr 2fr; } }
+.con-photos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.con-photos li { display: flex; flex-direction: column; gap: 4px; }
+.con-photo { aspect-ratio: 4/5; width: 100%; padding: 0; border: 2px solid var(--bordo); border-radius: 14px; overflow: hidden; cursor: pointer; background: var(--profondo); }
+.con-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.con-photo[aria-pressed="true"] { border-color: var(--rosa); box-shadow: 0 0 0 3px var(--rosa); }
+.con-photo.done { border-color: #3BB89A; opacity: .8; cursor: default; }
+.con-label { font-size: .8rem; text-align: center; color: #7BE3C4; }
+.con-titles { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; align-content: start; }
+.con-title { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; min-height: 44px; }
+.con-title.right { border-color: #3BB89A; color: #7BE3C4; }
+.con-title.shake { animation: shake .4s; border-color: #D45A73; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* Foto concept nella pagina dell'uscita (D89) */
+.rel-concepts-h { font-size: 1rem; margin: 14px 0 8px; }
+.rel-concepts { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.rel-concepts img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; display: block; }
+.adm-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; vertical-align: middle; }
+.game-status { padding: 12px 16px; border-radius: var(--radius); margin: 10px 0 14px; }
+.game-status p { margin: 0 0 4px; }
+.game-status ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 2px; }
+@media (prefers-reduced-motion: reduce) { .mem-card, .mem-back, .mem-front { transition: none; } .con-title.shake { animation: none; } }
+@media (max-width: 600px) {
+  .con-photos { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .con-photo { aspect-ratio: 1; border-radius: 10px; }
+  .con-label { font-size: .7rem; }
+  .game-stage { padding: 16px; }
+}

@@ -12,6 +12,11 @@ export async function firebase() {
     import(/* @vite-ignore */ `${FB}/firebase-auth.js`),
   ]);
   const app = initializeApp(CONFIG.firebase);
+  // §39 R-BOT-6: lasciapassare App Check (reCAPTCHA v3, invisibile) prima di usare il database
+  if (CONFIG.appCheck?.siteKey) {
+    const ac = await import(/* @vite-ignore */ `${FB}/firebase-app-check.js`);
+    ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(CONFIG.appCheck.siteKey), isTokenAutoRefreshEnabled: true });
+  }
   _fb = { fs, au, db: fs.getFirestore(app), auth: au.getAuth(app) };
   return _fb;
 }

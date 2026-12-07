@@ -11,7 +11,7 @@ export async function GET() {
   const updated = day(meta.updatedAt);
   const urls = [
     ["/", updated], ["/eventi/", updated], ["/video/", updated], ["/musica/", updated],
-    ["/news/", updated], ["/bio/", updated], ["/fan/"], ["/contatti/"], ["/cinema/", updated], ["/photocard/", updated],
+    ["/news/", updated], ["/bio/", updated], ["/fan/"], ["/contatti/"], ["/cinema/", updated], ["/photocard/", updated], ["/giochi/", updated],
     ...events.map((e) => [`/eventi/${e.slug}/`, e.updatedAt ? day(e.updatedAt) : undefined]),
     ...releases.map((r) => [`/musica/${r.slug}/`, day(r.updatedAt || r.date)]),
     ...posts.map((p) => [`/news/${p.slug}/`, day(p.updatedAt || p.date)]),
