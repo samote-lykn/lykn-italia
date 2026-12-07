@@ -15,6 +15,10 @@ const spotify = bandChannels(settings).find(([k]) => k === "spotify")?.[2];
 const spotifyTitle = t("music.spotify", { band: CONFIG.bandName });
 // Timeline delle uscite (spec §25.2, R-DISC-1/2, D57): dall'ultima in alto alla prima in fondo.
 // La card porta a Spotify (o YouTube); se ci sono entrambi compaiono due pulsanti.
+const PEOPLE: [string, string][] = CONFIG.people || [];
+const nameOf = (id: string) => PEOPLE.find(([k]) => k === id)?.[1] || id;
+// §36 R-SPOT-11: chip degli artisti presenti (LYKN e i membri con uscite soliste)
+const artists = PEOPLE.filter(([id]) => releases.some((r: any) => (r.artist || "lykn") === id));
 const month = new Intl.DateTimeFormat(LOCALE[lang], { month: "short", year: "numeric", timeZone: ROME });
 const items = releases.filter((r) => r.date).map((raw) => {
   const r = L(raw, lang);
@@ -26,7 +30,8 @@ const items = releases.filter((r) => r.date).map((raw) => {
   actions.push([t("rel.details"), page]);
   return {
     key: r.id, date: r.date, label: month.format(r.date).replace(".", ""), title: r.title, href: listen || page,
-    sub: [r.type ? t(`type.${r.type}`) : "", String(r.date.getFullYear())].filter(Boolean).join(" · "),
+    alt: r.titleTh || undefined, altLang: "th", tag: r.artist || "lykn",
+    sub: [r.type ? t(`type.${r.type}`) : "", String(r.date.getFullYear()), r.artist && r.artist !== "lykn" ? nameOf(r.artist) : "", r.featuring ? t("rel.with", { p: r.featuring }) : ""].filter(Boolean).join(" · "),
     text: r.description, img: r.coverUrl || "", imgAlt: r.imageAlt || t("rel.cover", { t: r.title }), actions, lang: r.untranslated ? "it" : undefined,
   };
 });
@@ -43,7 +48,40 @@ const items = releases.filter((r) => r.date).map((raw) => {
     <section aria-labelledby="disc-title" class="disc">
       <h2 id="disc-title" class="sr-only">{t("music.timeline")}</h2>
       <p class="muted disc-intro">{t("music.timeline")}</p>
+      {artists.length > 1 && (
+        <div class="disc-filter" role="group" aria-label={t("music.filter")} data-disc-filter>
+          <button type="button" class="chip-btn" data-a="all" aria-pressed="true">{t("music.all")}</button>
+          {artists.map(([id, n]) => <button type="button" class="chip-btn" data-a={id} aria-pressed="false" translate="no">{n}</button>)}
+          <p class="muted disc-count" aria-live="polite" data-count></p>
+        </div>
+      )}
       <Timeline items={items} label={t("music.timeline")} level={3} />
+      <p class="muted" data-none hidden>{t("music.noMatch")}</p>
     </section>
   ) : <p class="muted">{t("music.none")}</p>}
 </Layout>
+
+<script>
+  // §36 R-SPOT-11: filtro per artista; le card visibili riprendono l'alternanza sinistra/destra
+  import { T, pageLang } from "../lib/i18n.js";
+  const t = T(pageLang());
+  const bar = document.querySelector("[data-disc-filter]");
+  if (bar) {
+    const items = [...document.querySelectorAll(".disc .tl-item")];
+    const apply = (a) => {
+      let n = 0;
+      for (const li of items) {
+        const ok = a === "all" || li.dataset.tag === a;
+        li.hidden = !ok;
+        if (ok) { li.classList.toggle("left", n % 2 === 0); li.classList.toggle("right", n % 2 === 1); n++; }
+      }
+      bar.querySelector("[data-count]").textContent = n === 1 ? t("music.count1") : t("music.count", { n });
+      document.querySelector(".disc [data-none]").hidden = n > 0;
+    };
+    bar.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
+      bar.querySelectorAll("[data-a]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      apply(b.dataset.a);
+    }));
+    apply("all");
+  }
+</script>

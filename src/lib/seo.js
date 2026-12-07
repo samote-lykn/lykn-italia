@@ -39,6 +39,7 @@ export function memberChannels(page = {}) {
     ["x", "X", page.socialX || c.x],
     ["instagram", "Instagram", page.socialInstagram || c.instagram],
     ["tiktok", "TikTok", page.socialTiktok || c.tiktok],
+    ["spotify", "Spotify", page.socialSpotify || c.spotify], // §36 R-SPOT-12
   ].filter(([, , url]) => url);
 }
 const officialLinks = (settings = {}) => bandChannels(settings).map(([, , url]) => url);
@@ -137,16 +138,21 @@ export function release(r, lang = "it") {
   const base = {
     "@context": "https://schema.org",
     name: r.title,
+    ...(r.titleTh && { alternateName: r.titleTh }), // §36 R-SPOT-7
     url: abs(lp(lang, `/musica/${r.slug}/`)),
-    byArtist: bandRef(),
+    byArtist: r.artist && r.artist !== "lykn"
+      ? { "@type": "Person", name: (CONFIG.people || []).find(([id]) => id === r.artist)?.[1] || r.artist, memberOf: bandRef() }
+      : bandRef(),
+    ...(r.featuring && { contributor: r.featuring.split(/,| e | and | & /).map((n) => ({ "@type": "Person", name: n.trim() })).filter((p) => p.name) }),
     ...(r.date && { datePublished: r.date.toISOString().slice(0, 10) }),
     ...(r.coverUrl && { image: absImg(r.coverUrl) }),
     ...(r.description && { description: r.description }),
-    sameAs: [r.spotifyUrl, r.otherUrl].filter(Boolean),
+    sameAs: [r.spotifyUrl, r.youtubeUrl, r.otherUrl].filter(Boolean),
   };
   return r.type === "single"
     ? { ...base, "@type": "MusicRecording" }
-    : { ...base, "@type": "MusicAlbum", albumReleaseType: `https://schema.org/${RELEASE[r.type] || "AlbumRelease"}` };
+    : { ...base, "@type": "MusicAlbum", albumReleaseType: `https://schema.org/${RELEASE[r.type] || "AlbumRelease"}`,
+        ...(r.tracks && { track: String(r.tracks).split("\n").map((x) => x.trim()).filter(Boolean).map((name, i) => ({ "@type": "MusicRecording", name, position: i + 1 })) }) };
 }
 
 export function blogPosting(p, settings, lang = "it") {

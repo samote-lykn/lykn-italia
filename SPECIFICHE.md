@@ -1226,3 +1226,57 @@ Segnalazione (7 dicembre 2026): "nella versione dark, molte frasi non si leggono
 - **R-CACHE-1** Dopo una pubblicazione, per circa 10 minuti un browser può mostrare la pagina vecchia senza grafica: la pagina, tenuta in memoria, chiede file di stile che non esistono più. Ora a ogni pubblicazione restano online anche i file delle pubblicazioni dei 3 giorni precedenti.
 - **R-DARK-2** (7 dicembre, Samsung Internet in modalità scura: "No, ancora no") Samsung Internet ricolora il sito anche se dichiara il tema scuro. Solo su Samsung Internet, le scritte a sfumatura cromata o olografica hanno un colore pieno: "Oggi", titoli, LYKN, "LYKN NEVER DIE!", la striscia "Baby, Back in line", le date degli eventi e il pallino di "LYKN (tutto il gruppo)". Sono bianco ghiaccio, lilla e azzurro, che restano leggibili anche quando il browser ricolora.
 - **R-DARK-3** (7 dicembre, "ma mi piaceva più prima") Su Samsung Internet le scritte tornano con un effetto simile a prima, ma fatto in modo che il browser non lo scurisca. Il **cromo** è testo bianco ghiaccio con una maschera di trasparenza che ricrea la fascia più scura a metà lettera. L'**olografico** è un colore che scorre piano tra azzurro, lilla, rosa e menta; con "riduci animazioni" resta lilla. La striscia "Baby, Back in line" torna con le lettere solo contornate, ma con un contorno pieno.
+- **R-DARK-4** (7 dicembre, "non la voglio a intermittenza") Su Samsung Internet l'**olografico** (motto in fondo "LYKN NEVER DIE!" e striscia che scorre a metà pagina) non cambia più colore: è fermo, con una lettera per colore che va da azzurro a lilla, rosa e menta. Il **cromo** della scritta in fondo ripete la fascia più scura su ogni riga, così ogni riga ha lo stesso aspetto.
+
+## 36. [v1.23, approvata e realizzata] Discografia da Spotify: titoli thai e inglesi, date, album e video
+
+Richiesta diretta (7 dicembre 2026): "Musica, leggi la discografia su Spotify e importa nomi brani (thai e traduzione titolo in en), data uscita, album…", con l'elenco dei video ufficiali (titolo, data, link YouTube).
+
+### 36.1 Cosa ho letto su Spotify
+Il profilo dei LYKN ha **30 uscite**: 2 album, 24 singoli e 4 versioni alternative. Per ognuna ho la data esatta, i brani, gli artisti ospiti e la copertina.
+- **Album:** *DUSK & DAWN* (14/10/2025, 12 brani) e *LYKN DUSK & DAWN – Japanese Deluxe* (01/04/2026, 14 brani: i 12 dell'album più CHARM e NO WORRIES in giapponese).
+- **Singoli più recenti, che non sono nel tuo elenco:** หน้าไหว้หลังหลอก (Oh My Gosh) del 15/09/2026, ครั้งแรกพอทน (Not Again) con Joke iScream del 04/11/2026, คงต้องเป็นคนนี้ (Always Been) del 13/11/2026.
+- **Versioni alternative:** SUGOI Speed Up e Slowed Down (20/09/2024), CHARM e Who Says "Unleashed Tour Version" (24/03/2026).
+- **Let's GO** (07/04/2026) **non è su Spotify**: c'è solo il video.
+
+### 36.2 Campi di un'uscita
+- **R-SPOT-1** Il **titolo** è quello inglese ufficiale, cioè quello tra parentesi su Spotify (es. "You Shine I Choose"). Nuovo campo **"Titolo thai"** con il titolo originale (es. ล็อกมง). Se il titolo è solo inglese (UMM UMM, LYKYOU, HUI LAY HUI), il campo thai resta vuoto.
+- **R-SPOT-2** Nuovo campo **"Con"** per gli artisti ospiti (es. Bow Maylada; Joong Archen e Pond Naravit). Il titolo resta pulito, senza "[feat. …]".
+- **R-SPOT-3** Nuovo campo **"Brani"** per album ed EP: un brano per riga, nello stesso formato (inglese, thai). Nella pagina dell'uscita compare la lista numerata.
+- **R-SPOT-4** I singoli delle serie hanno nella descrizione, in italiano e in inglese, "Colonna sonora della serie *Thame-Po: Heart That Skips a Beat*" (All I Need, I Know You Want Me, Would You Mind?, Who Says, Fly High).
+- **R-SPOT-5** **Link YouTube** = il video ufficiale del tuo elenco. **Copertina** = quella di Spotify (640 px). **Link Spotify** = la pagina dell'uscita, quindi nella timeline la card porta lì.
+
+### 36.3 Sul sito
+- **R-SPOT-6** Nella timeline e nella pagina dell'uscita: titolo inglese grande, sotto il **titolo thai** più piccolo (marcato come lingua thai), poi "con Bow Maylada" se ci sono ospiti. Uguale su IT ed EN.
+- **R-SPOT-7** Dati per Google: `alternateName` con il titolo thai, `byArtist` con gli ospiti, `track` con la lista dei brani degli album.
+
+### 36.4 Import
+- **R-SPOT-8** In **Contenuti › Discografia** compare **"Importa da Excel"**, come negli Eventi (§22): modello scaricabile, controllo riga per riga, salvataggio a gruppi, tutto nel browser. Colonne: Titolo, Titolo thai, Con, Tipo, Data, Link Spotify, Link YouTube, Copertina, Brani, Descrizione, Descrizione EN.
+- **R-SPOT-9** Preparo io il file già compilato, `import/discografia-lykn.xlsx`, con le uscite scelte in D77. Tu lo importi dal pannello (serve il tuo accesso).
+- **R-SPOT-10** Se esiste già un'uscita con lo stesso link Spotify, l'import la segnala e non la duplica.
+
+### 36.5 Date diverse tra Spotify e il tuo elenco
+La data dell'uscita è quella di Spotify; quella del video ufficiale non si mostra (D79). Le differenze:
+| Brano | Spotify | Tuo elenco (video) |
+|---|---|---|
+| Feel Like Me | 14/10/2025 (uscito insieme all'album) | 14/09/2025 |
+| Who Says | 20/02/2025 | 19/02/2025 |
+| Would You Mind? | 14/02/2025 | 13/02/2025 |
+| Trick or Treat | 29/10/2024 | 29/11/2024 |
+
+Quelle di un giorno sono probabilmente dovute al fuso: il video esce la sera in Thailandia, Spotify a mezzanotte.
+
+### 36.6 Decisioni (proposta in grassetto)
+| # | Domanda | Proposta |
+|---|---|---|
+| D76 | "Traduzione titolo in EN": titolo inglese ufficiale o traduzione letterale del thai? | **Titolo inglese ufficiale** (quello di Spotify). Una traduzione letterale fatta da me rischia errori |
+| D77 | Quali uscite importare | **26**: i 2 album e i 24 singoli, senza le 4 versioni alternative (Speed Up, Slowed Down, Tour Version), più **Let's GO** con solo il video |
+| D78 | Le 3 uscite nuove (Oh My Gosh, Not Again, Always Been) senza video nel tuo elenco | **Le importo** con il solo link Spotify; il video lo aggiungi dal pannello quando vuoi |
+| D79 | Data da mostrare | **Quella di Spotify**; per Trick or Treat va bene ottobre? |
+| D80 | Dove sta il titolo thai | **Sotto il titolo inglese**, più piccolo |
+
+### 36.7 Note di realizzazione
+- **R-SPOT-11** (7 dicembre, richiesta diretta: "mancano i soli dei ragazzi su Spotify") Le uscite soliste dei membri stanno sui loro profili Spotify personali, non su quello dei LYKN. Nuovo campo **"Artista"** (LYKN, Nut, Hong, Tui, William, Lego). Nella timeline il nome del membro compare accanto a tipo e anno. Sopra la timeline ci sono i pulsanti **Tutti · LYKN · nomi dei membri** (solo quelli con uscite) con il conteggio; le card visibili riprendono l'alternanza sinistra/destra. Il filtro "Artista" c'è anche nel pannello.
+- **R-SPOT-12** I profili Spotify personali sono **link social** dei membri: Nut (NUTDAN), Hong (HONGSHI), Tui (TuiChayatorn), William (William Jakrapatr), Lego (LEGO). Stanno in `site.config.mjs` e nel nuovo campo "Profilo Spotify personale" della pagina Bio del membro, che ha la precedenza. Compaiono dove compaiono già X, Instagram e TikTok dei membri (Bio, Fanpage, footer).
+- **R-SPOT-13** **Let's GO è il singolo solista di Hong** (ถูกสเปก, 07/04/2026), non un'uscita dei LYKN: per questo non era sul profilo del gruppo.
+- **R-SPOT-14** Il file `import/discografia-lykn.xlsx` ha **44 righe**: 26 dei LYKN (2 album e 24 singoli) e 18 soliste (Hong 1, Nut 1, Lego 2, Tui 4, William 10). Le canzoni delle serie hanno la nota "Colonna sonora della serie …" in italiano e inglese. *Cat Me If You Can* è un singolo di FELIZZ con Lego ospite: sta sotto Lego, con FELIZZ nel campo "Con". La data salvata è mezzogiorno in Thailandia del giorno di uscita, così il giorno è lo stesso anche in Italia.

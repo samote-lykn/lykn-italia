@@ -50,11 +50,11 @@ export const CONFIG = {
       spotify: "https://open.spotify.com/intl-it/artist/16JoSyjAZcwB1b8SvkTSXj",
     },
     members: {
-      nut: { x: "https://x.com/nnutdan", instagram: "https://www.instagram.com/nnutdan/", tiktok: "https://www.tiktok.com/@nnutdan" },
-      hong: { x: "https://x.com/hongshihoshi03", instagram: "https://www.instagram.com/hongshihoshi/", tiktok: "https://www.tiktok.com/@hongshihoshi" },
-      tui: { x: "https://x.com/TuiChayatorn", instagram: "https://www.instagram.com/m.tuiiii/", tiktok: "https://www.tiktok.com/@m.tuiiii" },
-      william: { x: "https://x.com/Williamjkp1", instagram: "https://www.instagram.com/williamjkp/", tiktok: "https://www.tiktok.com/@jkpwilliam" },
-      lego: { x: "https://x.com/realxlg", instagram: "https://www.instagram.com/le_tsgo_eating/", tiktok: "https://www.tiktok.com/@lgeat" },
+      nut: { x: "https://x.com/nnutdan", instagram: "https://www.instagram.com/nnutdan/", tiktok: "https://www.tiktok.com/@nnutdan", spotify: "https://open.spotify.com/artist/5I2NGkEmjjEJHvyiNHu5da" },
+      hong: { x: "https://x.com/hongshihoshi03", instagram: "https://www.instagram.com/hongshihoshi/", tiktok: "https://www.tiktok.com/@hongshihoshi", spotify: "https://open.spotify.com/artist/0zuRIHsCTiWEwJFlt8iXTq" },
+      tui: { x: "https://x.com/TuiChayatorn", instagram: "https://www.instagram.com/m.tuiiii/", tiktok: "https://www.tiktok.com/@m.tuiiii", spotify: "https://open.spotify.com/artist/6KetfJx33troRK1HfaurAG" },
+      william: { x: "https://x.com/Williamjkp1", instagram: "https://www.instagram.com/williamjkp/", tiktok: "https://www.tiktok.com/@jkpwilliam", spotify: "https://open.spotify.com/artist/51sFFBq8BCtciQk7VqsDTJ" },
+      lego: { x: "https://x.com/realxlg", instagram: "https://www.instagram.com/le_tsgo_eating/", tiktok: "https://www.tiktok.com/@lgeat", spotify: "https://open.spotify.com/artist/3GSFe2yYu6yHS0hI1k4ElL" },
     },
   },
   // Descrizione usata da Google e dalle anteprime social quando una pagina non ne ha una sua.

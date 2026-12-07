@@ -42,17 +42,19 @@ html { color-scheme: dark; background: var(--notte); scroll-behavior: smooth; ov
 /* §35 R-DARK-2: con la modalità scura Samsung Internet scurisce le sfumature chiare usate come riempimento delle
    scritte, che diventano quasi invisibili. Lì lo stesso effetto si ottiene senza sfumature di sfondo:
    - cromo: testo bianco con una maschera di trasparenza che ricrea la fascia scura a metà lettera;
-   - olografico: il colore del testo scorre tra azzurro, lilla, rosa e menta. */
+   - olografico: ogni lettera ha un colore fisso, dall'azzurro al lilla, al rosa, al menta (script in Layout). */
 .samsung h1 em, .samsung h2 em, .samsung .hero-title h1 [data-hero-name], .samsung .hero-title h1 .lc, .samsung .split em .ch,
 .samsung .ring b, .samsung .event .date span, .samsung footer .big, .samsung .nf-num {
   background: none; color: #F4FCFF; -webkit-text-fill-color: #F4FCFF;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 34%, rgba(0,0,0,.58) 50%, #000 58%, rgba(0,0,0,.8) 80%, #000 100%);
   mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 34%, rgba(0,0,0,.58) 50%, #000 58%, rgba(0,0,0,.8) 80%, #000 100%); }
-.samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { background: none; -webkit-text-fill-color: currentColor; color: #B9B4FF; animation: olo-c 8s linear infinite; }
+.samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { background: none; -webkit-text-fill-color: currentColor; color: #B9B4FF; animation: none; }
+.samsung .motto strong span, .samsung .motto-shout span, .samsung .track .fill span { -webkit-text-fill-color: currentColor; }
 .samsung .track .out { color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px #B8F1F5; }
 .samsung .dot.lykn { background: #9A8CFF; }
-@keyframes olo-c { 0%, 100% { color: #9EE7FF } 30% { color: #B9B4FF } 55% { color: #FFB8E6 } 80% { color: #A8F5DA } }
-@media (prefers-reduced-motion: reduce) { .samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { animation: none; } }
+/* la scritta in fondo va su più righe: la fascia del cromo si ripete a ogni riga (interlinea 1 = 1em) */
+.samsung footer .big { -webkit-mask-size: 100% 1em; mask-size: 100% 1em; -webkit-mask-repeat: repeat-y; mask-repeat: repeat-y; }
+
 body { margin: 0; background: transparent; /* lo sfondo sta su html: su body coprirebbe cielo e aurora (z-index negativo) */ color: var(--testo); font-family: var(--body); font-size: 17px; line-height: 1.65; overflow-x: clip; }
 a { color: var(--azzurro); text-underline-offset: 3px; transition: color .2s; }
 a:hover { color: var(--ghiaccio); }
@@ -878,6 +880,12 @@ dialog.ask { padding: 0; border: 1px solid var(--bordo); border-radius: var(--ra
 .tl-body { min-width: 0; overflow-wrap: anywhere; }
 .tl-title { margin: 0 0 4px; font-size: 1.15rem; }
 .tl-sub { margin: 0 0 6px; font-size: .88rem; }
+/* §36 R-SPOT-6/11: titolo thai sotto il titolo, filtro per artista nella Musica */
+.tl-alt, .rel-alt { margin: -2px 0 6px; font-size: .95rem; color: var(--testo); opacity: .85; font-family: system-ui, "Noto Sans Thai", sans-serif; }
+.disc-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 24px; }
+.disc-count { flex-basis: 100%; margin: 4px 0 0; font-size: .88rem; }
+.rel-tracks { margin: 12px 0 16px; padding-left: 1.6em; }
+.rel-tracks li { margin: 2px 0; }
 .tl-text { margin: 0; font-size: .95rem; }
 @media (max-width: 760px) {
   .timeline { --tl-x: 9px; gap: 20px; }

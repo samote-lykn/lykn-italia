@@ -99,7 +99,7 @@ const S = {
 
     "music.title": "Discografia", "music.desc": "Album, EP e singoli dei {band}: ascoltali su Spotify e sulle altre piattaforme.", "music.none": "La prima uscita arriva presto.",
     "type.album": "Album", "type.ep": "EP", "type.single": "Singolo", "type.release": "Uscita",
-    "rel.cover": "Copertina di {t}", "rel.listen": "Ascolta su {p}",
+    "rel.cover": "Copertina di {t}", "rel.listen": "Ascolta su {p}", "rel.with": "con {p}", "rel.tracks": "Brani", "music.filter": "Filtra per artista", "music.all": "Tutti", "music.count": "{n} uscite", "music.count1": "1 uscita", "music.noMatch": "Nessuna uscita per questa scelta.",
     "rel.title": "{title}, {type} dei {band} | {site}", "rel.desc": "{title}, {type} dei {band}{year}. {text}", "rel.listenAll": "Ascoltalo su Spotify e sulle altre piattaforme.",
 
     "video.title": "Video", "video.desc": "I video dei {band} dai canali ufficiali su YouTube, Instagram e TikTok, raccolti dalla fanpage italiana.", "video.none": "Il primo video arriva presto.",
@@ -214,7 +214,7 @@ const S = {
 
     "music.title": "Discography", "music.desc": "Albums, EPs and singles by {band}: listen on Spotify and other platforms.", "music.none": "The first release is coming soon.",
     "type.album": "Album", "type.ep": "EP", "type.single": "Single", "type.release": "Release",
-    "rel.cover": "Cover of {t}", "rel.listen": "Listen on {p}",
+    "rel.cover": "Cover of {t}", "rel.listen": "Listen on {p}", "rel.with": "with {p}", "rel.tracks": "Tracklist", "music.filter": "Filter by artist", "music.all": "All", "music.count": "{n} releases", "music.count1": "1 release", "music.noMatch": "No releases for this choice.",
     "rel.title": "{title}, {type} by {band} | {site}", "rel.desc": "{title}, {type} by {band}{year}. {text}", "rel.listenAll": "Listen on Spotify and other platforms.",
 
     "video.title": "Videos", "video.desc": "{band} videos from the official YouTube, Instagram and TikTok channels, collected by the Italian fanpage.", "video.none": "The first video is coming soon.",

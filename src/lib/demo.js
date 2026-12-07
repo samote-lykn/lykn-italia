@@ -48,8 +48,9 @@ export const DEMO = {
     { id: "p1", title: "Benvenuti nella fanpage", titleEn: "Welcome to the fanpage", bodyEn: "This is a sample post.\n\nNews posts report announcements **always citing the official source**: https://x.com/LYKNofficial", date: new Date(now - 2 * day), imageUrl: "", body: "Questo è un articolo di esempio.\n\nLe news riportano gli annunci **citando sempre la fonte ufficiale**: https://x.com/LYKNofficial" },
   ],
   releases: [
-    { id: "r1", title: "Uscita di esempio", type: "ep", youtubeUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw", date: new Date(now - 60 * day), coverUrl: "", spotifyUrl: "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy", otherUrl: "", description: "Un EP di esempio." },
-    { id: "r2", title: "Singolo di esempio", type: "single", date: new Date(now - 10 * day), coverUrl: "", spotifyUrl: "", otherUrl: "https://example.com", description: "" },
+    { id: "r1", title: "Uscita di esempio", titleTh: "ตัวอย่าง", tracks: "Primo brano · เพลงแรก\nSecondo brano (feat. Ospite)", artist: "lykn", type: "ep", youtubeUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw", date: new Date(now - 60 * day), coverUrl: "", spotifyUrl: "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy", otherUrl: "", description: "Un EP di esempio." },
+    { id: "r2", title: "Singolo di esempio", titleTh: "ซิงเกิลตัวอย่าง", artist: "lykn", featuring: "Artista ospite", type: "single", date: new Date(now - 10 * day), coverUrl: "", spotifyUrl: "", otherUrl: "https://example.com", description: "" },
+    { id: "r3", title: "Singolo solista di esempio", titleTh: "เพลงเดี่ยว", artist: "william", type: "single", date: new Date(now - 30 * day), coverUrl: "", spotifyUrl: "https://open.spotify.com/album/3lBrefeSY9SwTYiKn2DQjY", otherUrl: "", description: "" },
   ],
   pages: [
     { id: "b1", slug: "lykn", title: "I LYKN", titleEn: "LYKN", role: "", type: "band", order: 0, imageUrl: "", body: "Testo di esempio scritto dalla fanpage.\n\nIn fondo alla biografia vanno le fonti ufficiali.", bodyEn: "Sample text written by the fanpage.\n\nOfficial sources go at the end of the biography.",

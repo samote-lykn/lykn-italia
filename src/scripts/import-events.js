@@ -33,7 +33,7 @@ const COLS = [
 const EXAMPLE = ["Esempio: fan meeting a Bangkok", "16/12/2026", "18:00", "Bangkok", "Evento ufficiale", "Nut, Hong", "In programma", "Hall di esempio", "", "Bangkok", "TH", "https://www.thaiticketmajor.com/", "Scrivi qui la descrizione.", "", "", "Sample: fan meeting in Bangkok", ""];
 
 let ExcelJS;
-async function lib() {
+export async function lib() {
   if (!ExcelJS) { const m = await import("exceljs/dist/exceljs.min.js"); ExcelJS = m.default || m; }
   return ExcelJS;
 }
@@ -82,9 +82,9 @@ async function downloadTemplate() {
 }
 
 // ---------- Lettura del file ----------
-const norm = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\*/g, "").replace(/\s+/g, " ").trim();
+export const norm = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\*/g, "").replace(/\s+/g, " ").trim();
 // valore di una cella ExcelJS → testo o Date
-function cellValue(v) {
+export function cellValue(v) {
   if (v == null) return "";
   if (v instanceof Date) return v;
   if (typeof v === "object") {
@@ -95,17 +95,17 @@ function cellValue(v) {
   }
   return v;
 }
-async function readXlsx(file) {
+export async function readXlsx(file, cols = COLS, sheet = "Eventi") {
   const X = await lib();
   const wb = new X.Workbook();
   await wb.xlsx.load(await file.arrayBuffer());
-  const ws = wb.getWorksheet("Eventi") || wb.worksheets[0];
+  const ws = wb.getWorksheet(sheet) || wb.worksheets[0];
   const rows = [];
-  ws.eachRow({ includeEmpty: false }, (row) => rows.push(COLS.map((_, i) => cellValue(row.getCell(i + 1).value))));
-  return reorder(rows);
+  ws.eachRow({ includeEmpty: false }, (row) => { const vals = []; for (let i = 1; i <= Math.max(cols.length, row.cellCount); i++) vals.push(cellValue(row.getCell(i).value)); rows.push(vals); });
+  return reorder(rows, cols);
 }
 // CSV con virgola o punto e virgola (Excel italiano usa ";"), virgolette per i testi con separatori
-function parseCsv(text) {
+export function parseCsv(text, cols = COLS) {
   text = text.replace(/^﻿/, "");
   const first = text.split(/\r?\n/)[0] || "";
   const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
@@ -125,10 +125,10 @@ function parseCsv(text) {
     } else cur += c;
   }
   if (cur || row.length) { row.push(cur); rows.push(row); }
-  return reorder(rows);
+  return reorder(rows, cols);
 }
 // le colonne si riconoscono dall'intestazione, quindi l'ordine nel file può cambiare
-function reorder(rows) {
+function reorder(rows, COLS) {
   const head = (rows.shift() || []).map(norm);
   const idx = COLS.map(([h]) => head.indexOf(norm(h)));
   const missing = COLS.filter((c, i) => c[2] && idx[i] < 0).map(([h]) => h);
@@ -137,7 +137,7 @@ function reorder(rows) {
 }
 
 // ---------- Controllo delle righe (R-IMP-7/8) ----------
-function parseDay(v) {
+export function parseDay(v) {
   if (v instanceof Date) return `${v.getUTCFullYear()}-${String(v.getUTCMonth() + 1).padStart(2, "0")}-${String(v.getUTCDate()).padStart(2, "0")}`;
   if (typeof v === "number" && v > 20000) return parseDay(new Date(Math.round((v - 25569) * 86400000))); // numero di serie di Excel
   const s = String(v).trim();

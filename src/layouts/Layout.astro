@@ -264,6 +264,29 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </div>
     </div>
   </footer>
+  <script is:inline>
+    /* §35 R-DARK-4: su Samsung Internet l'olografico è fermo, una lettera per colore (azzurro → lilla → rosa → menta) */
+    (function () {
+      if (!document.documentElement.classList.contains("samsung")) return;
+      var S = [[0, [158, 231, 255]], [0.3, [185, 180, 255]], [0.55, [255, 184, 230]], [0.8, [168, 245, 218]], [1, [158, 231, 255]]];
+      var at = function (t) {
+        for (var i = 1; i < S.length; i++) if (t <= S[i][0]) {
+          var a = S[i - 1], b = S[i], k = (t - a[0]) / (b[0] - a[0]);
+          return "rgb(" + a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * k); }).join(",") + ")";
+        }
+        return "rgb(158,231,255)";
+      };
+      document.querySelectorAll(".motto strong, .motto-shout, .track .fill").forEach(function (el) {
+        var txt = el.textContent, n = Math.max(txt.length - 1, 1);
+        el.textContent = "";
+        Array.prototype.forEach.call(txt, function (c, i) {
+          var sp = document.createElement("span");
+          sp.textContent = c; sp.style.color = at(i / n);
+          el.appendChild(sp);
+        });
+      });
+    })();
+  </script>
   <!-- R-V17-10: un solo pulsante per tornare in cima, compare quando si è scesi nella pagina -->
   <nav class="scroll-help" aria-label={t("scroll.label")}>
     <button type="button" data-scroll="top" aria-label={t("scroll.top")} title={t("scroll.top")}>↑</button>

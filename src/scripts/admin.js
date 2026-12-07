@@ -90,24 +90,29 @@ const SECTIONS = {
   },
   releases: {
     label: "Discografia", one: "uscita", nuovo: "Nuova uscita", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "musica",
-    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong> <span class="muted">${esc({ album: "Album", ep: "EP", single: "Singolo" }[d.type] || d.type || "")}</span>`,
+    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong>${d.titleTh ? ` <span lang="th">${esc(d.titleTh)}</span>` : ""} <span class="muted">${esc({ album: "Album", ep: "EP", single: "Singolo" }[d.type] || d.type || "")}${d.artist && d.artist !== "lykn" ? ` · ${esc(PEOPLE.find(([id]) => id === d.artist)?.[1] || d.artist)}` : ""}</span>`,
     fields: [
-      ["title", "Titolo", "text", true],
+      ["title", "Titolo (inglese ufficiale, es. You Shine I Choose)", "text", true],
+      ["titleTh", "Titolo thai (es. ล็อกมง; vuoto se il titolo è solo inglese)"],
+      ["artist", "Artista (LYKN o il membro, per i singoli solisti)", `select:${PEOPLE.map(([id, n]) => `${id}=${n}`).join("|")}`, true],
+      ["featuring", "Con (artisti ospiti, es. Bow Maylada)"],
       ["type", "Tipo", "select:album=Album|ep=EP|single=Singolo", true],
       ["date", "Data di uscita", "datetime", true],
       ["coverUrl", "Copertina (URL)", "url"], ["imageAlt", "Descrizione della copertina (testo alternativo)"],
       ["spotifyUrl", "Link Spotify (album, traccia o playlist)", "url"],
       ["youtubeUrl", "Link YouTube (video o playlist; nella timeline compare accanto a Spotify)", "url"],
       ["otherUrl", "Altro link (Bandcamp, Apple Music…)", "url"],
+      ["tracks", "Brani (album ed EP: uno per riga)", "textarea"],
       ["description", "Descrizione", "textarea"],
       ...SEO_FIELDS,
       ["descriptionEn", EN("Descrizione"), "textarea"], ["imageAltEn", EN("Descrizione della copertina")],
       ...SEO_EN,
     ],
     filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(d.title, v) },
+      { k: "q", type: "text", label: "Nome", test: (d, v) => has(d.title, v) || has(d.titleTh, v) },
       { k: "year", type: "select", label: "Anno di uscita", options: (docs) => [...new Set(docs.map((d) => d.date?.getFullYear()).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.date?.getFullYear()) === v },
       { k: "type", type: "select", label: "Tipologia", options: () => [["album", "Album"], ["ep", "EP"], ["single", "Singolo"]], test: (d, v) => d.type === v },
+      { k: "artist", type: "select", label: "Artista", options: () => PEOPLE.map(([id, n]) => [id, n]), test: (d, v) => (d.artist || "lykn") === v },
       { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("releases", d) },
     ],
   },
@@ -140,7 +145,7 @@ const SECTIONS = {
       ["imageUrl", "Foto principale (URL)", "url"], ["imageAlt", "Descrizione della foto (testo alternativo)"],
       ["blocks", "Blocchi della biografia", "blocks"],
       ["socialX", "Profilo X personale (solo membri; vuoto = quello in site.config.mjs)", "url"],
-      ["socialInstagram", "Profilo Instagram personale (solo membri)", "url"], ["socialTiktok", "Profilo TikTok personale (solo membri)", "url"],
+      ["socialInstagram", "Profilo Instagram personale (solo membri)", "url"], ["socialTiktok", "Profilo TikTok personale (solo membri)", "url"], ["socialSpotify", "Profilo Spotify personale (solo membri)", "url"],
       ...SEO_FIELDS,
       ["titleEn", EN("Titolo (solo se diverso, es. \"I LYKN\" → \"LYKN\")")], ["roleEn", EN("Ruolo")],
       ["imageAltEn", EN("Descrizione della foto")],
@@ -561,7 +566,7 @@ async function renderSection(panel, col) {
   const isEv = col === "events";
   const tools = [
     isEv ? `<span class="seg" role="group" aria-label="Vista">${bt("list", "Lista", `data-view="list" aria-pressed="${eventsView === "list"}"`, "ghost", "button", "Vista a lista")}${bt("calendar", "Calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`, "ghost", "button", "Vista a calendario")}</span>` : "",
-    isEv ? bt("upload", "Importa da Excel", "data-import") : "",
+    isEv || col === "releases" ? bt("upload", "Importa da Excel", "data-import") : "",
     col === "comments" ? bt("refresh", "Ricalcola cartina", "data-recount", "ghost", "button", "Ricalcola la cartina dei fan (solo se i numeri sembrano sbagliati)") : "",
     col !== "comments" ? bt("plus", s.nuovo, "data-new", "") : "",
   ].join("");
@@ -1073,12 +1078,13 @@ function bindBlocks(form, box, doc, touched) {
   draw();
 }
 
-// Import massivo degli eventi da Excel (spec §22), nello stesso riquadro
-async function openImportDialog() {
-  if (current !== "events") await go("events");
-  const { openImport } = await import("./import-events.js");
-  const dlg = openDialog("Importa eventi da Excel", `<div data-imp></div>`, ib("close", "Chiudi", "data-ed-cancel"));
-  if (!docsCache.length || current !== "events") docsCache = await load("events");
+// Import massivo da Excel: eventi (spec §22) e discografia (§36 R-SPOT-8), nello stesso riquadro
+async function openImportDialog(e) {
+  const col = current === "releases" && e?.currentTarget?.hasAttribute("data-import") ? "releases" : "events";
+  if (current !== col) await go(col);
+  const { openImport } = await import(col === "releases" ? "./import-releases.js" : "./import-events.js");
+  const dlg = openDialog(col === "releases" ? "Importa uscite da Excel" : "Importa eventi da Excel", `<div data-imp></div>`, ib("close", "Chiudi", "data-ed-cancel"));
+  if (!docsCache.length || current !== col) docsCache = await load(col);
   openImport(dlg.querySelector("[data-imp]"), {
     fb, existing: docsCache, uniqueSlug, touchMeta, ask,
     done: async (msg) => { dlg.close(); await renderPanel(); const lm = document.getElementById("list-msg"); if (lm) lm.textContent = msg; },
