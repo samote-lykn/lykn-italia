@@ -70,11 +70,13 @@ export async function startHero3D(hero, { title, subtitle, onHint, flash }) {
   }
 
   // vetro
+  // §34 R-HERO-3: vetro senza trasparenza "fisica" (che ridisegnava tutta la scena a ogni fotogramma).
+  // Il vetro aggiunge solo riflessi, lucido e iridescenza sopra la scena: resta trasparente e la scritta dietro nitida.
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf2fdff, metalness: 0, roughness: 0.02, transmission: 1, thickness: 0.4, ior: 1.5,
+    color: 0x0b1626, metalness: 0, roughness: 0.02,
     iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 640],
     clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 2.2,
-    attenuationColor: new THREE.Color(0xcfeaff), attenuationDistance: 10,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
   });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0xb8f1f5, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false });
   let paneW = 1, paneH = 1, W = 1, H = 1;
@@ -84,7 +86,7 @@ export async function startHero3D(hero, { title, subtitle, onHint, flash }) {
   scene.add(shards);
 
   // Il bagliore lavora su un'immagine intermedia: senza multisampling i bordi delle schegge escono seghettati.
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: small ? 2 : 4 });
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 } /* §34 R-HERO-4 */);
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const BLOOM = small ? 0.28 : 0.36; // bagliore più basso: la scritta abbagliava
@@ -267,22 +269,25 @@ export async function startHero3D(hero, { title, subtitle, onHint, flash }) {
   // Qualità adattiva: se per 2 secondi i fotogrammi sono lenti si spegne il bagliore, che è la parte più pesante.
   // La risoluzione invece non si abbassa mai: abbassarla sgranava la scritta LYKN (R-V17-19).
   let slow = 0, frames = 0;
-  function adapt(dt) {
+  function adapt(dt, calm) {
     if (!bloom.enabled || dt > 0.25 || state === "breaking") return; // pausa, scheda in secondo piano o rottura (dura poco): non contano
-    frames++; if (dt > 1 / 45) slow++;
+    frames++; if (dt > (calm ? 1 / 22 : 1 / 45)) slow++; // da fermo si disegna a 30 fps: lento solo sotto i 22
     if (frames < 120) return;
     if (slow > 30) bloom.enabled = false;
     slow = frames = 0;
   }
-  let active = true, raf = 0;
+  let active = true, raf = 0, skip = false;
   function frame() {
     raf = 0;
     if (!active) return;
+    raf = requestAnimationFrame(frame);
+    // §34 R-HERO-2: vetro intero o già rotto e fermo = 30 fotogrammi al secondo; rottura e ricomposizione a 60
+    const calm = state === "whole" || state === "broken";
+    if (calm && (skip = !skip)) return;
     const dt = clock.getDelta();
     update(Math.min(dt, 0.05), clock.elapsedTime);
     composer.render();
-    adapt(dt);
-    raf = requestAnimationFrame(frame);
+    adapt(dt, calm);
   }
   function setActive(on) {
     active = on;

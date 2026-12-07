@@ -1152,3 +1152,66 @@ Richiesta diretta (7 dicembre 2026): "eventi > permessi selezione multipla ed el
 ### Nota del 7 dicembre 2026
 - **R-LY-20** Pagina LYKNYOU: il blocco **"Gli ultimi messaggi"** compare solo se c'è almeno un messaggio approvato. Se non ce ne sono, o se il caricamento non riesce, il blocco non si vede.
 - **R-NT-13** Se il prossimo evento senza orario è **oggi**, il conto alla rovescia e il cerchio del prossimo evento mostrano **"Oggi"** (EN "Today") invece di "00 giorni". Con un giorno solo si legge "1 giorno".
+
+## 33. [v1.20, approvata e realizzata] Logo del sito
+
+Richiesta diretta (7 dicembre 2026): logo con la mascotte LYKYOU dentro un cerchio con la bandiera italiana. Scelta la proposta **G – Tricolore acceso** (`design/logo-g.svg`): mascotte intera in vettoriale (ricalcata dall'immagine fornita), bandiera verde #00B862, bianco, rosso #FF3347, bordo azzurro del sito #7CCBFF.
+
+### 33.1 Dove compare
+- **R-LOGO-1** **Intestazione del sito**: il logo rotondo sta a sinistra di "LYKN Italia · FAN SITE", alto quanto la barra (circa 36 px su PC, 30 px su telefono). Cliccandolo si va alla Home, come ora.
+- **R-LOGO-2** **Pannello admin**: stesso logo a sinistra di "LYKN Italia · ADMIN".
+- **R-LOGO-3** **Icona della scheda del browser** (favicon): il logo in SVG, con un PNG 32 px per i browser che non leggono l'SVG.
+- **R-LOGO-4** **Icona sulla schermata Home** di iPhone/iPad (apple-touch-icon): PNG 180 px su fondo blu notte del sito, così gli angoli arrotondati di iOS non mostrano il bianco.
+- **R-LOGO-5** **Immagine per i social** (anteprima quando si condivide un link): se la pagina non ha una sua immagine e nelle impostazioni non c'è l'immagine principale, si usa un'immagine 1200×630 con il logo su fondo blu notte e la scritta "LYKN Italia · fan site". Oggi in quel caso non c'è nessuna immagine.
+- **R-LOGO-6** Nei dati per i motori di ricerca, la fanpage (Organization) ha il logo (PNG 512 px).
+
+### 33.2 Regole
+- **R-LOGO-7** Il logo nell'intestazione è decorativo (il nome del sito è già scritto accanto): testo alternativo vuoto, nessun testo letto due volte dagli screen reader.
+- **R-LOGO-8** I file stanno in `public/`: `logo.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png`, `og-default.png`. Tutto gratuito, nessun servizio esterno.
+- **R-LOGO-9** I file di lavoro restano in `design/` (proposte, mascotte vettoriale).
+
+### 33.3 Decisioni (proposta in grassetto)
+| # | Domanda | Proposta |
+|---|---|---|
+| D71 | Logo accanto al nome o al posto del nome | **Accanto al nome** (il nome resta leggibile e indicizzato) |
+| D72 | Immagine social di ripiego | **Sì, logo su fondo blu notte** |
+
+### 33.4 Note di realizzazione
+- **R-LOGO-10** Sotto i 440 px di larghezza il logo scende a 30 px. A 320 px di larghezza nome, logo e selettore lingua stanno ancora su una riga, senza scorrimento orizzontale.
+
+## 34. [v1.21, approvata e realizzata] Caricamento con il logo e testata più leggera
+
+Richiesta diretta (7 dicembre 2026): "quando faccio il reload c'è un quadrato bianco che appare, non quello che volevo impostare io (blu, logo lampeggiante con scritto caricamento)" e "è lento, causa ancora attribuibile all'animazione del break glass".
+
+### 34.1 Cause trovate
+- **Quadrato bianco**: le lettere di LYKN entrano con una sfocatura animata. In Chrome, finché dura la sfocatura, il riempimento cromato della lettera si vede come un rettangolo pieno (circa mezzo secondo, sulla "L").
+- **Lentezza**: la testata 3D è la parte più pesante del sito:
+  - 540 KB di codice;
+  - un vetro "fisico" (trasparenza vera, iridescenza, doppio strato lucido) che obbliga a disegnare la scena due volte per ogni fotogramma;
+  - bagliore e bordi lisciati fatti su un'immagine intermedia a risoluzione doppia;
+  - 60 fotogrammi al secondo **sempre**, anche quando il vetro è fermo.
+
+### 34.2 Schermata di caricamento (sostituisce R-LOAD-1 e R-LOAD-2)
+- **R-LOAD-6** Al centro, su sfondo blu notte con le stelle, c'è il **logo del sito (§33) che pulsa piano** (si accende e si spegne), con sotto la scritta **"Caricamento…"** (EN "Loading…").
+- **R-LOAD-7** Compare **subito**, senza attendere 0,4 secondi, quando si apre o si ricarica il sito, e copre la pagina finché non è pronta, testata compresa. Così non si vede più nulla che si monta a metà. Se la testata 3D tarda, la schermata se ne va comunque dopo **2,5 secondi** e la testata compare con la sua dissolvenza. Passando da una pagina all'altra del sito resta il comportamento di oggi: compare solo se la pagina è lenta.
+- **R-LOAD-8** Restano R-LOAD-3 (sparisce da sola dopo 8 secondi anche senza JavaScript), R-LOAD-4 (lettori di schermo; con "riduci animazioni" il logo resta fermo) e R-LOAD-5 (non nel pannello admin).
+
+### 34.3 Lettere del titolo
+- **R-HERO-1** Le lettere di LYKN salgono e compaiono in dissolvenza **senza sfocatura**. Il quadrato bianco sparisce e l'entrata costa meno al browser.
+
+### 34.4 Testata 3D più leggera (stesso aspetto, quasi)
+- **R-HERO-2** **Fermo = meno fotogrammi**: quando il vetro non si sta rompendo né ricomponendo, la testata disegna 30 fotogrammi al secondo invece di 60. Le luci che fluttuano lente non perdono fluidità visibile.
+- **R-HERO-3** Il **vetro** usa un materiale lucido più semplice: riflessi e iridescenza restano, ma senza la trasparenza "fisica" che ridisegna tutta la scena. Il vetro resta trasparente e la scritta dietro nitida.
+- **R-HERO-4** Bordi lisciati con 2 campioni invece di 4 anche su PC: la differenza non si nota col bagliore.
+- **R-HERO-5** Resta R-V17-19: risoluzione piena e scritta nitida.
+
+### 34.5 Decisioni (proposta in grassetto)
+| # | Domanda | Proposta |
+|---|---|---|
+| D73 | Scritta della schermata: "Caricamento…" o la frase di prima "Entering the LYKNYOU world..." | **"Caricamento…" / "Loading…"**, come hai scritto ora |
+| D74 | Schermata subito a ogni apertura e ricarica, o solo se lento | **Subito ad apertura e ricarica**, solo se lento passando tra le pagine |
+| D75 | Vetro più semplice (R-HERO-3): cambia un po' la resa dei riflessi | **Sì**, è il risparmio più grande; se non ti piace si torna indietro |
+
+### 34.6 Note di realizzazione
+- **R-LOAD-9** "Apertura" significa che si arriva da un altro sito, da un link esterno o dalla barra degli indirizzi; "ricarica" è il tasto ricarica. Con la schermata davanti, la testata 3D parte subito invece di aspettare che il browser sia libero, così è pronta prima.
+- **R-HERO-6** Il vetro somma soltanto riflessi e iridescenza alla scena, senza coprirla. Se dopo 120 fotogrammi il dispositivo resta lento, il bagliore si spegne come prima; da fermo conta come lento solo sotto i 22 fotogrammi al secondo.

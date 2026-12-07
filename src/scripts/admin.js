@@ -295,7 +295,7 @@ function renderLogin(err = "") {
   document.getElementById("adm-nav").innerHTML = "";
   document.getElementById("adm-dock").hidden = true;
   document.getElementById("adm-pops").innerHTML = "";
-  $tools.innerHTML = lt("external", "Vai al sito", BASE);
+  $tools.innerHTML = lt("external", "Vai al sito", BASE, 'target="_blank" rel="noopener"', "ghost", "Apre il sito in una nuova scheda");
   $main.innerHTML = `<form id="login" class="card narrow">
     <label>Email<input name="email" type="email" required autocomplete="username" spellcheck="false"></label>
     <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
@@ -337,10 +337,9 @@ function renderShell(u) {
   // R-ADM-2: dopo il login la Dashboard; ricaricando, la sezione in cui eri (salvata nell'indirizzo, es. #events)
   const fromHash = location.hash.slice(1);
   current = !justLoggedIn && SECTIONS[fromHash] ? fromHash : "dashboard";
-  $tools.innerHTML = `${lt("external", "Vai al sito", BASE, "", "ghost")}${bt("logout", "Esci", "data-logout")}`;
+  $tools.innerHTML = `${lt("external", "Vai al sito", BASE, 'target="_blank" rel="noopener"', "ghost", "Apre il sito in una nuova scheda")}${bt("logout", "Esci", "data-logout")}`;
   $tools.querySelector("[data-logout]").onclick = async () => { if (!(await ask("Vuoi uscire dal pannello?", "Esci", "logout"))) return; history.replaceState(null, "", location.pathname); fb.au.signOut(fb.auth); };
   $main.innerHTML = `<div id="panel"></div>
-    <p class="muted small">Il tuo UID admin (va in .env come ADMIN_UID, poi npm run rules): <code>${esc(u.uid)}</code></p>
     <dialog class="editor" id="editor" aria-label="Riquadro di modifica" aria-labelledby="ed-title"></dialog>
     <div class="publish" id="publish" role="region" aria-label="Pubblicazione"></div>
     <div class="publish selbar" id="selbar" role="region" aria-label="Eventi selezionati" hidden></div>`;
@@ -478,7 +477,9 @@ async function renderPanel() {
     await renderSection(panel, current);
   } catch (err) {
     console.error(err);
-    panel.innerHTML = `<p>Errore: ${esc(err.message)}</p><p class="muted">Se è "Missing or insufficient permissions", controlla che l'UID qui sotto sia in firestore.rules e che le regole siano pubblicate.</p>`;
+    // L'UID compare solo qui: serve quando le regole di Firestore non riconoscono l'admin
+    const perm = /permission/i.test(err.message);
+    panel.innerHTML = `<p>Errore: ${esc(err.message)}</p>${perm ? `<p class="muted">Le regole di Firestore non riconoscono questo account. Il tuo UID è <code>${esc(user?.uid || "")}</code>: mettilo in .env come ADMIN_UID, lancia npm run rules e pubblica le regole nella console Firebase.</p>` : ""}`;
   }
 }
 

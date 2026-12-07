@@ -2,6 +2,7 @@
 // Pannello admin: pagina statica, tutta la logica è nel browser (src/scripts/admin.js).
 import "../styles/global.css";
 import { CONFIG } from "../../site.config.mjs";
+import { u } from "../lib/seo.js";
 ---
 <!doctype html>
 <html lang="it">
@@ -11,11 +12,13 @@ import { CONFIG } from "../../site.config.mjs";
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="dark">
   <title>Admin</title>
+  <link rel="icon" href={u("/logo.svg")} type="image/svg+xml">
+  <link rel="icon" href={u("/favicon-32.png")} type="image/png" sizes="32x32">
 </head>
 <body class="admin">
   <!-- §32 R-AM-1: barra in alto come quella del sito; le voci le scrive admin.js dopo l'accesso -->
   <header class="top adm-top">
-    <a class="logo" href="#dashboard" translate="no">{CONFIG.siteName}<small>ADMIN</small></a>
+    <a class="logo" href="#dashboard" translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="36" height="36">{CONFIG.siteName}<small>ADMIN</small></a>
     <nav class="mainnav" id="adm-nav" aria-label="Sezioni del pannello"></nav>
     <span id="top-tools" class="top-tools"></span>
   </header>

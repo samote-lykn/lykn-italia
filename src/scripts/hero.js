@@ -7,6 +7,9 @@ const t = T(pageLang());
 const hero = document.querySelector("[data-hero]");
 if (hero) init(hero);
 
+// §34 R-LOAD-7: avvisa la schermata di caricamento che la testata è pronta (o che resta statica)
+const ready = () => dispatchEvent(new Event("hero:ready"));
+
 function init(hero) {
   const flashEl = hero.querySelector(".hero-flash");
   const hint = hero.querySelector(".hero-hint");
@@ -98,7 +101,7 @@ function init(hero) {
     statics.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
   });
 
-  if (reduceMotion) return; // §14.5: solo schegge ferme e colori
+  if (reduceMotion) return ready(); // §14.5: solo schegge ferme e colori
 
   sizeRain();
   new ResizeObserver(sizeRain).observe(hero);
@@ -112,7 +115,7 @@ function init(hero) {
   storm();
 
   /* ---------- vetro 3D: solo se il dispositivo lo regge ---------- */
-  if (!canRun3D()) return;
+  if (!canRun3D()) return ready();
   const start = () => import("./hero3d.js").then(async ({ startHero3D }) => {
     const title = hero.querySelector("[data-hero-name]").textContent.trim();
     const subtitle = ""; // niente "FAN SITE" sotto il titolo 3D: copriva il motto (lo dicono già testata e occhiello)
@@ -121,6 +124,7 @@ function init(hero) {
       onHint: (k) => { hint.textContent = k ? t(k) : "…"; },
     });
     hero.classList.add("is-3d");
+    ready();
     hint.hidden = false;
     hero.addEventListener("pointerdown", (e) => {
       if (e.target.closest("a, button, input")) return;
@@ -130,9 +134,11 @@ function init(hero) {
     hint.addEventListener("click", () => gl.hit(hero.clientWidth * 0.57, hero.clientHeight * 0.44));
     // prima rottura automatica, una volta
     setTimeout(() => gl.hit(hero.clientWidth * 0.57, hero.clientHeight * 0.42), 1100);
-  }).catch((err) => console.warn("Testata 3D non disponibile:", err));
+  }).catch((err) => { console.warn("Testata 3D non disponibile:", err); ready(); });
   // si carica dopo che la pagina è pronta e utilizzabile
-  const later = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 400));
+  // con la schermata di caricamento davanti (§34) parte subito, altrimenti quando il browser è libero
+  const covered = () => document.documentElement.classList.contains("ld-now");
+  const later = () => (covered() ? start() : "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 400));
   document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
 }
 

@@ -78,8 +78,10 @@ h3 a, h2 a { color: var(--testo); text-decoration: none; }
   background: rgba(8,18,32,.74); border: 1px solid var(--bordo); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: 0 10px 40px rgba(0,0,0,.35); transition: background .4s; }
 .top.scrolled { background: rgba(8,18,32,.9); }
-.logo { display: inline-flex; align-items: baseline; gap: 8px; font: 700 1rem var(--display); color: var(--testo); text-decoration: none; letter-spacing: .01em; white-space: nowrap; }
+.logo { display: inline-flex; align-items: center; gap: 8px; font: 700 1rem var(--display); color: var(--testo); text-decoration: none; letter-spacing: .01em; white-space: nowrap; }
 .logo:hover { color: var(--testo); }
+/* §33 R-LOGO-1: logo rotondo accanto al nome */
+.logo .logo-mark { width: 36px; height: 36px; flex: none; margin-right: 2px; filter: drop-shadow(0 2px 8px rgba(124,203,255,.25)); }
 .logo small { font: 300 .6rem var(--display); letter-spacing: .32em; color: var(--muto); }
 .top-tools { display: flex; align-items: center; gap: 8px; }
 /* selettore lingua IT / EN (R-I18N-2) */
@@ -128,7 +130,7 @@ section { margin: 4.5rem 0; }
   filter: drop-shadow(0 0 40px rgba(124,203,255,.45)) drop-shadow(0 0 90px rgba(185,180,255,.25)); }
 .hero-title h1 [data-hero-name] { display: inline-block; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .js .hero-title h1 .l { display: inline-block; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rise 1.4s var(--ease) both; animation-delay: calc(var(--i) * .12s + .2s); }
-@keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.9); filter: blur(16px) } }
+@keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.9) } } /* §34 R-HERO-1: niente sfocatura (in Chrome mostrava il riempimento come un quadrato bianco) */
 .hero-sub { margin: 20px 0 0; font: 300 clamp(.75rem, 1.8vw, .95rem) var(--display); letter-spacing: .5em; color: var(--muto); }
 .hero-foot { position: absolute; z-index: 5; left: 0; right: 0; bottom: 8vh; display: grid; justify-items: center; gap: 18px; padding: 0 16px; text-align: center; pointer-events: none; }
 .hero-foot > * { pointer-events: auto; margin: 0; }
@@ -558,6 +560,7 @@ p a, small a, li a:not(.holo-card):not(.btn), .crumbs a { text-decoration: under
 @media (max-width: 440px) {
   .top { padding: 6px 6px 6px 16px; gap: 8px; }
   .logo { font-size: .9rem; gap: 6px; }
+  .logo .logo-mark { width: 30px; height: 30px; }
   .logo small { font-size: .5rem; letter-spacing: .18em; }
   .top-tools { gap: 6px; }
 }

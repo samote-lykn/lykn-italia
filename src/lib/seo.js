@@ -53,6 +53,7 @@ export function fanClub(settings = {}) {
     "@id": abs("/") + "#fanclub",
     name: CONFIG.siteName,
     url: abs("/"),
+    logo: abs("/logo-512.png"), // §33 R-LOGO-6
     ...(settings.contactEmail && { email: settings.contactEmail }),
     ...(SOCIALS.some((k) => settings[k]) && { sameAs: SOCIALS.map((k) => settings[k]).filter(Boolean) }),
   };
