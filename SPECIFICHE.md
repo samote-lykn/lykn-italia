@@ -1280,3 +1280,58 @@ Quelle di un giorno sono probabilmente dovute al fuso: il video esce la sera in 
 - **R-SPOT-12** I profili Spotify personali sono **link social** dei membri: Nut (NUTDAN), Hong (HONGSHI), Tui (TuiChayatorn), William (William Jakrapatr), Lego (LEGO). Stanno in `site.config.mjs` e nel nuovo campo "Profilo Spotify personale" della pagina Bio del membro, che ha la precedenza. Compaiono dove compaiono già X, Instagram e TikTok dei membri (Bio, Fanpage, footer).
 - **R-SPOT-13** **Let's GO è il singolo solista di Hong** (ถูกสเปก, 07/04/2026), non un'uscita dei LYKN: per questo non era sul profilo del gruppo.
 - **R-SPOT-14** Il file `import/discografia-lykn.xlsx` ha **44 righe**: 26 dei LYKN (2 album e 24 singoli) e 18 soliste (Hong 1, Nut 1, Lego 2, Tui 4, William 10). Le canzoni delle serie hanno la nota "Colonna sonora della serie …" in italiano e inglese. *Cat Me If You Can* è un singolo di FELIZZ con Lego ospite: sta sotto Lego, con FELIZZ nel campo "Con". La data salvata è mezzogiorno in Thailandia del giorno di uscita, così il giorno è lo stesso anche in Italia.
+
+## 37. [v1.24, approvata e realizzata] Pannello: selezione multipla, modifica in blocco e import da Excel in tutte le liste
+
+Richiesta diretta (7 dicembre 2026): "In ogni lista lato admin devo poter editare e cancellare massivamente con checkbox le righe, come per gli eventi, o fare import da Excel".
+
+Liste interessate: **Eventi, Video, Discografia, News, Biografia, Timeline, Premi, Cinema, Photocard, Messaggi**. Restano fuori le Impostazioni e i Destinatari, che non sono liste di contenuti.
+
+### 37.1 Selezione multipla ovunque
+- **R-MASS-1** La selezione degli eventi (§32, R-SEL-1…8) vale per **tutte le liste**: casella su ogni riga, "Seleziona tutti (N)" sopra la lista (solo le righe visibili con i filtri attuali), barra fissa in basso con il conteggio, **Deseleziona**, **Modifica (N)** ed **Elimina (N)**.
+- **R-MASS-2** "Elimina" funziona come per gli eventi: conferma con i titoli (al massimo 5, poi "e altri N"), un'unica operazione sul database e il messaggio finale "N … eliminati".
+- **R-MASS-3** Negli **Eventi** la selezione resta solo nella vista Lista, non nel Calendario. Nei **Video**, dove la lista è a card, la casella sta nell'angolo in alto a sinistra della card.
+
+### 37.2 Modifica in blocco
+- **R-MASS-4** **"Modifica (N)"** apre un riquadro con i campi della sezione che ha senso avere uguali su più righe. Ogni campo ha una spunta **"Cambia"**: si cambiano solo i campi spuntati, gli altri restano com'erano riga per riga. Esempi:
+  - **Eventi:** tipologia, stato, persone, fuso orario, locale, città, paese;
+  - **Video:** persone;
+  - **Discografia:** artista, tipo, con (ospiti);
+  - **Biografia:** tipo, colore;
+  - **Timeline:** come mostrare la data, persone;
+  - **Premi:** anno, esito, persone;
+  - **Cinema:** tipo;
+  - **Photocard:** anno, stato, città, tipo.
+- **R-MASS-5** Le **persone** si possono **aggiungere** (es. aggiungi Nut a 10 video), **togliere**, oppure **sostituire** la lista intera.
+- **R-MASS-6** Non si cambiano in blocco titoli, link, date precise, testi, descrizioni e campi SEO, che sono diversi per ogni riga.
+- **R-MASS-7** Prima di salvare compare la conferma: "Cambiare *stato → Rinviato* in 4 eventi?". Il salvataggio è un'unica operazione e poi la lista si aggiorna.
+- **R-MASS-8** **Messaggi:** al posto di "Modifica" la barra ha **Approva (N)** e **Nascondi (N)**, oltre a Elimina.
+
+### 37.3 Import da Excel in tutte le liste
+- **R-MASS-9** Ogni lista tranne i Messaggi ha **"Importa da Excel"**, con lo stesso giro di Eventi e Discografia: modello scaricabile con tendine e foglio "Istruzioni", controllo riga per riga, niente salvato prima di "Importa", righe già presenti saltate.
+- **R-MASS-10** Le colonne del modello sono i campi della sezione. I campi a più righe che hanno una schermata loro restano fuori dall'Excel e si aggiungono poi dal pannello:
+  - cast e piattaforme del Cinema;
+  - numero di card e immagini delle Photocard;
+  - blocchi della Biografia.
+- **R-MASS-11** "Già presente" vuol dire:
+  - **Video:** stesso link;
+  - **News e Timeline:** stesso titolo nello stesso giorno;
+  - **Premi:** stesso titolo, categoria e anno;
+  - **Cinema e Photocard:** stesso titolo e stesso anno;
+  - **Biografia:** stesso nome.
+- **R-MASS-12** Dopo un import il pannello ricorda che le novità vanno online con **"Pubblica ora"**.
+
+### 37.4 Decisioni (approvate)
+| # | Domanda | Proposta |
+|---|---|---|
+| D81 | Quali campi si cambiano in blocco | **Tendine, persone, numeri e campi brevi condivisi** (locale, città, paese, ospiti); niente titoli, link, date e testi |
+| D82 | Anche "Esporta in Excel" (scarica la lista, la correggi e la reimporti) | **Non ora**: con la modifica in blocco serve meno. Se lo vuoi si aggiunge dopo |
+| D83 | Import per Biografia, che ha poche pagine | **Sì comunque**, per avere lo stesso pulsante in ogni lista |
+
+### 37.5 Note di realizzazione
+- Ogni lista (righe o schede) ha la casella di selezione, "Seleziona tutti" e la barra con Deseleziona, Modifica (n) ed Elimina (n). Nella vista Calendario degli eventi la selezione non c'è: si usa la vista Lista.
+- Messaggi: al posto di "Modifica" ci sono "Approva (n)" e "Nascondi (n)"; i conteggi del sito si aggiornano come per l'azione singola.
+- Modifica in blocco: ogni campo ha la casella "Cambia"; solo i campi spuntati vengono scritti. Le persone si possono aggiungere, togliere o sostituire. Cambiando il fuso di più eventi resta l'ora scritta (es. 17:00) e cambia l'istante. Prima di applicare viene chiesta conferma.
+- Import: Eventi e Discografia usano i loro modelli (§§ precedenti, §36); le altre liste un modello generato dai campi della sezione, con foglio "Istruzioni" e tendine. Le righe già presenti e quelle con errori sono mostrate e saltate.
+- Le scritture vanno a gruppi di 400. Le modifiche ai contenuti vanno online con "Pubblica ora"; i messaggi subito.
+- Discografia (aggiunta su richiesta): ogni riga mostra le icone dei link presenti (Spotify, YouTube, altro link), che aprono il link in una nuova scheda. Nuovo filtro "Link mancanti": senza Spotify, senza YouTube, senza nessuno dei due, senza almeno uno dei due.

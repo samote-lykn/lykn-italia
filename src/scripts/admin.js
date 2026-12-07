@@ -48,6 +48,13 @@ function missingEn(col, d) {
 
 // Definizione delle sezioni editabili. Aggiungere un campo qui = compare nel riquadro di modifica.
 // slug: come generarlo alla creazione. Dopo resta fisso (R-SEO-3).
+// Discografia: icone dei link presenti nella riga (Spotify, YouTube, altro), cliccabili
+const REL_LINKS = [["spotifyUrl", "spotify", "Spotify"], ["youtubeUrl", "youtube", "YouTube"], ["otherUrl", "link", "altro link"]];
+const relLinks = (d) => {
+  const a = REL_LINKS.filter(([k]) => d[k]).map(([k, i, n]) => `<a class="rel-link ${i}" href="${esc(d[k])}" target="_blank" rel="noopener" aria-label="Apri &quot;${esc(d.title)}&quot; su ${n}" title="${n}">${ico(i)}</a>`);
+  return a.length ? ` <span class="rel-links">${a.join("")}</span>` : "";
+};
+
 const SECTIONS = {
   events: {
     label: "Eventi", one: "evento", nuovo: "Nuovo evento", orderBy: ["date", "desc"], slug: eventSlug, path: "eventi",
@@ -90,7 +97,7 @@ const SECTIONS = {
   },
   releases: {
     label: "Discografia", one: "uscita", nuovo: "Nuova uscita", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "musica",
-    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong>${d.titleTh ? ` <span lang="th">${esc(d.titleTh)}</span>` : ""} <span class="muted">${esc({ album: "Album", ep: "EP", single: "Singolo" }[d.type] || d.type || "")}${d.artist && d.artist !== "lykn" ? ` · ${esc(PEOPLE.find(([id]) => id === d.artist)?.[1] || d.artist)}` : ""}</span>`,
+    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong>${d.titleTh ? ` <span lang="th">${esc(d.titleTh)}</span>` : ""} <span class="muted">${esc({ album: "Album", ep: "EP", single: "Singolo" }[d.type] || d.type || "")}${d.artist && d.artist !== "lykn" ? ` · ${esc(PEOPLE.find(([id]) => id === d.artist)?.[1] || d.artist)}` : ""}</span>${relLinks(d)}`,
     fields: [
       ["title", "Titolo (inglese ufficiale, es. You Shine I Choose)", "text", true],
       ["titleTh", "Titolo thai (es. ล็อกมง; vuoto se il titolo è solo inglese)"],
@@ -113,6 +120,8 @@ const SECTIONS = {
       { k: "year", type: "select", label: "Anno di uscita", options: (docs) => [...new Set(docs.map((d) => d.date?.getFullYear()).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.date?.getFullYear()) === v },
       { k: "type", type: "select", label: "Tipologia", options: () => [["album", "Album"], ["ep", "EP"], ["single", "Singolo"]], test: (d, v) => d.type === v },
       { k: "artist", type: "select", label: "Artista", options: () => PEOPLE.map(([id, n]) => [id, n]), test: (d, v) => (d.artist || "lykn") === v },
+      { k: "links", type: "select", label: "Link mancanti", options: () => [["spotify", "Senza Spotify"], ["youtube", "Senza YouTube"], ["both", "Senza Spotify né YouTube"], ["any", "Senza almeno uno dei due"]],
+        test: (d, v) => ({ spotify: !d.spotifyUrl, youtube: !d.youtubeUrl, both: !d.spotifyUrl && !d.youtubeUrl, any: !d.spotifyUrl || !d.youtubeUrl })[v] },
       { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("releases", d) },
     ],
   },
@@ -566,7 +575,7 @@ async function renderSection(panel, col) {
   const isEv = col === "events";
   const tools = [
     isEv ? `<span class="seg" role="group" aria-label="Vista">${bt("list", "Lista", `data-view="list" aria-pressed="${eventsView === "list"}"`, "ghost", "button", "Vista a lista")}${bt("calendar", "Calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`, "ghost", "button", "Vista a calendario")}</span>` : "",
-    isEv || col === "releases" ? bt("upload", "Importa da Excel", "data-import") : "",
+    col !== "comments" ? bt("upload", "Importa da Excel", "data-import") : "", // §37 R-MASS-9
     col === "comments" ? bt("refresh", "Ricalcola cartina", "data-recount", "ghost", "button", "Ricalcola la cartina dei fan (solo se i numeri sembrano sbagliati)") : "",
     col !== "comments" ? bt("plus", s.nuovo, "data-new", "") : "",
   ].join("");
@@ -581,7 +590,7 @@ async function renderSection(panel, col) {
   const results = panel.querySelector("#results");
   const draw = () => {
     const list = filtered(col, docsCache);
-    selShown = isEv && eventsView === "list" ? list : [];
+    selShown = isEv && eventsView === "cal" ? [] : list; // §37 R-MASS-1/3: selezione in ogni lista, non nel calendario
     selReset(); // R-SEL-5: cambiando filtri o vista la selezione si azzera
     const active = Object.entries(fstate[col]).filter(([, v]) => v).length;
     panel.querySelector("#fcount").textContent = `${list.length} di ${docsCache.length}${active ? ` · ${active} ${active === 1 ? "filtro attivo" : "filtri attivi"}` : ""}`;
@@ -607,15 +616,24 @@ async function renderSection(panel, col) {
 
 const empty = (txt) => `<p class="muted empty">${txt}</p>`;
 const noneMsg = () => (docsCache.length ? "Nessun risultato con questi filtri." : "Ancora vuoto: usa + per aggiungere il primo.");
+// §37: nomi per i conteggi e campi cambiabili in blocco (R-MASS-4, D81)
+const MANY = { events: "eventi", videos: "video", releases: "uscite", posts: "news", pages: "pagine", timeline: "tappe", awards: "premi", screen: "titoli", photocards: "edizioni", comments: "messaggi" };
+const oneOf = (col) => (col === "comments" ? "messaggio" : SECTIONS[col].one);
+const countOf = (col, n) => `${n} ${n === 1 ? oneOf(col) : MANY[col]}`;
+const BULK = {
+  events: ["kind", "status", "people", "tz", "venue", "city", "country"], videos: ["people"], releases: ["artist", "type", "featuring"],
+  posts: [], pages: ["type", "color"], timeline: ["precision", "people"], awards: ["year", "result", "people"], screen: ["kind"],
+  photocards: ["year", "country", "city", "scope"],
+};
+const selBox = (d, name) => `<label class="sel-box"><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Seleziona ${esc(name)}"></label>`;
+// R-SEL-1: "Seleziona tutti" subito sopra la lista, allineato alle caselle delle righe
+const selHead = (list) => (list.length ? `<label class="sel-all sel-head"><input type="checkbox" data-sel-all> Seleziona tutti <span class="muted">(${list.length})</span></label>` : "");
 const editDel = (d, name) => `${ib("edit", `Modifica ${name}`, `data-edit="${d.id}"`)}${ib("trash", `Elimina ${name}`, `data-del="${d.id}"`)}`;
 
 function listHtml(col, list) {
   const s = SECTIONS[col];
   const link = (d) => (s.path && d.slug ? il("external", `Vedi "${d.title}" sul sito`, `${BASE}${s.path}/${d.slug}/`, 'target="_blank" rel="noopener"') : "");
-  const box = (d) => (col === "events" ? `<label class="sel-box"><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Seleziona &quot;${esc(d.title || "")}&quot;"></label>` : "");
-  // R-SEL-1: "Seleziona tutti" subito sopra la lista, allineato alle caselle delle righe
-  const head = col === "events" && list.length ? `<label class="sel-all sel-head"><input type="checkbox" data-sel-all> Seleziona tutti <span class="muted">(${list.length})</span></label>` : "";
-  return list.length ? `${head}<ul class="list ${col === "events" ? "selectable" : ""}">${list.map((d) => `<li>${box(d)}<span>${s.row(d)}</span><span class="row-actions">${link(d)}${editDel(d, `"${esc(d.title || "")}"`)}</span></li>`).join("")}</ul>` : empty(noneMsg());
+  return list.length ? `${selHead(list)}<ul class="list selectable">${list.map((d) => `<li>${selBox(d, `"${d.title || ""}"`)}<span>${s.row(d)}</span><span class="row-actions">${link(d)}${editDel(d, `"${esc(d.title || "")}"`)}</span></li>`).join("")}</ul>` : empty(noneMsg());
 }
 
 const dots = (people = []) => (people.length ? people : [""]).map((p) =>
@@ -627,11 +645,11 @@ function videosHtml(list) {
     const p = platformOf(v.url), id = ytId(v.url);
     const pname = PLATFORMS.find(([k]) => k === p)[1];
     const thumb = id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="vthumb-icon ${p}" aria-hidden="true">${pname}</span>`;
-    return `<article class="adm-card vcard glass"><div class="vthumb">${thumb}</div>
+    return `<article class="adm-card vcard glass">${selBox(v, `"${v.title || ""}"`)}<div class="vthumb">${thumb}</div>
       <div class="adm-card-body"><h3>${esc(v.title)}</h3><p class="muted">${fmtDate(v.date)} · ${pname}</p>${peopleChips(v.people)}</div>
       <div class="row-actions">${il("external", `Apri "${v.title}" su ${pname}`, v.url, 'target="_blank" rel="noopener"')}${editDel(v, `"${esc(v.title)}"`)}</div></article>`;
   };
-  return list.length ? `<div class="adm-grid">${list.map(card).join("")}</div>` : empty(noneMsg());
+  return list.length ? `${selHead(list)}<div class="adm-grid">${list.map(card).join("")}</div>` : empty(noneMsg());
 }
 
 function commentsHtml(list) {
@@ -639,13 +657,13 @@ function commentsHtml(list) {
   const where = (t = "") => t === "guestbook" ? "Bacheca" : t.startsWith("event:") ? "Evento" : t.startsWith("post:") ? "News" : t;
   const card = (c) => {
     const st = stateOf(c);
-    return `<article class="adm-card mcard glass ${st}">
+    return `<article class="adm-card mcard glass ${st}">${selBox(c, `il messaggio ${c.name ? `di ${c.name}` : "anonimo"}`)}
       <div class="adm-card-body"><p class="mc-who"><strong>${esc(c.name || "Anonimo")}</strong>${c.target === "guestbook" ? ` → ${esc(name(c.to || GROUP))}` : ""}</p>
       <p class="muted mc-meta">${c.country ? `${esc(countryName(c.country))} · ` : ""}${where(c.target)} · ${c.createdAt ? fmtDate(c.createdAt) : ""} · <span class="mc-state">${{ pending: "Da approvare", approved: "Pubblicato", hidden: "Nascosto" }[st]}</span></p>
       <p class="mc-text">${esc(c.text)}</p></div>
       <div class="row-actions">${st !== "approved" ? ib("check", "Approva", `data-ok="${c.id}"`, "") : ""}${st !== "hidden" ? ib("hide", "Nascondi", `data-hide="${c.id}"`) : ""}${ib("trash", "Elimina", `data-cdel="${c.id}"`)}</div></article>`;
   };
-  return list.length ? `<div class="adm-grid">${list.map(card).join("")}</div>` : empty(docsCache.length ? (fstate.comments.state === "pending" ? "Niente da approvare ✓" : "Nessun risultato con questi filtri.") : "Ancora nessun messaggio.");
+  return list.length ? `${selHead(list)}<div class="adm-grid">${list.map(card).join("")}</div>` : empty(docsCache.length ? (fstate.comments.state === "pending" ? "Niente da approvare ✓" : "Nessun risultato con questi filtri.") : "Ancora nessun messaggio.");
 }
 
 // Calendario degli eventi (R-ADM-5): un mese per volta, il giorno è quello del fuso dell'evento.
@@ -715,40 +733,166 @@ function renderSelbar() {
   document.body.classList.toggle("has-sel", n > 0);
   bar.hidden = !n;
   if (!n) { bar.innerHTML = ""; return; }
+  const col = current;
+  // §37 R-MASS-1/8: Modifica in blocco (o Approva/Nascondi per i messaggi) ed Elimina
+  const extra = col === "comments"
+    ? `${bt("check", `Approva (${n})`, "data-sel-ok")}${bt("hide", `Nascondi (${n})`, "data-sel-hide")}`
+    : BULK[col]?.length ? bt("edit", `Modifica (${n})`, "data-sel-edit") : "";
   bar.innerHTML = `<div class="publish-in"><p><strong>${n} ${n === 1 ? "selezionato" : "selezionati"}</strong></p>
-    <span class="row-actions">${selShown.some((d) => !sel.has(d.id)) ? bt("check", `Seleziona tutti (${selShown.length})`, "data-sel-allbar") : ""}${bt("close", "Deseleziona", "data-sel-clear")}${bt("trash", `Elimina (${n})`, "data-sel-del", "")}</span></div>`;
+    <span class="row-actions">${selShown.some((d) => !sel.has(d.id)) ? bt("check", `Seleziona tutti (${selShown.length})`, "data-sel-allbar") : ""}${bt("close", "Deseleziona", "data-sel-clear")}${extra}${bt("trash", `Elimina (${n})`, "data-sel-del", "")}</span></div>`;
   bar.querySelector("[data-sel-clear]").onclick = () => { sel.clear(); document.querySelectorAll("[data-sel]").forEach((c) => (c.checked = false)); syncSelAll(); renderSelbar(); };
   bar.querySelector("[data-sel-del]").onclick = deleteSelected;
+  bar.querySelector("[data-sel-edit]")?.addEventListener("click", openBulkEdit);
+  bar.querySelector("[data-sel-ok]")?.addEventListener("click", () => bulkComments("approved"));
+  bar.querySelector("[data-sel-hide]")?.addEventListener("click", () => bulkComments("hidden"));
   bar.querySelector("[data-sel-allbar]")?.addEventListener("click", selectAllShown);
 }
+const selMsg = (t) => { const m = document.getElementById("list-msg"); if (m) m.textContent = t; };
+const selBusy = (on, key) => {
+  const bar = document.getElementById("selbar");
+  bar?.querySelectorAll("button").forEach((b) => (b.disabled = on));
+  if (on) bar?.querySelector(key)?.setAttribute("aria-busy", "true");
+};
+// Scritture a gruppi: Firestore accetta fino a 500 operazioni per volta (R-SEL-4)
+async function inBatches(items, fn) {
+  const { fs, db } = fb;
+  for (let i = 0; i < items.length; i += 400) {
+    const batch = fs.writeBatch(db);
+    items.slice(i, i + 400).forEach((x) => fn(batch, x));
+    await batch.commit();
+  }
+}
+const selNames = (docs) => docs.slice(0, 5).map((d) => `"${d.title || d.name || "Anonimo"}"`).join(", ") + (docs.length > 5 ? ` e altri ${docs.length - 5}` : "");
+
 async function deleteSelected() {
+  const col = current;
   const docs = docsCache.filter((d) => sel.has(d.id));
   const n = docs.length;
   if (!n) return;
-  const names = docs.slice(0, 5).map((d) => `"${d.title || ""}"`).join(", ") + (n > 5 ? ` e altri ${n - 5}` : "");
-  if (!(await ask(`Eliminare ${n} ${n === 1 ? "evento" : "eventi"}? ${names}. Spariranno dal sito alla prossima pubblicazione. Non si può annullare.`, `Elimina (${n})`, "trash"))) return;
+  if (col === "comments") return bulkComments("delete");
+  if (!(await ask(`Eliminare ${countOf(col, n)}? ${selNames(docs)}. Spariranno dal sito alla prossima pubblicazione. Non si può annullare.`, `Elimina (${n})`, "trash"))) return;
   const { fs, db } = fb;
-  const bar = document.getElementById("selbar");
-  bar.querySelectorAll("button").forEach((b) => (b.disabled = true));
-  bar.querySelector("[data-sel-del]").setAttribute("aria-busy", "true");
+  selBusy(true, "[data-sel-del]");
   try {
-    // R-SEL-4: un'unica operazione sul database (Firestore accetta fino a 500 scritture per volta)
-    for (let i = 0; i < n; i += 450) {
-      const batch = fs.writeBatch(db);
-      docs.slice(i, i + 450).forEach((d) => batch.delete(fs.doc(db, "events", d.id)));
-      await batch.commit();
-    }
+    await inBatches(docs, (batch, d) => batch.delete(fs.doc(db, col, d.id)));
     await touchMeta();
     selReset();
     await renderPanel();
-    const m = document.getElementById("list-msg");
-    if (m) m.textContent = `${n} ${n === 1 ? "evento eliminato" : "eventi eliminati"}.`;
+    selMsg(`Eliminati: ${countOf(col, n)}.`);
   } catch (err) {
     console.error(err);
     renderSelbar();
-    const m = document.getElementById("list-msg");
-    if (m) m.textContent = "Eliminazione non riuscita: riprova.";
+    selMsg("Eliminazione non riuscita: riprova.");
   }
+}
+
+// §37 R-MASS-8: messaggi approvati, nascosti o eliminati in blocco; la cartina dei fan si aggiorna insieme (R-MAP-5)
+async function bulkComments(state) {
+  const docs = docsCache.filter((d) => sel.has(d.id));
+  const n = docs.length;
+  if (!n) return;
+  const q = { approved: [`Approvare ${countOf("comments", n)}? Compariranno subito sul sito.`, `Approva (${n})`, "check"],
+    hidden: [`Nascondere ${countOf("comments", n)}? Spariscono dal sito ma non vengono cancellati.`, `Nascondi (${n})`, "hide"],
+    delete: [`Eliminare ${countOf("comments", n)}? ${selNames(docs)}. Non si può annullare.`, `Elimina (${n})`, "trash"] }[state];
+  if (!(await ask(...q))) return;
+  const { fs, db } = fb;
+  selBusy(true, state === "delete" ? "[data-sel-del]" : state === "approved" ? "[data-sel-ok]" : "[data-sel-hide]");
+  try {
+    const delta = {};
+    await inBatches(docs, (batch, c) => {
+      const ref = fs.doc(db, "comments", c.id);
+      if (state === "delete") batch.delete(ref); else batch.update(ref, { approved: state === "approved", hidden: state === "hidden" });
+      const wasOn = !!c.approved, isOn = state === "approved";
+      if (c.country && wasOn !== isOn) delta[c.country] = (delta[c.country] || 0) + (isOn ? 1 : -1);
+    });
+    const inc = Object.fromEntries(Object.entries(delta).filter(([, v]) => v).map(([k, v]) => [k, fs.increment(v)]));
+    if (Object.keys(inc).length) await fs.setDoc(fs.doc(db, "stats", "countries"), inc, { merge: true });
+    selReset();
+    await refreshBadge();
+    await renderPanel();
+    selMsg(`${{ approved: "Approvati", hidden: "Nascosti", delete: "Eliminati" }[state]}: ${countOf("comments", n)}.`);
+  } catch (err) {
+    console.error(err);
+    renderSelbar();
+    selMsg("Operazione non riuscita: riprova.");
+  }
+}
+
+// §37 R-MASS-4…7: modifica in blocco. Si cambiano solo i campi con la spunta "Cambia".
+function openBulkEdit() {
+  const col = current, s = SECTIONS[col];
+  const docs = docsCache.filter((d) => sel.has(d.id));
+  const n = docs.length;
+  if (!n || !BULK[col]?.length) return;
+  const defs = BULK[col].map((k) => (k === "tz" ? ["tz", "Fuso orario (l'ora scritta resta la stessa, cambia il fuso)", "tz"] : s.fields.find((f) => f[0] === k))).filter(Boolean);
+  const inner = (f) => {
+    const [k, label, type = "text"] = f;
+    if (type === "tz") return `<label>${label}<select name="tz">${tzOptions(BANGKOK)}</select></label>`;
+    if (type === "people") return `<div class="bulk-mode" role="radiogroup" aria-label="Come cambiare ${esc(label)}">
+        ${[["add", "Aggiungi"], ["remove", "Togli"], ["set", "Sostituisci con"]].map(([v, t], i) => `<label class="check"><input type="radio" name="${k}_mode" value="${v}" ${i ? "" : "checked"}> ${t}</label>`).join("")}</div>${fieldHtml([k, label, type])}`;
+    return fieldHtml([k, label, type]);
+  };
+  const dlg = openDialog(`Modifica ${countOf(col, n)}`,
+    `<p class="muted">Spunta "Cambia" accanto ai campi da modificare: gli altri restano come sono in ogni ${oneOf(col)}.</p>
+     ${defs.map((f) => `<div class="bulk-f"><label class="check bulk-on"><input type="checkbox" data-bulk-on="${f[0]}"> Cambia</label><div class="bulk-in" data-bulk-in="${f[0]}" inert>${inner(f)}</div></div>`).join("")}`,
+    `${bt("close", "Annulla", "data-ed-cancel")}${bt("save", `Applica a ${n}`, "data-save", "", "submit")}`);
+  const form = dlg.querySelector("form");
+  form.querySelectorAll("[data-bulk-on]").forEach((c) => (c.onchange = () => {
+    const box = form.querySelector(`[data-bulk-in="${c.dataset.bulkOn}"]`);
+    box.inert = !c.checked;
+    box.classList.toggle("on", c.checked);
+    if (c.checked) box.querySelector("input:not([type=radio]), select")?.focus();
+  }));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector(".form-msg");
+    const on = defs.filter((f) => form.querySelector(`[data-bulk-on="${f[0]}"]`).checked);
+    if (!on.length) { msg.textContent = "Spunta \"Cambia\" su almeno un campo."; return; }
+    const plain = on.filter((f) => f[2] !== "people" && f[2] !== "tz");
+    const vals = readForm(form, plain);
+    const show = (f) => {
+      const [k, label, type = "text"] = f, short = label.replace(/\s*\(.*$/, "");
+      if (type === "tz") return `${short} → ${tzName(form.elements.tz.value)}`;
+      if (type === "people") {
+        const ppl = [...form.querySelectorAll(`input[name="${k}"]:checked`)].map((i) => personName(i.value)).join(", ") || "nessuno";
+        return `${short}: ${{ add: "aggiungi", remove: "togli", set: "sostituisci con" }[form.elements[`${k}_mode`].value]} ${ppl}`;
+      }
+      if (type.startsWith("select:")) return `${short} → ${form.elements[k].selectedOptions[0]?.text || "nessuno"}`;
+      return `${short} → ${vals[k] === "" ? "(vuoto)" : vals[k]}`;
+    };
+    if (!(await ask(`Cambiare ${on.map(show).join("; ")} in ${countOf(col, n)}?`, `Applica a ${n}`, "save"))) return;
+    const { fs, db } = fb;
+    const btn = form.querySelector("[data-save]");
+    btn.disabled = true;
+    msg.textContent = "Salvataggio…";
+    try {
+      await inBatches(docs, (batch, d) => {
+        const patch = { ...vals, updatedAt: fs.serverTimestamp() };
+        for (const [k, , type] of on) {
+          if (type === "people") {
+            const pick = [...form.querySelectorAll(`input[name="${k}"]:checked`)].map((i) => i.value);
+            const mode = form.elements[`${k}_mode`].value, cur = d[k] || [];
+            patch[k] = mode === "set" ? pick : mode === "add" ? [...cur, ...pick.filter((p) => !cur.includes(p))] : cur.filter((p) => !pick.includes(p));
+          }
+          if (type === "tz") { // stessa ora scritta, nuovo fuso (R-TZ-1)
+            const tz = form.elements.tz.value, local = toZonedInput(d.date, evTz(d));
+            patch.tz = tz;
+            patch.date = fs.Timestamp.fromDate(zonedToDate(local.slice(0, 10), d.noTime ? "12:00" : local.slice(11, 16), tz));
+          }
+        }
+        batch.update(fs.doc(db, col, d.id), patch);
+      });
+      await touchMeta();
+      dlg.close();
+      selReset();
+      await renderPanel();
+      selMsg(`Modificati: ${countOf(col, n)}. Vanno online con "Pubblica ora".`);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = `Salvataggio non riuscito: ${err.message}`;
+      btn.disabled = false;
+    }
+  };
 }
 
 function bindResults(box, col, draw) {
@@ -1078,16 +1222,17 @@ function bindBlocks(form, box, doc, touched) {
   draw();
 }
 
-// Import massivo da Excel: eventi (spec §22) e discografia (§36 R-SPOT-8), nello stesso riquadro
+// Import massivo da Excel: eventi (spec §22), discografia (§36 R-SPOT-8) e tutte le altre liste (§37 R-MASS-9…12)
 async function openImportDialog(e) {
-  const col = current === "releases" && e?.currentTarget?.hasAttribute("data-import") ? "releases" : "events";
+  const col = e?.currentTarget?.hasAttribute?.("data-import") && SECTIONS[current]?.fields && current !== "comments" ? current : "events";
   if (current !== col) await go(col);
-  const { openImport } = await import(col === "releases" ? "./import-releases.js" : "./import-events.js");
-  const dlg = openDialog(col === "releases" ? "Importa uscite da Excel" : "Importa eventi da Excel", `<div data-imp></div>`, ib("close", "Chiudi", "data-ed-cancel"));
+  const mod = col === "events" ? import("./import-events.js") : col === "releases" ? import("./import-releases.js") : import("./import-generic.js");
+  const { openImport } = await mod;
+  const dlg = openDialog(`Importa ${MANY[col]} da Excel`, `<div data-imp></div>`, ib("close", "Chiudi", "data-ed-cancel"));
   if (!docsCache.length || current !== col) docsCache = await load(col);
   openImport(dlg.querySelector("[data-imp]"), {
-    fb, existing: docsCache, uniqueSlug, touchMeta, ask,
-    done: async (msg) => { dlg.close(); await renderPanel(); const lm = document.getElementById("list-msg"); if (lm) lm.textContent = msg; },
+    fb, existing: docsCache, uniqueSlug, touchMeta, ask, col, section: SECTIONS[col], people: PEOPLE, many: MANY[col],
+    done: async (msg) => { dlg.close(); await renderPanel(); const lm = document.getElementById("list-msg"); if (lm) lm.textContent = `${msg} Vanno online con "Pubblica ora".`; },
   });
 }
 

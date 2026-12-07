@@ -689,6 +689,13 @@ p a, small a, li a:not(.holo-card):not(.btn), .crumbs a { text-decoration: under
 .has-sel #publish { display: none; }
 .selbar { box-shadow: 0 0 0 1px var(--rosa) inset, 0 14px 40px rgba(0,0,0,.55); }
 .selbar .row-actions { flex-wrap: nowrap; }
+/* Discografia nel pannello: icone dei link presenti */
+.rel-links { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 4px; }
+.rel-link { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted, #aaa); }
+.rel-link .ico { width: 18px; height: 18px; }
+.rel-link.spotify { color: #1ed760; }
+.rel-link.youtube { color: #ff4e45; }
+.rel-link:hover, .rel-link:focus-visible { background: rgba(255,255,255,.1); }
 .sel-box { display: flex; align-items: center; flex-shrink: 0; padding: 10px; margin: -10px -4px -10px -10px; cursor: pointer; }
 .sel-box input, .sel-all input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--azzurro); cursor: pointer; }
 .list.selectable li > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -1240,3 +1247,19 @@ body.has-ck .scroll-help, body.has-ck .demo { opacity: 0; pointer-events: none; 
 @media (max-width: 520px) { .admin.has-sel .scroll-help { bottom: calc(228px + env(safe-area-inset-bottom)); } }
 @media (max-width: 520px) { .selbar .row-actions { flex-wrap: wrap; } .selbar [data-sel-allbar] { flex-basis: 100%; } }
 .ring.today b { font-size: 3.2rem; }
+/* §37 R-MASS-1/3: casella anche sulle card (video, messaggi), in alto a sinistra */
+.adm-card { position: relative; }
+.adm-card > .sel-box { position: absolute; top: 8px; left: 8px; z-index: 2; margin: 0; padding: 10px; border-radius: 12px; background: rgba(6,16,30,.78); backdrop-filter: blur(6px); }
+.mcard > .sel-box + .adm-card-body { padding-left: 56px; }
+.adm-grid + .sel-head, .sel-head + .adm-grid { margin-top: 10px; }
+.selbar .row-actions { flex-wrap: wrap; justify-content: flex-end; }
+/* §37 R-MASS-4: modifica in blocco, un campo per riga con la spunta "Cambia" */
+.bulk-f { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--bordo); }
+.bulk-f:last-child { border-bottom: 0; }
+.bulk-on { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+.bulk-on input { width: 20px; height: 20px; accent-color: var(--azzurro); }
+.bulk-in { opacity: .45; transition: opacity .2s; min-width: 0; }
+.bulk-in.on { opacity: 1; }
+.bulk-in > label, .bulk-in > fieldset { margin: 0; }
+.bulk-mode { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
+@media (max-width: 520px) { .bulk-f { grid-template-columns: 1fr; } }
