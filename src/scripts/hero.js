@@ -91,7 +91,12 @@ function init(hero) {
 
   // parallasse delle schegge statiche
   const name = hero.querySelector("[data-hero-name]");
-  if (!reduceMotion) name.innerHTML = [...name.textContent.trim()].map((c, i) => `<span class="l" style="--i:${i}">${c}</span>`).join("");
+  // §34: la lettera che si anima e quella col riempimento cromato sono due elementi diversi.
+  // Se coincidono, Chrome durante l'animazione mostra il riempimento come un rettangolo bianco.
+  if (!reduceMotion) {
+    name.innerHTML = [...name.textContent.trim()].map((c, i) => `<span class="l" style="--i:${i}"><span class="lc">${c}</span></span>`).join("");
+    name.classList.add("split");
+  }
 
   const statics = hero.querySelector(".hero-static");
   hero.addEventListener("pointermove", (e) => {
@@ -123,8 +128,12 @@ function init(hero) {
       title, subtitle, flash,
       onHint: (k) => { hint.textContent = k ? t(k) : "…"; },
     });
+    // §34: se la schermata di caricamento è ancora davanti, il titolo 3D sostituisce quello HTML di colpo
+    // (niente dissolvenza incrociata con due LYKN di misure diverse) e la schermata se ne va dopo il primo fotogramma
+    const h = document.documentElement;
+    if (h.classList.contains("ld-now") && !h.classList.contains("ld-done")) hero.classList.add("instant");
     hero.classList.add("is-3d");
-    ready();
+    requestAnimationFrame(() => requestAnimationFrame(ready));
     hint.hidden = false;
     hero.addEventListener("pointerdown", (e) => {
       if (e.target.closest("a, button, input")) return;

@@ -129,7 +129,9 @@ section { margin: 4.5rem 0; }
 .hero-title h1 { margin: 0; font: 900 clamp(5rem, 23vw, 16rem)/.8 var(--display); letter-spacing: -.04em;
   filter: drop-shadow(0 0 40px rgba(124,203,255,.45)) drop-shadow(0 0 90px rgba(185,180,255,.25)); }
 .hero-title h1 [data-hero-name] { display: inline-block; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.js .hero-title h1 .l { display: inline-block; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rise 1.4s var(--ease) both; animation-delay: calc(var(--i) * .12s + .2s); }
+.js .hero-title h1 .l { display: inline-block; animation: rise 1.4s var(--ease) both; animation-delay: calc(var(--i) * .12s + .2s); }
+.hero-title h1 [data-hero-name].split { background: none; }
+.hero-title h1 .lc { background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.9) } } /* §34 R-HERO-1: niente sfocatura (in Chrome mostrava il riempimento come un quadrato bianco) */
 .hero-sub { margin: 20px 0 0; font: 300 clamp(.75rem, 1.8vw, .95rem) var(--display); letter-spacing: .5em; color: var(--muto); }
 .hero-foot { position: absolute; z-index: 5; left: 0; right: 0; bottom: 8vh; display: grid; justify-items: center; gap: 18px; padding: 0 16px; text-align: center; pointer-events: none; }
@@ -157,7 +159,8 @@ section { margin: 4.5rem 0; }
 /* con il 3D attivo il nome è disegnato nella scena (resta nell'HTML per Google e i lettori di schermo) */
 .hero.is-3d { cursor: crosshair; }
 .hero.is-3d .hero-gl { opacity: 1; }
-.hero.is-3d .hero-title, .hero.is-3d .hero-static { opacity: 0; }
+.hero.is-3d .hero-title, .hero.is-3d .hero-static { opacity: 0; transition-duration: .3s; } /* §34: il titolo HTML se ne va presto, niente doppio LYKN */
+.hero.instant .hero-gl, .hero.instant .hero-title, .hero.instant .hero-static { transition: none; }
 
 /* frammenti di vetro della versione statica: trasparenti, fluttuano e brillano */
 .hero-static { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform-style: preserve-3d; transition: opacity .8s; }
