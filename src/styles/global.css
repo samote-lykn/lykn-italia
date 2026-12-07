@@ -39,13 +39,20 @@
 html { color-scheme: dark; background: var(--notte); scroll-behavior: smooth; overflow-x: clip; }
 /* §35 R-DARK-1: dichiarare un tema scuro fa sì che Samsung Internet e simili non forzino la loro modalità scura */
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
-/* §35 R-DARK-2: con la modalità scura Samsung Internet scurisce le sfumature chiare, e le scritte "cromate"
-   o olografiche diventano quasi invisibili. Su Samsung Internet quelle scritte hanno un colore pieno. */
+/* §35 R-DARK-2: con la modalità scura Samsung Internet scurisce le sfumature chiare usate come riempimento delle
+   scritte, che diventano quasi invisibili. Lì lo stesso effetto si ottiene senza sfumature di sfondo:
+   - cromo: testo bianco con una maschera di trasparenza che ricrea la fascia scura a metà lettera;
+   - olografico: il colore del testo scorre tra azzurro, lilla, rosa e menta. */
 .samsung h1 em, .samsung h2 em, .samsung .hero-title h1 [data-hero-name], .samsung .hero-title h1 .lc, .samsung .split em .ch,
-.samsung .ring b, .samsung .event .date span, .samsung footer .big, .samsung .nf-num { background: none; color: #EAF4F8; -webkit-text-fill-color: #EAF4F8; }
-.samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { background: none; color: #C9C4FF; -webkit-text-fill-color: #C9C4FF; }
-.samsung .track .out { color: #B8F1F5; -webkit-text-fill-color: #B8F1F5; -webkit-text-stroke: 0; opacity: .7; }
+.samsung .ring b, .samsung .event .date span, .samsung footer .big, .samsung .nf-num {
+  background: none; color: #F4FCFF; -webkit-text-fill-color: #F4FCFF;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 34%, rgba(0,0,0,.58) 50%, #000 58%, rgba(0,0,0,.8) 80%, #000 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 34%, rgba(0,0,0,.58) 50%, #000 58%, rgba(0,0,0,.8) 80%, #000 100%); }
+.samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { background: none; -webkit-text-fill-color: currentColor; color: #B9B4FF; animation: olo-c 8s linear infinite; }
+.samsung .track .out { color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px #B8F1F5; }
 .samsung .dot.lykn { background: #9A8CFF; }
+@keyframes olo-c { 0%, 100% { color: #9EE7FF } 30% { color: #B9B4FF } 55% { color: #FFB8E6 } 80% { color: #A8F5DA } }
+@media (prefers-reduced-motion: reduce) { .samsung .motto strong, .samsung .motto-shout, .samsung .track .fill { animation: none; } }
 body { margin: 0; background: transparent; /* lo sfondo sta su html: su body coprirebbe cielo e aurora (z-index negativo) */ color: var(--testo); font-family: var(--body); font-size: 17px; line-height: 1.65; overflow-x: clip; }
 a { color: var(--azzurro); text-underline-offset: 3px; transition: color .2s; }
 a:hover { color: var(--ghiaccio); }
