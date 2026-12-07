@@ -70,13 +70,20 @@ export async function startHero3D(hero, { title, subtitle, onHint, flash }) {
   }
 
   // vetro
-  // §34 R-HERO-3: vetro senza trasparenza "fisica" (che ridisegnava tutta la scena a ogni fotogramma).
-  // Il vetro aggiunge solo riflessi, lucido e iridescenza sopra la scena: resta trasparente e la scritta dietro nitida.
+  // §34 R-HERO-3: il vetro intero somma solo riflessi e iridescenza (leggero, la scritta dietro resta nitida).
+  // Le schegge invece sono vetro "vero" che passa sopra la scritta e la deforma (richiesta diretta): il costo
+  // della trasparenza fisica c'è solo mentre il vetro è rotto, e da fermo si disegna a 30 fps.
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x0b1626, metalness: 0, roughness: 0.02,
     iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 640],
     clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 2.2,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const shardMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf2fdff, metalness: 0, roughness: 0.05, transmission: 1, thickness: 0.4, ior: 1.5,
+    iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 640],
+    clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 2.2,
+    attenuationColor: new THREE.Color(0xcfeaff), attenuationDistance: 10,
   });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0xb8f1f5, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false });
   let paneW = 1, paneH = 1, W = 1, H = 1;
@@ -130,7 +137,7 @@ export async function startHero3D(hero, { title, subtitle, onHint, flash }) {
       c.pts.forEach(([x, y], i) => { const X = (x - c.cx) / S, Y = -(y - c.cy) / S; i ? shape.lineTo(X, Y) : shape.moveTo(X, Y); });
       const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 1 });
       geo.translate(0, 0, -0.025);
-      const m = new THREE.Mesh(geo, glassMat);
+      const m = new THREE.Mesh(geo, shardMat);
       m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat));
       m.position.set(c.cx / S - paneW / 2, paneH / 2 - c.cy / S, 0);
       const d = c.dist / S;

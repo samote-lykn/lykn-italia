@@ -1215,3 +1215,4 @@ Richiesta diretta (7 dicembre 2026): "quando faccio il reload c'è un quadrato b
 ### 34.6 Note di realizzazione
 - **R-LOAD-9** "Apertura" significa che si arriva da un altro sito, da un link esterno o dalla barra degli indirizzi; "ricarica" è il tasto ricarica. Con la schermata davanti, la testata 3D parte subito invece di aspettare che il browser sia libero, così è pronta prima.
 - **R-HERO-6** Il vetro somma soltanto riflessi e iridescenza alla scena, senza coprirla. Se dopo 120 fotogrammi il dispositivo resta lento, il bagliore si spegne come prima; da fermo conta come lento solo sotto i 22 fotogrammi al secondo.
+- **R-HERO-7** (rivisto il 7 dicembre, richiesta diretta: "mi piaceva però che passassero sopra alla scritta") Solo il **vetro intero** usa il materiale leggero. Le **schegge** tornano vetro "vero" che passa sopra la scritta e la deforma. Il costo della trasparenza fisica c'è solo mentre il vetro è rotto, e da fermo si disegna comunque a 30 fps.
