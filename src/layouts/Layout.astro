@@ -84,6 +84,8 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   )}
   {noindex && <meta name="robots" content="noindex, follow">}
   <meta name="color-scheme" content="dark">
+  <!-- §35 R-DARK-1: il sito è già scuro, le modalità scure dei browser e di Dark Reader non devono ricolorarlo -->
+  <meta name="darkreader-lock">
   <meta name="theme-color" content="#050B16">
   <script is:inline>
     /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica */

@@ -37,6 +37,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { color-scheme: dark; background: var(--notte); scroll-behavior: smooth; overflow-x: clip; }
+/* §35 R-DARK-1: dichiarare un tema scuro fa sì che Samsung Internet e simili non forzino la loro modalità scura */
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
 body { margin: 0; background: transparent; /* lo sfondo sta su html: su body coprirebbe cielo e aurora (z-index negativo) */ color: var(--testo); font-family: var(--body); font-size: 17px; line-height: 1.65; overflow-x: clip; }
 a { color: var(--azzurro); text-underline-offset: 3px; transition: color .2s; }
 a:hover { color: var(--ghiaccio); }

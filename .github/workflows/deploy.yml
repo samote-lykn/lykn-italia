@@ -60,7 +60,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # §35 R-CACHE-1: i browser tengono in memoria le pagine per 10 minuti. Le pagine vecchie chiedono
+      # i file di stile e codice della pubblicazione precedente: li teniamo online per 3 giorni.
+      - uses: actions/cache@v4
+        with:
+          path: old-assets
+          key: astro-assets-${{ github.run_id }}
+          restore-keys: astro-assets-
       - run: npm run build
+      - name: Tieni anche i file delle pubblicazioni precedenti
+        run: |
+          mkdir -p old-assets
+          find old-assets -type f -mtime +3 -delete
+          cp -n old-assets/* dist/_astro/ 2>/dev/null || true
+          for f in dist/_astro/*; do [ -e "old-assets/$(basename "$f")" ] || cp "$f" old-assets/; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
