@@ -17,8 +17,8 @@ const mine = events.filter((e) => (e.people || []).includes(GROUP) || (person &&
 const next = mine.filter((e) => e.date >= startOfToday() && e.status !== "cancelled").slice(0, 5).map((e) => L(e, lang));
 const people = CONFIG.people || [];
 ---
-<Calendar events={mine} pages={pages} kicker={t("bio.calKicker")} title={t("bio.calTitle", { name })} note={person ? t("bio.calNote", { name }) : t("bio.calNoteBand")} />
-<div class="bio-next glass reveal">
+<Calendar events={mine} pages={pages} title={t("bio.calTitle", { name })} note={person ? t("bio.calNote", { name }) : t("bio.calNoteBand")} />
+<div class="bio-next scheda">
   <h3>{t("bio.next")}</h3>
   {next.length ? (
     <ul class="next-list">

@@ -32,7 +32,7 @@ const ld = {
   <p>{t("cin.intro", { band: CONFIG.bandName })}</p>
   {list.length ? (
     <div data-screen>
-      <div class="sc-filters glass">
+      <div class="sc-filters scheda">
         <fieldset class="chips"><legend class="sr-only">{t("cin.filterPeople")}</legend>
           {members.map(([id, n]: [string, string]) => <label class="chip"><input type="checkbox" value={id} data-person><span translate="no">{n}</span></label>)}
         </fieldset>

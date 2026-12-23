@@ -1,7 +1,8 @@
-// JavaScript del sito pubblico: menu, avviso cookie, player su consenso, commenti anonimi, effetti.
+// JavaScript del sito pubblico: menu, avviso cookie, player su consenso, commenti anonimi.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { confettiAt, reduceMotion } from "./fx.js";
+import { swapText } from "./effetti.js";
+import { eNuovo } from "./visita.js";
 import { T, pageLang, LOCALE, countryLabel } from "../lib/i18n.js";
 import "./scroll-help.js";
 const LINK_RE = /https?:\/\/|www\./i; // §39 R-BOT-5
@@ -53,8 +54,8 @@ addEventListener("resize", () => closeSub());
 document.querySelectorAll(".x-fade").forEach((row) => {
   const sync = () => {
     const max = row.scrollWidth - row.clientWidth;
-    row.style.setProperty("--fl", row.scrollLeft > 2 ? "56px" : "0px");
-    row.style.setProperty("--fr", row.scrollLeft < max - 2 ? "56px" : "0px");
+    row.style.setProperty("--fl", row.scrollLeft > 2 ? "32px" : "0px");
+    row.style.setProperty("--fr", row.scrollLeft < max - 2 ? "32px" : "0px");
   };
   row.addEventListener("scroll", sync, { passive: true });
   new ResizeObserver(sync).observe(row);
@@ -152,9 +153,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
       store.set("lastComment", Date.now());
       form.reset();
       if (form.elements.to) form.elements.to.selectedIndex = 0;
-      const r = btn.getBoundingClientRect();
-      confettiAt(r.left + r.width / 2, r.top + r.height / 2, 120, 0.7);
-      msg.textContent = DEMO_MODE ? t("c.demo") : t("c.sent");
+      swapText(msg, DEMO_MODE ? t("c.demo") : t("c.sent"));
     } catch (err) {
       console.error(err);
       // §39 R-BOT-3: il limite del sito (o un link sfuggito al controllo) → riprova più tardi; il testo resta nel modulo
@@ -186,65 +185,9 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
   }
 });
 
-// ---------- Titoli che si compongono lettera per lettera (§17.4) ----------
-// Il testo vero resta per i lettori di schermo; le lettere animate sono solo decorazione.
-if (!reduceMotion) {
-  document.querySelectorAll("main > h1:not(.ev-title), .split").forEach((h) => {
-    if (h.querySelector("a, button, img")) return;
-    h.classList.add("split");
-    const shown = document.createElement("span");
-    shown.setAttribute("aria-hidden", "true");
-    let i = 0;
-    const copy = (from, to) => from.childNodes.forEach((n) => {
-      if (n.nodeType === 3) {
-        // lettere raggruppate per parola: il titolo va a capo tra le parole, mai a metà di una parola
-        for (const part of n.textContent.split(/(\s+)/)) {
-          if (!part) continue;
-          if (/^\s+$/.test(part)) { to.append(document.createTextNode(part)); continue; }
-          const w = document.createElement("span");
-          w.className = "w";
-          for (const ch of part) {
-            const s = document.createElement("span");
-            s.className = "ch"; s.style.setProperty("--i", i++); s.textContent = ch;
-            w.append(s);
-          }
-          to.append(w);
-        }
-      } else if (n.nodeType === 1 && !n.classList.contains("sr-only")) {
-        const el = n.cloneNode(false);
-        to.append(el);
-        copy(n, el);
-      }
-    });
-    copy(h, shown);
-    const text = document.createElement("span");
-    text.className = "sr-only";
-    text.textContent = h.textContent;
-    h.replaceChildren(text, shown);
-  });
-}
-
-// ---------- Comparsa delle sezioni allo scroll (una volta) ----------
-const reveals = document.querySelectorAll(".reveal, .split");
-if (reduceMotion || !("IntersectionObserver" in window)) reveals.forEach((el) => el.classList.add("in"));
-else {
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  reveals.forEach((el) => io.observe(el));
-}
-
-// ---------- Carte olografiche dei membri: si inclinano e il riflesso segue il mouse ----------
-document.querySelectorAll("[data-tilt]").forEach((card) => {
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty("--mx", `${x * 100}%`);
-    card.style.setProperty("--my", `${y * 100}%`);
-    if (!reduceMotion) {
-      card.style.setProperty("--rx", `${(0.5 - y) * 16}deg`);
-      card.style.setProperty("--ry", `${(x - 0.5) * 16}deg`);
-    }
-  });
-  card.addEventListener("pointerleave", () => { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+// ---------- Novità dall'ultima visita: stella sui biglietti della pagina Eventi (§42 R-DIA-10) ----------
+document.querySelectorAll(".event[data-creato]").forEach((el) => {
+  if (!eNuovo(el.dataset.creato)) return;
+  el.classList.add("nuovo");
+  el.querySelector(".kind").append(` · ${t("h.new")}`);
 });

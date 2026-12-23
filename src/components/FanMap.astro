@@ -5,11 +5,10 @@ import { langOf, T } from "../lib/i18n.js";
 const t = T(langOf(Astro));
 const paths = worldPaths();
 ---
-<section class="fanmap glass reveal" aria-labelledby="map-title" data-fanmap>
+<section class="fanmap scheda" aria-labelledby="map-title" data-fanmap>
   <div class="fanmap-head">
     <div>
-      <p class="kicker">{t("map.kicker")}</p>
-      <h2 id="map-title" class="split" set:html={t("map.title")} />
+      <h2 id="map-title" set:html={t("map.title")} />
     </div>
     <p class="fanmap-total" data-total aria-live="polite"></p>
   </div>

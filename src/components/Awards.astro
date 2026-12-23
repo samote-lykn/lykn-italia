@@ -14,8 +14,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
 ---
 {list.length > 0 && (
   <section class="home-block awards" aria-labelledby="awd-title" data-awards>
-    <p class="kicker reveal">{t("awd.kicker")}</p>
-    <h2 id="awd-title" class="split" set:html={t("awd.title")} />
+    <h2 id="awd-title" set:html={t("awd.title")} />
     <div class="awd-bar">
       <div class="awd-filter" role="group" aria-label={t("awd.filter")}>
         <button type="button" class="chip-btn" data-f="all" aria-pressed="true">{t("awd.all")} <span class="n">{list.length}</span></button>
@@ -31,7 +30,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
     <div class="awd-scroll x-fade" role="region" aria-label={t("awd.list")} tabindex="0">
     <ul class="awd-row">
       {list.map((a) => (
-        <li class={`awd glass ${a.result === "won" ? "won" : "nom"}`} data-result={a.result === "won" ? "won" : "nominated"}>
+        <li class={`awd scheda ${a.result === "won" ? "won" : "nom"}`} data-result={a.result === "won" ? "won" : "nominated"}>
           <p class="awd-res">{a.result === "won" ? <>🏆 {t("awd.wonOne")}</> : t("awd.nomOne")}</p>
           <p class="awd-year">{a.year}</p>
           <h3>{a.title}</h3>

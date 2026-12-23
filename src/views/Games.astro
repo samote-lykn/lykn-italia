@@ -71,7 +71,7 @@ const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz
     <div data-games>
       <ul class="game-list" data-game-list>
         {LIST.map((g) => (
-          <li class="game-card glass">
+          <li class="game-card scheda">
             <span class="game-ic" aria-hidden="true"><Fragment set:html={ico(g.icon)} /></span>
             <h2>{t(`g.${KEY[g.id]}.name`)}</h2>
             <p class="muted">{t(`g.${KEY[g.id]}.sub`)}</p>
@@ -80,7 +80,7 @@ const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz
           </li>
         ))}
       </ul>
-      <section class="game-stage glass" data-stage hidden aria-labelledby="game-title">
+      <section class="game-stage scheda" data-stage hidden aria-labelledby="game-title">
         <p class="game-top"><a class="btn ghost" href="#" data-back>‹ {t("g.back")}</a></p>
         <h2 id="game-title" tabindex="-1" data-title></h2>
         <div data-body></div>

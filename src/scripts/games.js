@@ -39,7 +39,7 @@ async function share(text, btn) {
 /** Schermata finale comune: titolo, riga, record, Gioca ancora, Condividi. */
 function finish({ head, line = "", isBest, shareText, again, extra = "" }) {
   body.innerHTML = `<div class="game-end">
-    <p class="game-big">${esc(head)}</p>${line ? `<p>${esc(line)}</p>` : ""}${isBest ? `<p class="game-newbest">✦ ${esc(t("g.newBest"))}</p>` : ""}${extra}
+    <p class="game-big">${esc(head)}</p>${line ? `<p>${esc(line)}</p>` : ""}${isBest ? `<p class="game-newbest">${esc(t("g.newBest"))}</p>` : ""}${extra}
     <p class="game-actions"><button type="button" class="btn" data-again>${esc(t("g.again"))}</button>
     <button type="button" class="btn ghost" data-share>${esc(t("g.share"))}</button></p></div>`;
   $("[data-again]", body).onclick = again;

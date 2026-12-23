@@ -1,7 +1,7 @@
 // Colora la cartina dei fan (spec §19) con i conteggi di stats/countries: { IT: 12, TH: 30, … }.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { reduceMotion } from "./fx.js";
+import { reduceMotion } from "./effetti.js";
 import { T, pageLang, countryLabel } from "../lib/i18n.js";
 
 const box = document.querySelector("[data-fanmap]");
@@ -35,7 +35,7 @@ async function init(box) {
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const max = entries[0]?.[1] || 1;
 
-  // colore: dal blu notte all'azzurro, in scala logaritmica così anche i paesi con pochi messaggi si vedono
+  // colore: dal giallo all'arancione, in scala logaritmica così anche i paesi con pochi messaggi si vedono
   const paths = [...svg.querySelectorAll("path")];
   const lit = [];
   for (const p of paths) {

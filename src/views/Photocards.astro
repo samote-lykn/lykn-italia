@@ -20,7 +20,7 @@ const lab = (x: any) => (lang === "en" && x.labelEn) || x.label || t("pc.downloa
   <p>{t("pc.intro", { band: CONFIG.bandName })}</p>
   {eds.length ? (
     <div data-pc>
-      <div class="pc-filters glass">
+      <div class="pc-filters scheda">
         <div role="group" aria-label={t("pc.filterYear")} class="pc-fgroup">
           <button type="button" class="chip-btn" data-y="all" aria-pressed="true">{t("pc.allYears")}</button>
           {years.map((y) => <button type="button" class="chip-btn" data-y={String(y)} aria-pressed="false">{y}</button>)}
@@ -34,7 +34,7 @@ const lab = (x: any) => (lang === "en" && x.labelEn) || x.label || t("pc.downloa
       </div>
       <div class="pc-list">
         {eds.map((e, k) => (
-          <article class="pc-ed glass" data-year={String(e.year)} data-scope={e.scope === "gmmtv" ? "gmmtv" : "lykn"} aria-labelledby={`pc-${k}`}>
+          <article class="pc-ed scheda" data-year={String(e.year)} data-scope={e.scope === "gmmtv" ? "gmmtv" : "lykn"} aria-labelledby={`pc-${k}`}>
             <div class="pc-cover">
               {(e.images || [])[0]?.url ? <img src={src(e.images[0].url)} alt={alt(e.images[0])} loading="lazy" decoding="async" /> : <span class="sc-ph" aria-hidden="true">🃏</span>}
             </div>

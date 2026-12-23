@@ -468,17 +468,17 @@ function renderNav() {
   const caret = ico("caret", "ico caret");
   document.getElementById("adm-nav").innerHTML = `<ul>
     <li><a href="#dashboard" ${cur("dashboard")}>${ico("home")}Dashboard</a></li>
-    <li><a class="key" style="--c:var(--azzurro)" href="#events" ${cur("events")}>${ico("cal")}Eventi${offTag("events")}</a></li>
+    <li><a class="key" href="#events" ${cur("events")}>${ico("cal")}Eventi${offTag("events")}</a></li>
     <li class="dd"><button type="button" class="${inG("content")}" aria-expanded="false" aria-controls="dd-content" data-sub="dd-content">${ico("grid")}Contenuti${caret}</button>
       <div class="sub dd-menu" id="dd-content" hidden>${items("content")}</div></li>
-    <li><a class="key" style="--c:var(--rosa)" href="#comments" ${cur("comments")}>${ico("chat")}Messaggi${badge}</a></li>
+    <li><a class="key" href="#comments" ${cur("comments")}>${ico("chat")}Messaggi${badge}</a></li>
     <li class="dd"><button type="button" class="${inG("site")}" aria-expanded="false" aria-controls="dd-site" data-sub="dd-site">${ico("gear")}Impostazioni${caret}</button>
       <div class="sub dd-menu" id="dd-site" hidden>${items("site")}</div></li>
   </ul>`;
   document.getElementById("adm-dock").innerHTML = `
     <a href="#dashboard" ${cur("dashboard")}><span class="d-ic">${ico("home")}</span>Dashboard</a>
-    <a class="key" style="--c:var(--azzurro)" href="#events" ${cur("events")}><span class="d-ic">${ico("cal")}</span>Eventi</a>
-    <a class="key" style="--c:var(--rosa)" href="#comments" ${cur("comments")}><span class="d-ic">${ico("chat")}${badge}</span>Messaggi</a>
+    <a class="key" href="#events" ${cur("events")}><span class="d-ic">${ico("cal")}</span>Eventi</a>
+    <a class="key" href="#comments" ${cur("comments")}><span class="d-ic">${ico("chat")}${badge}</span>Messaggi</a>
     <button type="button" class="${inG("content")}" aria-expanded="false" aria-controls="pop-content" data-sub="pop-content"><span class="d-ic">${ico("grid")}</span>Contenuti</button>
     <button type="button" class="${inG("site")}" aria-expanded="false" aria-controls="pop-site" data-sub="pop-site"><span class="d-ic">${ico("more")}</span>Altro</button>`;
   document.getElementById("adm-pops").innerHTML = `<div class="sub pop" id="pop-content" hidden>${items("content")}</div><div class="sub pop" id="pop-site" hidden>${items("site")}</div>`;
@@ -582,7 +582,7 @@ function filterHtml(col, docs) {
     const options = f.type === "people" ? PEOPLE : f.options(docs);
     return `<label for="${id}">${f.label}<select id="${id}" name="${f.k}">${opt("", f.all || "Tutti", st[f.k])}${options.map(([v, t]) => opt(v, t, st[f.k])).join("")}</select></label>`;
   };
-  return `<form class="fbar glass" id="fbar" role="search" aria-label="Filtri di ${SECTIONS[col].label}">
+  return `<form class="fbar scheda" id="fbar" role="search" aria-label="Filtri di ${SECTIONS[col].label}">
     <div class="fbar-head"><h2>Filtri</h2>${bt("check", "Mostra i risultati", "data-fbar-close", "")}</div>
     ${SECTIONS[col].filters.map(field).join("")}
     <span class="fbar-reset">${bt("reset", "Azzera filtri", "data-reset")}</span></form>`;
@@ -652,7 +652,7 @@ async function renderSection(panel, col) {
       <span class="row-actions">${tools}</span></div>
     ${filterHtml(col, docsCache)}
     <p class="muted form-msg" id="list-msg" role="status" aria-live="polite"></p>
-    ${GAME_COLS.includes(col) ? `<div class="game-status glass" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
+    ${GAME_COLS.includes(col) ? `<div class="game-status scheda" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
     <div id="results"></div>
     ${col === "comments" ? `<p class="muted">I messaggi compaiono sul sito subito dopo l'approvazione: non serve pubblicare. "Nascondi" li toglie dal sito e dalla lista da approvare, senza cancellarli.</p>` : ""}`;
   const results = panel.querySelector("#results");
@@ -715,7 +715,7 @@ function videosHtml(list) {
     const p = platformOf(v.url), id = ytId(v.url);
     const pname = PLATFORMS.find(([k]) => k === p)[1];
     const thumb = id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="vthumb-icon ${p}" aria-hidden="true">${pname}</span>`;
-    return `<article class="adm-card vcard glass">${selBox(v, `"${v.title || ""}"`)}<div class="vthumb">${thumb}</div>
+    return `<article class="adm-card vcard scheda">${selBox(v, `"${v.title || ""}"`)}<div class="vthumb">${thumb}</div>
       <div class="adm-card-body"><h3>${esc(v.title)}</h3><p class="muted">${fmtDate(v.date)} · ${pname}</p>${peopleChips(v.people)}</div>
       <div class="row-actions">${il("external", `Apri "${v.title}" su ${pname}`, v.url, 'target="_blank" rel="noopener"')}${editDel(v, `"${esc(v.title)}"`)}</div></article>`;
   };
@@ -727,7 +727,7 @@ function commentsHtml(list) {
   const where = (t = "") => t === "guestbook" ? "Bacheca" : t.startsWith("event:") ? "Evento" : t.startsWith("post:") ? "News" : t;
   const card = (c) => {
     const st = stateOf(c);
-    return `<article class="adm-card mcard glass ${st}">${selBox(c, `il messaggio ${c.name ? `di ${c.name}` : "anonimo"}`)}
+    return `<article class="adm-card mcard scheda ${st}">${selBox(c, `il messaggio ${c.name ? `di ${c.name}` : "anonimo"}`)}
       <div class="adm-card-body"><p class="mc-who"><strong>${esc(c.name || "Anonimo")}</strong>${c.target === "guestbook" ? ` → ${esc(name(c.to || GROUP))}` : ""}</p>
       <p class="muted mc-meta">${c.country ? `${esc(countryName(c.country))} · ` : ""}${where(c.target)} · ${c.createdAt ? fmtDate(c.createdAt) : ""} · <span class="mc-state">${{ pending: "Da approvare", approved: "Pubblicato", hidden: "Nascosto" }[st]}</span></p>
       <p class="mc-text">${esc(c.text)}</p></div>
@@ -769,7 +769,7 @@ function calendarHtml(list) {
   if (phone && calSel?.startsWith(ymd(y, m, 1).slice(0, 7))) {
     const evs = byDay[calSel] || [];
     const [yy, mm, dd] = calSel.split("-").map(Number);
-    dayList = `<div class="ac-daylist glass"><div class="row-between"><h3>${DAYLONG.format(new Date(yy, mm - 1, dd))}</h3>${bt("plus", "Nuovo evento", `data-new-day="${calSel}"`, "", "button", "Nuovo evento in questo giorno")}</div>
+    dayList = `<div class="ac-daylist scheda"><div class="row-between"><h3>${DAYLONG.format(new Date(yy, mm - 1, dd))}</h3>${bt("plus", "Nuovo evento", `data-new-day="${calSel}"`, "", "button", "Nuovo evento in questo giorno")}</div>
       ${evs.length ? `<ul class="list">${evs.map((e) => `<li><span>${dots(e.people)} ${e.noTime ? "orario da definire" : fmtIn(e.date, "it", "time", evTz(e))} <span class="muted">(${tzName(evTz(e))})</span> — <strong>${esc(e.title)}</strong></span><span class="row-actions">${editDel(e, `"${esc(e.title)}"`)}</span></li>`).join("")}</ul>` : `<p class="muted">Nessun evento in questo giorno.</p>`}</div>`;
   }
   return `<div class="acal-head"><h2>${MONTHS.format(new Date(y, m, 1))}</h2>
@@ -1326,7 +1326,7 @@ async function renderDashboard(panel) {
   if (!inMonth(now.getFullYear(), now.getMonth())) missing.push(now);
   const nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   if (now.getDate() >= 20 && !inMonth(nextM.getFullYear(), nextM.getMonth())) missing.push(nextM);
-  if (missing.length) todo.push(`<section class="dcard todo glass"><h2>Carica gli eventi del mese</h2>
+  if (missing.length) todo.push(`<section class="dcard todo scheda"><h2>Carica gli eventi del mese</h2>
     <p>${missing.map((d) => cap(MONTH.format(d))).join(" e ")} ${missing.length > 1 ? "non hanno" : "non ha"} ancora eventi.</p>
     <div class="row-actions">${bt("plus", "Aggiungi evento", "data-d-new", "")}${bt("upload", "Importa da Excel", "data-d-import")}</div></section>`);
 
@@ -1334,7 +1334,7 @@ async function renderDashboard(panel) {
   const pending = comments.filter((c) => stateOf(c) === "pending").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   pendingCount = pending.length;
   const rname = (id) => recipients.find((r) => r.id === id)?.name || id;
-  if (pending.length) todo.push(`<section class="dcard todo glass"><h2>Messaggi da approvare <span class="badge">${pending.length}</span></h2>
+  if (pending.length) todo.push(`<section class="dcard todo scheda"><h2>Messaggi da approvare <span class="badge">${pending.length}</span></h2>
     <ul class="list dlist">${pending.slice(0, 3).map((c) => `<li><span><strong>${esc(c.name || "Anonimo")}</strong>${c.target === "guestbook" ? ` → ${esc(rname(c.to || GROUP))}` : ""}<br><span class="muted">${esc(c.text.length > 90 ? c.text.slice(0, 90) + "…" : c.text)}</span></span>
       <span class="row-actions">${ib("check", `Approva il messaggio di ${c.name || "Anonimo"}`, `data-d-ok="${c.id}"`, "")}${ib("hide", `Nascondi il messaggio di ${c.name || "Anonimo"}`, `data-d-hide="${c.id}"`)}</span></li>`).join("")}</ul>
     <div class="row-actions">${bt("arrow", "Vedi tutti", "data-d-go=comments", "ghost", "button", "Vedi tutti i messaggi da approvare")}</div></section>`);
@@ -1342,7 +1342,7 @@ async function renderDashboard(panel) {
   // Modifiche non ancora online (R-ADM-15)
   const updated = metaSnap.exists() ? metaSnap.data().updatedAt?.toDate?.() : null;
   const builtAt = built?.builtAt ? new Date(built.builtAt) : null;
-  if (updated && (!builtAt || updated > builtAt)) todo.push(`<section class="dcard todo glass"><h2>Modifiche non ancora online</h2>
+  if (updated && (!builtAt || updated > builtAt)) todo.push(`<section class="dcard todo scheda"><h2>Modifiche non ancora online</h2>
     <p>Hai salvato alle ${updated.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} del ${updated.toLocaleDateString("it-IT")}, dopo l'ultima pubblicazione${builtAt ? ` (${builtAt.toLocaleString("it-IT")})` : ""}. Vanno online da sole entro un'ora.</p>
     <div class="row-actions">${lt("publish", "Pubblica ora", publishUrl, 'target="_blank" rel="noopener"', "", "Pubblica ora (apre GitHub)")}</div></section>`);
 
@@ -1350,28 +1350,28 @@ async function renderDashboard(panel) {
   const next = events.filter((e) => (e.noTime ? e.date.getTime() + 12 * 3600e3 : e.date) > now && e.status !== "cancelled").sort((a, b) => a.date - b.date)[0];
   if (next) {
     const days = Math.round((new Date(next.date).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-    info.push(`<section class="dcard glass"><h2>Prossimo evento</h2>
+    info.push(`<section class="dcard scheda"><h2>Prossimo evento</h2>
       <p><strong>${esc(next.title)}</strong><br>${fmtDate(next.date, "it", evTz(next))}, ${next.noTime ? "orario da definire" : "ore " + fmtIn(next.date, "it", "time", evTz(next))} <span class="muted">(${tzName(evTz(next))})</span></p>
       <p class="big-num">${days === 0 ? "Oggi" : days === 1 ? "Domani" : `Tra ${days} giorni`}</p>
       <div class="row-actions">${bt("edit", "Modifica", `data-d-edit="${next.id}"`, "ghost", "button", `Modifica "${next.title}"`)}</div></section>`);
-  } else info.push(`<section class="dcard glass"><h2>Prossimo evento</h2><p class="muted">Nessun evento in programma.</p></section>`);
+  } else info.push(`<section class="dcard scheda"><h2>Prossimo evento</h2><p class="muted">Nessun evento in programma.</p></section>`);
 
   // Visite (R-ADM-14)
-  info.push(`<section class="dcard glass" id="d-visits"><h2>Visite al sito</h2><p class="muted">Caricamento…</p></section>`);
+  info.push(`<section class="dcard scheda" id="d-visits"><h2>Visite al sito</h2><p class="muted">Caricamento…</p></section>`);
 
   // Messaggi di questa settimana
   const week = comments.filter((c) => c.createdAt && now - c.createdAt < 7 * 864e5);
   const nCountries = new Set(week.map((c) => c.country).filter(Boolean)).size;
-  info.push(`<section class="dcard glass"><h2>Messaggi di questa settimana</h2>
+  info.push(`<section class="dcard scheda"><h2>Messaggi di questa settimana</h2>
     <p class="big-num">${week.length}</p><p class="muted">${week.length ? `da ${nCountries} ${nCountries === 1 ? "paese" : "paesi"}` : "Ancora nessuno negli ultimi 7 giorni."}</p></section>`);
 
   // Contenuti senza inglese
   const noEn = [["events", events, "eventi"], ["posts", posts, "news"], ["releases", releases, "uscite"]].map(([col, list, word]) => [col, list.filter((d) => missingEn(col, d)).length, word]);
-  info.push(`<section class="dcard glass"><h2>Contenuti senza inglese</h2>
+  info.push(`<section class="dcard scheda"><h2>Contenuti senza inglese</h2>
     ${noEn.some(([, n]) => n) ? `<ul class="list dlist">${noEn.filter(([, n]) => n).map(([col, n, word]) => `<li><span><strong>${n}</strong> ${word}</span><span class="row-actions">${ib("arrow", `Vedi ${word} senza inglese`, `data-d-noen="${col}"`)}</span></li>`).join("")}</ul>` : `<p class="muted">Tutto tradotto ✓</p>`}</section>`);
 
   panel.innerHTML = `<h2 class="d-title">Da fare</h2>
-    <div class="dgrid">${todo.join("") || `<section class="dcard ok glass"><h2>Tutto in ordine ✓</h2><p class="muted">Niente da fare per ora.</p></section>`}</div>
+    <div class="dgrid">${todo.join("") || `<section class="dcard ok scheda"><h2>Tutto in ordine ✓</h2><p class="muted">Niente da fare per ora.</p></section>`}</div>
     <h2 class="d-title">Panoramica</h2><div class="dgrid">${info.join("")}</div>`;
 
   panel.querySelector("[data-d-new]")?.addEventListener("click", async () => { await go("events"); openEditor("events", null); });
@@ -1438,7 +1438,7 @@ async function ensureRecipients() {
   if (!(await fs.getDoc(ref)).exists()) await fs.setDoc(ref, recipientsDoc(defaultRecipients(await memberPages())));
 }
 
-const COLOR_OPTS = [["", "Nessuno"], ["holo", "Olografico (gruppo)"], ...Object.keys(TINTS).filter((k) => k !== "default").map((k) => [k, k[0].toUpperCase() + k.slice(1)])];
+const COLOR_OPTS = [["", "Nessuno"], ["holo", "Giallo (gruppo)"], ...Object.keys(TINTS).filter((k) => k !== "default").map((k) => [k, k[0].toUpperCase() + k.slice(1)])];
 
 async function renderRecipients(panel) {
   const { fs, db } = fb;

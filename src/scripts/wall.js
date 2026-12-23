@@ -3,7 +3,7 @@
 // colorati secondo il destinatario e li apre ingranditi in una finestra con le frecce ‹ ›.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { reduceMotion } from "./fx.js";
+import { reduceMotion } from "./effetti.js";
 import { T, pageLang, LOCALE, countryLabel } from "../lib/i18n.js";
 import { esc } from "../lib/util.js";
 import { GROUP, RECIPIENTS_DOC, tintOf } from "../lib/recipients.js";
@@ -92,12 +92,12 @@ async function init(box) {
   function noteHtml(m, index, inBatch) {
     const to = toOf(m);
     const h = hash(m.id || String(index));
-    const rot = ((h % 61) - 30) / 10; // da -3° a +3°
+    const rot = ((h % 31) - 15) / 10; // da -1,5° a +1,5°
     const size = ["s", "m", "l"][(h >> 3) % 3];
     const text = m.text.length > 120 ? m.text.slice(0, 118).trimEnd() + "…" : m.text;
     const tint = tintOf(to);
     const style = `--rot:${rot}deg;--d:${reduceMotion ? 0 : inBatch * 35}ms${tint ? `;--tint:${tint}` : ""}`;
-    return `<li class="note-wrap ${size}"><button type="button" class="note${tint ? "" : " holo"}" data-i="${index}" style="${style}">
+    return `<li class="note-wrap ${size}"><button type="button" class="note${tint ? "" : " gruppo"}" data-i="${index}" style="${style}">
       <span class="note-to"><span class="k">${t("w.to")}</span> ${esc(to.name)}</span>
       <span class="note-text">${esc(text)}</span>
       <span class="note-from"><span class="k">${t("w.from")}</span> ${esc(fromOf(m))}${m.country ? ` <span class="flag">${esc(countryLabel(m.country, lang).split(" ")[0])}</span>` : ""}</span>
@@ -110,8 +110,8 @@ async function init(box) {
   function show(i) {
     cur = i;
     const m = messages[i], to = toOf(m), tint = tintOf(to);
-    big.classList.toggle("holo", !tint);
-    big.style.setProperty("--tint", tint || "transparent");
+    big.classList.toggle("gruppo", !tint);
+    big.style.setProperty("--tint", tint || "var(--sole)");
     dlg.querySelector(".note-to").innerHTML = `<span class="k">${t("w.to")}</span> ${esc(to.name)}`;
     dlg.querySelector(".note-text").textContent = m.text;
     dlg.querySelector(".note-from").innerHTML = `<span class="k">${t("w.from")}</span> ${esc(fromOf(m))}`;

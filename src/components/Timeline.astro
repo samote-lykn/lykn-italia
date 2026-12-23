@@ -9,10 +9,10 @@ const H = level === 3 ? "h3" : "h2";
 ---
 <ol class="timeline" aria-label={label}>
   {items.map((it, i) => (
-    <li class={`tl-item reveal ${i % 2 ? "right" : "left"}`} data-tag={it.tag}>
+    <li class={`tl-item ${i % 2 ? "right" : "left"}`} data-tag={it.tag}>
       <time class="tl-date" datetime={it.date.toISOString().slice(0, 10)}>{it.label}</time>
       <span class="tl-dot" aria-hidden="true"></span>
-      <article class={`tl-card glass ${it.href ? "link" : ""}`}>
+      <article class={`tl-card scheda ${it.href ? "link" : ""}`}>
         {it.img !== undefined && <div class="tl-img">{it.img ? <img src={it.img} alt={it.imgAlt || ""} width="240" height="240" loading="lazy"> : <span aria-hidden="true">♪</span>}</div>}
         <div class="tl-body">
           <H class="tl-title">{it.href ? <a href={it.href} target={it.href.startsWith("http") ? "_blank" : undefined} rel={it.href.startsWith("http") ? "noopener" : undefined}>{it.title}</a> : it.title}</H>

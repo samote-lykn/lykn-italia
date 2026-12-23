@@ -2,12 +2,13 @@
 import Layout from "../layouts/Layout.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getSettings, getPages, getEvents, getTimeline, getAwards } from "../lib/data.js";
+import MemberCards from "../components/MemberCards.astro";
 import BioBlocks from "../components/BioBlocks.astro";
 import Evolution from "../components/Evolution.astro";
 import Awards from "../components/Awards.astro";
 import BioCalendar from "../components/BioCalendar.astro";
 import { musicGroup, breadcrumbs, u } from "../lib/seo.js";
-import { excerpt, TINTS } from "../lib/util.js";
+import { excerpt } from "../lib/util.js";
 import { langOf, lp, T, L } from "../lib/i18n.js";
 const lang = langOf(Astro);
 const t = T(lang);
@@ -34,14 +35,7 @@ const members = pages.filter((p) => p.type === "member");
   {members.length > 0 && (
     <section>
       <h2 class="mt">{t("bio.members")}</h2>
-      <ul class="members float-row">
-        {members.map((m, i) => (
-          <li style={`--n:${i}`}><a class="holo-card" data-tilt href={u(lp(lang, `/bio/${m.slug}/`))} style={`--tint:${TINTS[m.color] || TINTS.default}`}>
-            <span class="ph">{m.imageUrl ? <img src={m.imageUrl} alt="" width="200" height="260" loading="lazy"> : <span aria-hidden="true">{m.title[0] || "?"}</span>}</span>
-            <span class="txt"><strong>{m.title}</strong><span class="r">{m.role || ""}</span></span>
-          </a></li>
-        ))}
-      </ul>
+      <MemberCards members={members} />
     </section>
   )}
   <Evolution items={timeline} />

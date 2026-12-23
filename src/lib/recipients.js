@@ -15,7 +15,7 @@ export function defaultRecipients(pages = []) {
   });
 }
 
-/** Colore CSS del foglietto: "holo" = riflesso olografico (gestito in CSS), altrimenti un colore delle carte. */
+/** Colore CSS del foglietto: "holo" = tutto il gruppo, giallo (gestito in CSS), altrimenti un colore delle carte. */
 export const tintOf = (r) => (!r || r.color === "holo" ? "" : TINTS[r.color] || TINTS.default);
 
 /** Il documento salvato: items + ids (i codici scrivibili, letti dalle regole di Firestore, R-LY-14). */

@@ -17,8 +17,7 @@ const items = Astro.props.items.map((raw: any) => {
 ---
 {items.length > 0 && (
   <section class="home-block evo" aria-labelledby="evo-title">
-    <p class="kicker reveal">{t("evo.kicker")}</p>
-    <h2 id="evo-title" class="split" set:html={t("evo.title", { band: CONFIG.bandName })} />
-    <Timeline items={items} label={t("evo.kicker")} level={3} />
+    <h2 id="evo-title" set:html={t("evo.title", { band: CONFIG.bandName })} />
+    <Timeline items={items} label={t("evo.title", { band: CONFIG.bandName })} level={3} />
   </section>
 )}

@@ -26,7 +26,8 @@ const band = CONFIG.bandName;
 
   <!-- Filtri (§16.3, R-V17-13): settimana da scorrere, persone e fuso; titolo e giorno preciso in "Altri filtri".
        Funzionano nel browser sugli eventi già nella pagina; senza JS resta l'elenco completo. -->
-  <form class="filters" role="search" aria-label={t("f.label")} data-filters hidden>
+  <form class="filters" role="search" aria-label={t("f.label")} data-filters>
+    <noscript><style>[data-filters] { display: none !important; }</style></noscript>
     <div class="wk">
       <p class="wk-label" data-week-label aria-live="polite"></p>
       <div class="wk-row">
@@ -45,7 +46,7 @@ const band = CONFIG.bandName;
       <TzPicker />
     </div>
     <div class="filters-row end">
-      <p class="filter-count" role="status" aria-live="polite"></p>
+      <p class="filter-count" role="status" aria-live="polite">{t("f.total", { n: events.length })}</p>
       <span class="f-actions">
         <button class="btn ghost" type="button" data-more aria-haspopup="dialog">{t("f.more")} <span class="f-badge" data-more-n hidden></span></button>
         <button class="btn ghost" type="button" data-reset>{t("f.reset")}</button>
@@ -62,7 +63,7 @@ const band = CONFIG.bandName;
   </form>
 
   <div data-group>
-    {up.length ? up.map((ev) => <EventCard ev={ev} headingLevel="h2" />) : <p class="muted" data-none>{t("events.none")}</p>}
+    {up.length ? up.map((ev) => <EventCard ev={ev} headingLevel="h2" />) : <div class="vuoto" data-none><div class="figura" data-figura="drawer" aria-hidden="true"></div><p>{t("events.none")}</p></div>}
   </div>
   {past.length > 0 && (
     <section class="past" data-group>

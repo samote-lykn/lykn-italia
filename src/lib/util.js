@@ -62,18 +62,39 @@ const allDay = (ev) => {
   const next = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10) + 1)).toISOString().slice(0, 10);
   return [k.replace(/-/g, ""), next.replace(/-/g, "")];
 };
-export function icsFor(ev) {
+/** Le righe VEVENT di un evento. url: pagina dell'evento, solo nel calendario da seguire. */
+function vevent(ev, stamp, url) {
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const end = new Date(ev.date.getTime() + 3 * 3600000);
   const [d0, d1] = ev.noTime ? allDay(ev) : [];
-  const txt = (s = "") => s.replace(/[,;\\]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
-  const body = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//band-site//IT", "BEGIN:VEVENT",
-    `UID:${ev.id}@band-site`, `DTSTAMP:${f(new Date())}`, ...(ev.noTime ? [`DTSTART;VALUE=DATE:${d0}`, `DTEND;VALUE=DATE:${d1}`] : [`DTSTART:${f(ev.date)}`, `DTEND:${f(end)}`]),
+  const txt = (s) => String(s ?? "").replace(/[,;\\]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
+  return [
+    "BEGIN:VEVENT",
+    `UID:${ev.id}@band-site`, `DTSTAMP:${f(stamp)}`, ...(ev.noTime ? [`DTSTART;VALUE=DATE:${d0}`, `DTEND;VALUE=DATE:${d1}`] : [`DTSTART:${f(ev.date)}`, `DTEND:${f(end)}`]),
     `SUMMARY:${txt(ev.title)}`, `LOCATION:${txt([ev.venue, ev.address, ev.city].filter(Boolean).join(", "))}`,
-    `DESCRIPTION:${txt(ev.description)}`, "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
-  return "data:text/calendar;charset=utf-8," + encodeURIComponent(body);
+    `DESCRIPTION:${txt(ev.description)}`, ...(url ? [`URL:${url}`] : []), ...(ev.status === "cancelled" ? ["STATUS:CANCELLED"] : []), "END:VEVENT",
+  ];
+}
+// RFC 5545: righe di al massimo 75 byte, quelle lunghe continuano con uno spazio
+const fold = (line) => {
+  const enc = new TextEncoder();
+  let out = "", n = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (n + b > 74) { out += "\r\n "; n = 1; }
+    out += ch; n += b;
+  }
+  return out;
+};
+const vcalendar = (head, body) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//band-site//IT", ...head, ...body, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+
+export function icsFor(ev) {
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(vcalendar([], vevent(ev, new Date())));
+}
+/** Calendario da seguire (§42 R-DIA-11): tutti gli eventi in un file solo. events: [[evento, url]]. */
+export function icsFeed(events, name) {
+  const now = new Date();
+  return vcalendar(["METHOD:PUBLISH", `X-WR-CALNAME:${name}`, "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"], events.flatMap(([ev, url]) => vevent(ev, now, url)));
 }
 
 export function gcalFor(ev) {
@@ -109,8 +130,11 @@ export function excerpt(s = "", n = 155) {
 /** Data senza giorno della settimana, per titoli e descrizioni SEO: "16 dicembre 2026". */
 export const fmtDateShort = (d, lang = "it", tz = ROME) => fmtIn(d, lang, "short", tz);
 
-// colore della carta di ogni membro, scelto nel pannello (D15), nei toni della palette "Notte azzurra"
-export const TINTS = { oro: "#C9A24A", blu: "#4C9BE8", rosso: "#D45A73", viola: "#8E6BE0", verde: "#3BB89A", default: "#4C9BE8" };
+// colore della carta di ogni membro, scelto nel pannello (D15), nei toni chiari del §42
+export const TINTS = { oro: "#FF9D5C", blu: "#5A9BF0", rosso: "#F27A9B", viola: "#A98BE8", verde: "#4BB98A", default: "#5A9BF0" };
+
+// colori di partenza, usati quando la sezione Bio è spenta e le pagine dei membri non ci sono
+const BASE_COLORS = { nut: "oro", hong: "blu", tui: "rosso", william: "viola", lego: "verde" };
 
 /** Colore del pallino di ogni persona nel calendario (R-CAL-2): il colore della carta del membro (pagina Bio con lo stesso slug). */
 export function personColors(people = [], pages = []) {
@@ -118,7 +142,7 @@ export function personColors(people = [], pages = []) {
   for (const [id] of people) {
     if (id === "lykn") continue;
     const page = pages.find((p) => p.type === "member" && p.slug === id);
-    out[id] = TINTS[page?.color] || TINTS.default;
+    out[id] = TINTS[page?.color] || TINTS[BASE_COLORS[id]] || TINTS.default;
   }
   return out;
 }

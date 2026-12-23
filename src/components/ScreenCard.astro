@@ -14,7 +14,7 @@ const soon = s.date > new Date();
 const cast = (s.cast || []).filter((c: any) => !person || c.person === person);
 const H = level === 3 ? "h3" : "h2";
 ---
-<article class="sc-card glass" data-kind={s.kind === "film" ? "film" : "series"} data-people={(s.cast || []).map((c: any) => c.person).join(" ")}>
+<article class="sc-card scheda" data-kind={s.kind === "film" ? "film" : "series"} data-people={(s.cast || []).map((c: any) => c.person).join(" ")}>
   <div class="sc-poster">
     {s.imageUrl ? <img src={src(s.imageUrl)} alt={s.imageAlt || ""} loading="lazy" decoding="async" width="400" height="600" /> : <span class="sc-ph" aria-hidden="true">{s.kind === "film" ? "🎬" : "📺"}</span>}
     {soon && <span class="sc-soon">{t("cin.soon")}</span>}

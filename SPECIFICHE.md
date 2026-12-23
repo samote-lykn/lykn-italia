@@ -1430,3 +1430,76 @@ Richiesta diretta (7 dicembre 2026): "applica punti 1-2-3" dopo l'analisi dei ri
 - Il giorno del contatore è quello UTC (in Italia cambia all'1 o alle 2 di notte).
 - Le pagine rimaste aperte con la versione precedente del sito non riescono a inviare messaggi dopo la pubblicazione delle nuove regole: basta ricaricare.
 - Con App Check spento (manca `PUBLIC_RECAPTCHA_SITE_KEY`) il sito non carica reCAPTCHA e la pagina Privacy non ne parla.
+
+## 40. [realizzata] Note sulla pagina per Claude Code (solo in sviluppo)
+
+Richiesta diretta (23 dicembre 2026): evidenziare una parte del sito nel browser e dire a Claude Code come correggerla.
+
+- **R-NOTE-1** Con `npm run dev` ogni pagina mostra la barra di Agentation in basso a destra. Le note vanno al server locale `http://localhost:4747`, da cui le legge Claude Code.
+- **R-NOTE-2** La barra non entra mai nella build: la aggiunge `astro.config.mjs` solo con il comando `dev`, da `src/dev/agentation.js`. `agentation`, `react` e `react-dom` sono dipendenze di sviluppo.
+- **R-NOTE-3** `npm run dev` richiede Node 22.23.4 o successivo.
+
+## 41. [approvata e realizzata] Testata senza effetti generici ("unslop all")
+
+Nota lasciata sulla testata della home (23 dicembre 2026): "unslop all". Interpretazione: togliere ciò che la fa sembrare generata in automatico. Oggi si sommano vetro 3D, coriandoli, pioggia, fulmini, luci sfocate, particelle, due scritte a sfumatura e testi maiuscoli molto spaziati: nessun elemento prevale.
+
+- **R-UNS-1** Resta **un solo effetto protagonista: il vetro 3D** che si rompe e si ricompone (D26). I coriandoli compaiono solo nel momento della rottura.
+- **R-UNS-2** Via dalla testata pioggia, fulmini con lampo e luci sfocate che fluttuano. Resta il cielo stellato.
+- **R-UNS-3** Il nome LYKN resta cromato, perché richiama il poster. Il motto passa a un colore pieno, senza sfumatura animata.
+- **R-UNS-4** "Fan site italiano" e motto in minuscolo normale, senza spaziatura larga tra le lettere.
+- **R-UNS-5** Il prossimo evento non sta più in una pillola: data e città in evidenza, conto alla rovescia accanto, link all'evento.
+- **R-UNS-6** Il suggerimento "Tocca per ricomporre" diventa testo semplice con lo stesso comportamento.
+
+| N. | Decisione | Esito |
+|---|---|---|
+| D91 | Solo la testata o tutto il sito? | **Decisa**: prima la testata, poi le altre pagine con lo stesso criterio (23 dicembre 2026) |
+
+Note di realizzazione:
+- Sostituisce, per la testata, pioggia, fulmini, luci sfocate, lampo e conto alla rovescia in pillola descritti nel §14.4 e nel §17.
+- Le particelle luminose del sito compaiono solo sotto la testata. A vetro intero le luci 3D sono spente, perché si riflettevano come macchie quadrate.
+- Corretto un errore precedente: con "riduci animazioni" la schermata di caricamento della home restava fino a 8 secondi.
+- Il footer usa pillole social più piccole (nota "smaller").
+
+## 42. [approvata e realizzata] Nuovo sito: "Il diario"
+
+Richiesta diretta (23 dicembre 2026): rifare completamente il sito, carino da vedere, chiaro, che faccia venire voglia di tornare spesso a guardare gli eventi, con un logo nuovo. Tutte le 8 proposte dell'intervista sono state accettate.
+Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html](design/v3/loghi.html) (loghi). Sostituisce la grafica dei §14, §17, §26, §33, §34 e §41.
+
+### 42.1 Cosa resta
+- **R-DIA-1** Indirizzi, contenuti, database, regole, italiano/inglese, sezioni accese e spente, disclaimer da fan site e SEO non cambiano. Il pannello admin cambia solo logo e colori.
+- **R-DIA-2** I pulsanti non si spostano mai. Nessuna newsletter. Si dice "fanpage".
+
+### 42.2 Aspetto
+- **R-DIA-3** Colori dagli occhi della mascotte: fondo cielo `#D3EDFF`, schede bianche, giallo sole `#FFCE2E` per ciò che conta, blu `#17305C` solo per testi e contorni. Concerto rosa `#FFD5D8`, evento ufficiale azzurro `#D9EBFF`, evento della fanpage verde `#CDF1DD`. Contrasto AA.
+- **R-DIA-4** Caratteri: **Mali** per i titoli e **Mitr** per i testi, entrambi thai e latini, con licenza aperta e ospitati dal sito.
+- **R-DIA-5** Niente vetro, sfumature, neon, particelle o testi maiuscoli spaziati. Three.js esce dal sito.
+- **R-DIA-6** Solo tema chiaro. Va verificato su Samsung Internet con la modalità scura attiva (§35).
+
+### 42.3 Home
+- **R-DIA-7** Un grande **biglietto** mostra l'evento di oggi, o il prossimo, e nel talloncino quello successivo.
+- **R-DIA-8** La mascotte si affaccia dal biglietto e cambia ogni giorno: sveglia con un evento, bocca aperta per un concerto, addormentata se non c'è nulla.
+- **R-DIA-9** Poi, in ordine: i prossimi 7 giorni, il calendario del mese con i pallini dei membri, "Segui il calendario", le photocard con la prossima data di ogni membro, l'invito a LYKNYOU.
+
+### 42.4 Motivi per tornare
+- **R-DIA-10** "Novità dall'ultima visita": una stella sugli eventi aggiunti dopo l'ultima visita. La data resta solo nel browser e va citata nella pagina Privacy.
+- **R-DIA-11** "Segui il calendario": un file `.ics` rigenerato a ogni pubblicazione, a cui ci si abbona da iPhone, Mac e Google Calendar. Google può impiegare diverse ore a mostrare le novità.
+
+### 42.5 Animazioni
+- **R-DIA-12** Solo dove hanno un significato: il talloncino si strappa quando salvi un evento, la mascotte sbatte gli occhi e segue il puntatore, gli eventi si "attaccano" al calendario. Con "riduci animazioni" tutto è fermo.
+- **R-DIA-13** transitions.dev per testi e pannelli; Hairline per le figure delle pagine vuote e della 404; da beUI e Bencho solo le idee. Nessun React nel sito pubblicato.
+
+### 42.6 Altre pagine
+- **R-DIA-14** Stesso stile: Eventi come biglietti, membri come photocard, LYKNYOU come foglietti del diario, Musica, Giochi, News, Fanpage, Privacy e 404 con schede bianche sul cielo. Mappa dei fan ricolorata in chiaro.
+
+### 42.7 Realizzazione (23 dicembre 2026)
+- Home: `src/lib/home.js` prepara biglietto, settimana e prossime date sia nella build sia nel browser, perché "oggi" lo decide l'orologio di chi guarda. Un evento con orario resta "di oggi" fino a 3 ore dopo l'inizio.
+- "Novità": `src/scripts/visita.js`. La data di inserimento dell'evento è quella registrata da Firestore. Alla prima visita non c'è nessuna stella.
+- Calendario da seguire: `/calendario.ics` e `/en/calendario.ics`, con gli eventi degli ultimi 60 giorni e tutti i futuri.
+- Con la sezione LYKN spenta le photocard in home restano, con la sagoma della mascotte, e portano agli eventi del membro.
+- Pagina 404: vale anche in sviluppo per la radice e per gli indirizzi senza "/" finale (`astro.config.mjs`).
+
+| N. | Decisione | Esito |
+|---|---|---|
+| D92 | Quale logo? | **Decisa**: C, Stella e cuore, poi ricolorato in verde, bianco e rosso su richiesta |
+| D93 | La bozza della home va bene? | **Decisa**: sì |
+| D94 | Pubblicazione | **Decisa**: tutto insieme alla fine, dopo il controllo in locale |

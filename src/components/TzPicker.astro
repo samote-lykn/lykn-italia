@@ -5,7 +5,7 @@ const t = T(langOf(Astro));
 const id = "tz-" + Math.random().toString(36).slice(2, 8);
 ---
 <p class="tz-pick" data-tz-pick hidden>
-  <label for={id}><span aria-hidden="true">🕑</span> {t("tz.label")}</label>
+  <label for={id}>{t("tz.label")}</label>
   <select id={id} data-tz-select><option value="auto">{t("tz.auto", { tz: "…" })}</option></select>
 </p>
 

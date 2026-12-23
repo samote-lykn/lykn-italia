@@ -1,5 +1,5 @@
 // Calendario mensile degli eventi (spec §16.2). Stessa funzione per la build (HTML statico) e per il browser.
-// I pallini mostrano chi c'è (R-CAL-2): un colore per membro, uno olografico per tutto il gruppo, uno tenue se non è indicato nessuno.
+// I pallini mostrano chi c'è (R-CAL-2): un colore per membro, una stella per tutto il gruppo, un cerchio vuoto se non è indicato nessuno.
 import { T, LOCALE } from "./i18n.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -38,9 +38,9 @@ export function dotsOf(evs, people) {
 
 /**
  * Tabella del mese m (0–11) dell'anno y. today = "YYYY-MM-DD" (Roma). base = URL della pagina Live.
- * opts: { lang, people: [[id, nome]], colors: { id: "#hex" } }
+ * opts: { buttons: giorni come pulsanti (nel browser aprono l'elenco del giorno), lang, people: [[id, nome]], colors: { id: "#hex" } }
  */
-export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], colors = {} } = {}) {
+export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], colors = {}, buttons = false } = {}) {
   const t = T(lang);
   const names = Object.fromEntries(people);
   const startDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // lunedì = 0
@@ -57,10 +57,11 @@ export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], 
     const cur = key === today ? ' aria-current="date"' : "";
     if (evs.length) {
       const ids = dotsOf(evs, people);
-      const dots = ids.map((id) => id === "lykn" ? '<i class="dot g"></i>' : id === "none" ? '<i class="dot n"></i>' : `<i class="dot" style="--c:${colors[id] || "#7CCBFF"}"></i>`).join("");
+      const dots = ids.map((id) => id === "lykn" ? '<i class="dot g"></i>' : id === "none" ? '<i class="dot n"></i>' : `<i class="dot" style="--c:${colors[id] || "#5a9bf0"}"></i>`).join("");
       const who = ids.filter((id) => id !== "none").map((id) => names[id] || id);
       const label = [`${d} ${months(lang)[m]}`, evs.length === 1 ? t("cal.ev1") : t("cal.evN", { n: evs.length }), who.length && t("cal.with", { list: who.join(", ") })].filter(Boolean).join(", ");
-      html += `<td><a class="${cls} has" href="${base}?giorno=${key}" data-key="${key}"${cur} aria-label="${label}"><span class="n">${d}</span><span class="dots" aria-hidden="true">${dots}</span></a></td>`;
+      const inner = `data-key="${key}"${cur} aria-label="${label}"><span class="n">${d}</span><span class="dots" aria-hidden="true">${dots}</span>`;
+      html += buttons ? `<td><button type="button" class="${cls} has" aria-pressed="false" ${inner}</button></td>` : `<td><a class="${cls} has" href="${base}?giorno=${key}" ${inner}</a></td>`;
     } else {
       html += `<td><span class="${cls}"${cur}><span class="n">${d}</span></span></td>`;
     }

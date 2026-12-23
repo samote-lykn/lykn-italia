@@ -53,10 +53,9 @@ const ld = isMember
   <Awards awards={awards} person={person} />
   {films.length > 0 && (
     <section class="home-block bio-films" aria-labelledby="films-title">
-      <p class="kicker reveal">{t("cin.kicker")}</p>
-      <h2 id="films-title" class="split" set:html={t("cin.bioTitle")} />
+      <h2 id="films-title" set:html={t("cin.bioTitle")} />
       <div class="sc-grid">{films.map((x) => <ScreenCard s={x} level={3} person={person} />)}</div>
-      <p><a class="btn ghost" href={u(lp(lang, "/cinema/"))}>{t("cin.allLink")} <span aria-hidden="true">→</span></a></p>
+      <p><a class="btn ghost" href={u(lp(lang, "/cinema/"))}>{t("cin.allLink")}</a></p>
     </section>
   )}
   {isOn(settings, "events") && <BioCalendar events={events} pages={pages} person={person} name={p.title} />}

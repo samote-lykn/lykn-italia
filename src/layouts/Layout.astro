@@ -54,7 +54,7 @@ const ld = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c");
 const { provider, id: analyticsId } = CONFIG.analytics || {};
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-build={new Date().toISOString()}>
 <head>
   <meta charset="utf-8">
   <script is:inline>document.documentElement.classList.add("js")</script>
@@ -83,16 +83,14 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </script>
   )}
   {noindex && <meta name="robots" content="noindex, follow">}
-  <meta name="color-scheme" content="dark">
-  <!-- §35 R-DARK-1: il sito è già scuro, le modalità scure dei browser e di Dark Reader non devono ricolorarlo -->
+  <!-- §42 R-DIA-6: solo tema chiaro. "only light" e darkreader-lock chiedono ai browser di non ricolorare il sito -->
+  <meta name="color-scheme" content="only light">
   <meta name="darkreader-lock">
-  <meta name="theme-color" content="#050B16">
+  <meta name="theme-color" content="#d3edff">
   <script is:inline>
-    /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica.
-       §35 R-DARK-2: Samsung Internet ricolora il sito anche se è già scuro: lì niente scritte a sfumatura */
+    /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica */
     (function () {
       try {
-        if (/SamsungBrowser/i.test(navigator.userAgent)) document.documentElement.classList.add("samsung");
         var n = performance.getEntriesByType("navigation")[0], r = document.referrer;
         if ((n && n.type === "reload") || !r || r.indexOf(location.origin) !== 0) document.documentElement.classList.add("ld-now");
       } catch (e) {}
@@ -129,65 +127,49 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   )}
   <style is:inline>
     /* §29.1 + §34 R-LOAD-6…8: schermata di caricamento con il logo. Tra le pagine compare solo se lenta (dopo 0,4 s) */
-    .loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#0d2140,#050b16 70%);color:#cfeaff;opacity:0;visibility:hidden;pointer-events:none;animation:ld-in .35s .4s forwards,ld-out .4s 8s forwards}
-    .loader::before,.loader::after{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 42% 20%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 7% 10%,#fff,transparent),radial-gradient(1px 1px at 47% 75%,#e2dcff,transparent),radial-gradient(1px 1px at 28% 5%,#dff6ff,transparent),radial-gradient(1px 1px at 54% 9%,#fff,transparent),radial-gradient(1px 1px at 71% 55%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 16% 29%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 75% 8%,#e2dcff,transparent),radial-gradient(1px 1px at 51% 7%,#fff,transparent),radial-gradient(1px 1px at 72% 18%,#dff6ff,transparent),radial-gradient(1px 1px at 19% 70%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 40% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 14% 75%,#e2dcff,transparent),radial-gradient(1px 1px at 25% 48%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 92% 9%,#fff,transparent),radial-gradient(1px 1px at 80% 27%,#e2dcff,transparent),radial-gradient(1px 1px at 69% 55%,#dff6ff,transparent),radial-gradient(1px 1px at 75% 59%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 32% 24%,#fff,transparent),radial-gradient(1px 1px at 11% 74%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 64% 44%,#dff6ff,transparent),radial-gradient(1px 1px at 37% 78%,#fff,transparent),radial-gradient(1px 1px at 66% 54%,#dff6ff,transparent),radial-gradient(1px 1px at 20% 63%,#fff,transparent),radial-gradient(1.5px 1.5px at 86% 10%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 41% 44%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 77% 64%,#dff6ff,transparent),radial-gradient(1px 1px at 9% 12%,#dff6ff,transparent),radial-gradient(1px 1px at 90% 86%,#fff,transparent),radial-gradient(1px 1px at 94% 90%,#e2dcff,transparent),radial-gradient(1px 1px at 74% 88%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 92% 50%,#dff6ff,transparent),radial-gradient(1px 1px at 3% 60%,#fff,transparent),radial-gradient(1px 1px at 79% 15%,#fff,transparent),radial-gradient(1px 1px at 28% 99%,#fff,transparent),radial-gradient(1px 1px at 95% 32%,#dff6ff,transparent),radial-gradient(1px 1px at 64% 11%,#dff6ff,transparent),radial-gradient(1px 1px at 52% 71%,#fff,transparent),radial-gradient(1px 1px at 56% 71%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 54% 46%,#dff6ff,transparent),radial-gradient(1px 1px at 30% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 2% 63%,#fff,transparent),radial-gradient(1px 1px at 34% 37%,#fff,transparent),radial-gradient(1px 1px at 54% 69%,#e2dcff,transparent)}
-    .loader::after{background:radial-gradient(1.5px 1.5px at 73% 41%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 66% 80%,#dff6ff,transparent),radial-gradient(2px 2px at 88% 72%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 52% 51%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 82% 52%,#fff,transparent),radial-gradient(2px 2px at 9% 27%,#fff,transparent),radial-gradient(1.5px 1.5px at 15% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 1% 73%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 13% 47%,#fff,transparent),radial-gradient(2px 2px at 27% 79%,#fff,transparent),radial-gradient(2px 2px at 82% 33%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 47% 61%,#fff,transparent),radial-gradient(2px 2px at 63% 60%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 40% 11%,#fff,transparent),radial-gradient(2px 2px at 96% 44%,#dff6ff,transparent),radial-gradient(1.5px 1.5px at 89% 21%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 47%,#e2dcff,transparent),radial-gradient(2px 2px at 70% 4%,#e2dcff,transparent),radial-gradient(2px 2px at 12% 90%,#e2dcff,transparent),radial-gradient(2px 2px at 47% 22%,#fff,transparent),radial-gradient(2px 2px at 69% 70%,#e2dcff,transparent),radial-gradient(1.5px 1.5px at 29% 79%,#fff,transparent);animation:ld-tw 2.4s ease-in-out infinite alternate}
-    .ld-logo{position:relative;z-index:1;width:112px;height:112px;filter:drop-shadow(0 0 22px rgba(124,203,255,.45));animation:ld-pulse 1.6s ease-in-out infinite}
-    .ld-text{position:relative;z-index:1;margin:0;padding:0 24px;text-align:center;font:600 clamp(.95rem,3.6vw,1.15rem)/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#cfeaff}
+    .loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:14px;background:#d3edff;opacity:0;visibility:hidden;pointer-events:none;animation:ld-in .3s .4s forwards,ld-out .3s 8s forwards}
+    .ld-logo{width:120px;height:120px;animation:ld-su 1s ease-in-out infinite}
+    .ld-text{margin:0;color:#17305c;font:400 1.05rem/1.4 Mitr,system-ui,sans-serif}
     /* §34 R-LOAD-7: all'apertura e alla ricarica compare subito */
-    .ld-now .loader{opacity:1;visibility:visible;pointer-events:auto;animation:ld-out .4s 8s forwards}
-    .ld-done .loader{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility 0s .35s}
+    .ld-now .loader{opacity:1;visibility:visible;pointer-events:auto;animation:ld-out .3s 8s forwards}
+    .ld-done .loader{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
     @keyframes ld-in{to{opacity:1;visibility:visible;pointer-events:auto}}
     @keyframes ld-out{from{opacity:1}to{opacity:0;visibility:hidden;pointer-events:none}}
-    @keyframes ld-pulse{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1)}}
-    @keyframes ld-tw{from{opacity:.25}to{opacity:1}}
-    @media (prefers-reduced-motion:reduce){.loader::after,.ld-logo{animation:none}}
+    @keyframes ld-su{50%{transform:rotate(-6deg)}}
+    @media (prefers-reduced-motion:reduce){.ld-logo{animation:none}}
   </style>
 </head>
 <body>
-  <div class="loader" role="status">
+  <div class="loader" aria-hidden="true">
     <img class="ld-logo" src={u("/logo.svg")} alt="" width="112" height="112">
     <p class="ld-text">{t("ld.label")}</p>
   </div>
   <script is:inline>
     (function () {
-      // §34 R-LOAD-7: con la testata, all'apertura si aspetta che sia pronta (al massimo 2,5 s dopo il caricamento)
-      var h = document.documentElement, ready = false, loaded = false;
-      var done = function () { h.classList.add("ld-done"); };
-      addEventListener("hero:ready", function () { ready = true; if (loaded) done(); });
-      var onload = function () {
-        loaded = true;
-        if (!h.classList.contains("ld-now") || ready || !document.querySelector("[data-hero]")) return done();
-        setTimeout(done, 2500);
-      };
-      if (document.readyState === "complete") onload(); else addEventListener("load", onload);
+      var done = function () { document.documentElement.classList.add("ld-done"); };
+      if (document.readyState !== "loading") done(); else addEventListener("DOMContentLoaded", done);
       addEventListener("pageshow", function (e) { if (e.persisted) done(); });
     })();
   </script>
-  <!-- Atmosfera "Notte azzurra" (§17.2): solo decorazione, dietro ai contenuti -->
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="grain" aria-hidden="true"></div>
-  <canvas class="sky" aria-hidden="true"></canvas>
-  <div class="halo" aria-hidden="true"></div>
   <a class="skip" href="#main">{t("skip")}</a>
   {DEMO_MODE && <aside class="demo" aria-label="Demo">{t("demo")} <code>site.config.mjs</code>.</aside>}
-  <header class="top">
-    <a class="logo" href={u(lp(lang, "/"))} translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="36" height="36">{CONFIG.siteName}<small>FAN SITE</small><span class="sr-only"> – {t("nav.home")}</span></a>
+  <header class="top"><div class="top-in">
+    <a class="logo" href={u(lp(lang, "/"))} translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="50" height="50">{CONFIG.siteName}<small>fan site</small><span class="sr-only"> – {t("nav.home")}</span></a>
     <!-- §26 R-MENU-3: su PC tutto il menu è visibile qui -->
     <nav class="mainnav" aria-label={t("nav.label")}>
       <ul>
         <li><a href={u(lp(lang, "/"))} aria-current={cur("/")}><Fragment set:html={ico("home")} />{t("nav.home")}</a></li>
-        {on("/eventi/") && <li><a class="key" style="--c:var(--azzurro)" href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><Fragment set:html={ico("cal")} />{t("nav.live")}</a></li>}
-        {on("/fan/") && <li><a class="key" style="--c:var(--rosa)" href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><Fragment set:html={ico("heart")} />{t("nav.board")}</a></li>}
+        {on("/eventi/") && <li><a href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><Fragment set:html={ico("cal")} />{t("nav.live")}</a></li>}
+        {on("/fan/") && <li><a href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><Fragment set:html={ico("heart")} />{t("nav.board")}</a></li>}
         {on("/bio/") && <li><a href={u(lp(lang, "/bio/"))} aria-current={cur("/bio/")}><Fragment set:html={ico("star")} /><span translate="no">LYKN</span></a></li>}
         {LINK_SUB.length > 0 && <li class="dd">
-          <button type="button" class={onLink ? "key on" : "key"} style="--c:var(--lilla)" aria-expanded="false" aria-controls="dd-link" data-sub="dd-link"><Fragment set:html={ico("link")} />{t("menu.link")}<Fragment set:html={ico("caret", "ico caret")} /></button>
+          <button type="button" class={onLink ? "on" : undefined} aria-expanded="false" aria-controls="dd-link" data-sub="dd-link"><Fragment set:html={ico("link")} />{t("menu.link")}<Fragment set:html={ico("caret", "ico caret")} /></button>
           <div class="sub dd-menu" id="dd-link" hidden>
             {LINK_SUB.map(([h, k, i, d]) => <a href={u(lp(lang, h))} aria-current={cur(h)}><i><Fragment set:html={ico(i)} /></i><b>{t(k)}</b><small>{t(d)}</small></a>)}
           </div>
         </li>}
         {MORE_SUB.length > 0 && <li class="sep" aria-hidden="true"></li>}
-        {MORE_SUB.map(([h, k]) => <li><a class="plain" href={u(lp(lang, h))} aria-current={cur(h)}>{t(k)}</a></li>)}
+        {MORE_SUB.map(([h, k]) => <li><a href={u(lp(lang, h))} aria-current={cur(h)}>{t(k)}</a></li>)}
       </ul>
     </nav>
     <div class="top-tools">
@@ -197,13 +179,13 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
         </a>
       )}
     </div>
-  </header>
+  </div></header>
   <!-- §26 R-MENU-4: su iPad e telefono il menu è il dock in basso (Home si raggiunge dal logo) -->
   <nav class="dock" aria-label={t("nav.dock")}>
-    {on("/eventi/") && <a class="key" style="--c:var(--azzurro)" href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><span class="d-ic"><Fragment set:html={ico("cal")} /></span>{t("nav.live")}</a>}
-    {on("/fan/") && <a class="key" style="--c:var(--rosa)" href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><span class="d-ic"><Fragment set:html={ico("heart")} /></span>{t("nav.board")}</a>}
+    {on("/eventi/") && <a href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><span class="d-ic"><Fragment set:html={ico("cal")} /></span>{t("nav.live")}</a>}
+    {on("/fan/") && <a href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><span class="d-ic"><Fragment set:html={ico("heart")} /></span>{t("nav.board")}</a>}
     {on("/bio/") && <a href={u(lp(lang, "/bio/"))} aria-current={cur("/bio/")}><span class="d-ic"><Fragment set:html={ico("star")} /></span><span translate="no">LYKN</span></a>}
-    {LINK_SUB.length > 0 && <button type="button" class={onLink ? "key on" : "key"} style="--c:var(--lilla)" aria-expanded="false" aria-controls="pop-link" data-sub="pop-link"><span class="d-ic"><Fragment set:html={ico("link")} /></span>{t("menu.link")}</button>}
+    {LINK_SUB.length > 0 && <button type="button" class={onLink ? "on" : undefined} aria-expanded="false" aria-controls="pop-link" data-sub="pop-link"><span class="d-ic"><Fragment set:html={ico("link")} /></span>{t("menu.link")}</button>}
     <button type="button" class={onMore ? "on" : undefined} aria-expanded="false" aria-controls="pop-more" data-sub="pop-more"><span class="d-ic"><Fragment set:html={ico("more")} /></span>{t("menu.more")}</button>
   </nav>
   <div class="sub pop" id="pop-link" hidden>
@@ -218,15 +200,15 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     <span class="ck-ico" aria-hidden="true"></span>
     <p class="ck-title">{t("ck.title")}</p>
     <p class="ck-text">{t("ck.text")}</p>
-    <div class="ck-actions"><a href={u(lp(lang, "/privacy/")) + "#cookie"}>{t("ck.more")}</a><button type="button" class="btn" data-cookie-ok>{t("ck.ok")} <span aria-hidden="true">✦</span></button></div>
+    <div class="ck-actions"><a href={u(lp(lang, "/privacy/")) + "#cookie"}>{t("ck.more")}</a><button type="button" class="btn" data-cookie-ok>{t("ck.ok")}</button></div>
   </aside>
   <main id="main" tabindex="-1">
     <slot />
   </main>
   <!-- §26 R-FOOT-1…3: motto, tutto il menu, social ufficiali e della fanpage, credits -->
   <footer class="site-foot">
-    <p class="big reveal">{CONFIG.motto[0]} <span class="motto-shout">{CONFIG.motto[1]}</span></p>
-    <div class="f-panel">
+    <div class="f-in">
+    <p class="big" translate="no">{CONFIG.motto[0]} <span>{CONFIG.motto[1]}</span></p>
     <div class="f-cols">
       <nav aria-labelledby="f-menu"><h2 id="f-menu">{t("foot.menu")}</h2>
         <ul>
@@ -264,36 +246,12 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </div>
     </div>
   </footer>
-  <script is:inline>
-    /* §35 R-DARK-4: su Samsung Internet l'olografico è fermo, una lettera per colore (azzurro → lilla → rosa → menta) */
-    (function () {
-      if (!document.documentElement.classList.contains("samsung")) return;
-      var S = [[0, [158, 231, 255]], [0.3, [185, 180, 255]], [0.55, [255, 184, 230]], [0.8, [168, 245, 218]], [1, [158, 231, 255]]];
-      var at = function (t) {
-        for (var i = 1; i < S.length; i++) if (t <= S[i][0]) {
-          var a = S[i - 1], b = S[i], k = (t - a[0]) / (b[0] - a[0]);
-          return "rgb(" + a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * k); }).join(",") + ")";
-        }
-        return "rgb(158,231,255)";
-      };
-      document.querySelectorAll(".motto strong, .motto-shout, .track .fill").forEach(function (el) {
-        var txt = el.textContent, n = Math.max(txt.length - 1, 1);
-        el.textContent = "";
-        Array.prototype.forEach.call(txt, function (c, i) {
-          var sp = document.createElement("span");
-          sp.textContent = c; sp.style.color = at(i / n);
-          el.appendChild(sp);
-        });
-      });
-    })();
-  </script>
   <!-- R-V17-10: un solo pulsante per tornare in cima, compare quando si è scesi nella pagina -->
   <nav class="scroll-help" aria-label={t("scroll.label")}>
     <button type="button" data-scroll="top" aria-label={t("scroll.top")} title={t("scroll.top")}>↑</button>
   </nav>
   <script>
     import "../scripts/site.js";
-    import "../scripts/atmosphere.js";
   </script>
 </body>
 </html>

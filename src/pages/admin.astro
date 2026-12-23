@@ -10,8 +10,7 @@ import { u } from "../lib/seo.js";
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="dark">
-  <!-- §35 R-DARK-1: il sito è già scuro, le modalità scure dei browser e di Dark Reader non devono ricolorarlo -->
+  <meta name="color-scheme" content="only light">
   <meta name="darkreader-lock">
   <title>Admin</title>
   <link rel="icon" href={u("/logo.svg")} type="image/svg+xml">
@@ -19,13 +18,13 @@ import { u } from "../lib/seo.js";
 </head>
 <body class="admin">
   <!-- §32 R-AM-1: barra in alto come quella del sito; le voci le scrive admin.js dopo l'accesso -->
-  <header class="top adm-top">
-    <a class="logo" href="#dashboard" translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="36" height="36">{CONFIG.siteName}<small>ADMIN</small></a>
+  <header class="top adm-top"><div class="top-in">
+    <a class="logo" href="#dashboard" translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="50" height="50">{CONFIG.siteName}<small>admin</small></a>
     <nav class="mainnav" id="adm-nav" aria-label="Sezioni del pannello"></nav>
     <span id="top-tools" class="top-tools"></span>
-  </header>
+  </div></header>
   <!-- §32 R-AM-2: su iPad verticale e telefono il menu è il dock in basso -->
-  <nav class="dock" id="adm-dock" aria-label="Sezioni del pannello" hidden></nav>
+  <nav class="dock" id="adm-dock" aria-label="Sezioni principali del pannello" hidden></nav>
   <div id="adm-pops"></div>
   <main id="main"><h1 id="sec" class="adm-sec">Pannello admin</h1><div id="main-in"><p class="muted">Caricamento…</p></div></main>
   <nav class="scroll-help" aria-label="Scorrimento">

@@ -23,7 +23,7 @@ const recipients = defaultRecipients(await getPages());
   <FanMap />
   <!-- R-LY-20: il blocco compare solo se c'è almeno un messaggio -->
   <section class="wall latest" aria-labelledby="latest-title" data-latest-box hidden>
-    <h2 id="latest-title" class="split">{t("board.latest")}</h2>
+    <h2 id="latest-title">{t("board.latest")}</h2>
     <ul class="notes" role="list" data-latest></ul>
   </section>
   <Comments target="guestbook" title={t("board.messages")} wall recipients={recipients} anchor="scrivi" />

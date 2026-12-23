@@ -20,7 +20,7 @@ let img = 0;
     {blocks.map((b: any) => {
       const side = b.imageUrl ? (img++ % 2 ? "rev" : "") : "";
       return (
-        <div class={`bio-block glass reveal ${b.imageUrl ? "has-img" : ""} ${side}`}>
+        <div class={`bio-block scheda ${b.imageUrl ? "has-img" : ""} ${side}`}>
           {b.imageUrl && <img class="bb-img" src={b.imageUrl} alt={b.imageAlt || ""} width="560" height="420" loading="lazy">}
           <div class="bb-text">
             {b.title && <H>{b.title}</H>}

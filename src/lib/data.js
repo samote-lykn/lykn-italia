@@ -21,6 +21,7 @@ function parseValue(v) {
 }
 const parseDoc = (d) => ({
   id: d.name.split("/").pop(),
+  ...(d.createTime && { createdAt: new Date(d.createTime) }), // §42 R-DIA-10: quando è stato aggiunto
   ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, parseValue(v)])),
 });
 

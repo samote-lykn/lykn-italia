@@ -4,7 +4,6 @@ const lang = pageLang();
 const t = T(lang);
 const form = document.querySelector("[data-filters]");
 if (form) {
-  form.hidden = false;
   const cards = [...document.querySelectorAll(".event[data-day]")];
   const groups = [...document.querySelectorAll("[data-group]")];
   const none = document.querySelector(".no-results");

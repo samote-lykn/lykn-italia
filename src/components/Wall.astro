@@ -7,7 +7,7 @@ const t = T(langOf(Astro));
 const { recipients } = Astro.props;
 ---
 <section class="wall" aria-labelledby="wall-title" data-wall data-recipients={JSON.stringify(recipients)}>
-  <h2 id="wall-title" class="split">{t("board.mosaic")}</h2>
+  <h2 id="wall-title">{t("board.mosaic")}</h2>
   <ul class="notes" role="list"><li class="note-empty muted">{t("c.loading")}</li></ul>
   <p class="wall-more">
     <button type="button" class="btn ghost" data-more hidden>{t("w.more")}</button>

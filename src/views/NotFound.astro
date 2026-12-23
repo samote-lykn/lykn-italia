@@ -1,6 +1,6 @@
 ---
 // Pagina 404 (spec §29.2): una sola per italiano e inglese (GitHub Pages ne serve una sola).
-// Grande "404" cromato, frase in tutte e due le lingue, home e card delle sole sezioni accese (§28).
+// Figura con la lente (Hairline), frase in tutte e due le lingue, home e card delle sole sezioni accese (§28).
 import Layout from "../layouts/Layout.astro";
 import { u } from "../lib/seo.js";
 import { T, lp } from "../lib/i18n.js";
@@ -26,6 +26,7 @@ const cards = CARDS.filter(([k]) => isOn(settings, k));
 <Layout title={`${it("nf.title")} · ${en("nf.title")}`} path="/404/" noindex noAlternate>
   <section class="nf">
     <p class="nf-num" aria-hidden="true">404</p>
+    <div class="figura" data-figura="loupe" aria-hidden="true"></div>
     <h1>{it("nf.lost")}</h1>
     <p class="nf-en" lang="en">{en("nf.lost")}</p>
     <p class="nf-actions">
@@ -37,10 +38,14 @@ const cards = CARDS.filter(([k]) => isOn(settings, k));
         <h2 id="nf-go">{it("nf.go")} <span lang="en" class="muted">· {en("nf.go")}</span></h2>
         <ul>
           {cards.map(([, h, k, i]) => (
-            <li><a class="glass" href={u(h)}><Fragment set:html={ico(i)} /><span translate={k ? undefined : "no"}>{k ? it(k) : "LYKN"}</span></a></li>
+            <li><a class="scheda" href={u(h)}><Fragment set:html={ico(i)} /><span translate={k ? undefined : "no"}>{k ? it(k) : "LYKN"}</span></a></li>
           ))}
         </ul>
       </nav>
     )}
   </section>
 </Layout>
+
+<script>
+  import "../scripts/figure.js";
+</script>

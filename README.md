@@ -129,10 +129,12 @@ src/lib/seo.js           dati strutturati schema.org
 src/lib/demo.js          dati di esempio
 src/scripts/site.js      commenti, "Ci sarò!", player su consenso, menu
 src/scripts/admin.js     pannello admin (sezioni e campi in SECTIONS)
-src/styles/global.css    stile "Shattered Storm" (colori in :root)
-src/scripts/hero.js      testata della home: pioggia, fulmini, conto alla rovescia
-src/scripts/hero3d.js    vetro 3D con Three.js (caricato solo se il dispositivo lo regge)
-src/scripts/fx.js        frattura, titolo cromato, coriandoli
+src/styles/global.css    stile chiaro "Il diario" (colori in :root)
+src/scripts/home.js          home nel browser: biglietto, mascotte, settimana
+src/lib/home.js              biglietto, settimana e prossime date della home (build e browser)
+src/scripts/visita.js        stelle sugli eventi aggiunti dopo l'ultima visita
+src/scripts/effetti.js       cambio di testo e "riduci animazioni"
+src/vendor/                  codice di altri, con le licenze
 design/                  tavola del concept e le 3 varianti del vetro
 firestore.rules          sicurezza del database
 firestore.indexes.json   indice per il mosaico dei messaggi
