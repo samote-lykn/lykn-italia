@@ -1,26 +1,16 @@
 ---
-// Finestra per creare il ticket ricordo di un evento (spec §49). Il pulsante è in EventCard.
+// Finestra per creare il ticket ricordo (spec §49). La apre ogni [data-ticket-open]: nella pagina dell'evento il pulsante è in
+// EventCard; nella home è nel biglietto (lib/home.js) e l'evento si cerca tra quelli della home, con lo slug del pulsante.
 import { CONFIG } from "../../site.config.mjs";
-import { langOf, T, L, kindOf, KIND_KEY } from "../lib/i18n.js";
-import { BANGKOK, evTz, fmtIn } from "../lib/tz.js";
+import { langOf, T, L, kindOf } from "../lib/i18n.js";
+import { compact } from "../lib/home.js";
 import { u } from "../lib/seo.js";
-interface Props { ev: any }
-const lang = langOf(Astro), t = T(lang), ev = L(Astro.props.ev, lang);
-// sempre ora thailandese (R-TCK-7); senza orario non si converte: vale il giorno scritto nell'evento
-const tz = ev.noTime ? evTz(ev) : BANGKOK;
-const f = (o: object) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "it-IT", { ...o, timeZone: tz } as any).format(ev.date);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const people = (CONFIG.people || []).filter(([id]: string[]) => (ev.people || []).includes(id)).map(([, name]: string[]) => name);
-const place = ev.venue || ev.city;
+interface Props { ev?: any }
+const lang = langOf(Astro), t = T(lang), ev = Astro.props.ev && L(Astro.props.ev, lang);
 const data = {
-  slug: ev.slug, title: ev.title, kind: t(KIND_KEY[kindOf(ev)]), day: f({ day: "numeric" }), month: f({ month: "short", year: "numeric" }),
-  cols: [
-    { label: t("tk.when"), value: cap(f({ weekday: "long", day: "numeric", month: "long" })), note: ev.noTime ? t("tk.noTime") : t("tk.time", { time: fmtIn(ev.date, lang, "time", tz) }) },
-    place && { label: t("tk.where"), value: place, note: ev.venue ? ev.city : "" },
-    people.length && { label: t("tk.with"), value: people.join(", ") },
-  ].filter(Boolean),
-  warn: t("tk.warn"), owner: t("tk.owner"), site: CONFIG.siteName, logo: u("/logo-italia.webp"),
-  credits: t("tk.credits", { url: new URL(u("/"), CONFIG.siteUrl).href.replace(/^https?:\/\/|\/$/g, "") }),
+  ev: ev && compact(ev, kindOf(ev)),
+  people: CONFIG.people || [], site: CONFIG.siteName, logo: u("/logo-italia.webp"),
+  url: new URL(u("/"), CONFIG.siteUrl).href.replace(/^https?:\/\/|\/$/g, ""),
 };
 const COLORS = [["yellow", "#ffce2e"], ["blue", "#a9d6ff"], ["red", "#ffa9ad"], ["green", "#a5e2c2"], ["pink", "#ffc2dc"], ["purple", "#d3c2f7"]];
 const LUPI = [["", "tk.none"], ["dorme", "tk.sleep"], ["chiuso", "tk.smile"], ["aperto", "tk.laugh"]];

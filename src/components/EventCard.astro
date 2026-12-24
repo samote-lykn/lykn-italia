@@ -38,7 +38,7 @@ const searchTitle = [Astro.props.ev.title, Astro.props.ev.titleEn].filter(Boolea
       {upcoming && ev.ticketUrl && <a class="btn" href={ev.ticketUrl} target="_blank" rel="noopener">{kind === "fanclub" ? t("btn.join") : t("btn.tickets")}</a>}
       {upcoming && <a class="btn ghost" href={icsFor(ev)} download={`${ev.slug}.ics`}>{t("btn.addCal")}</a>}
       {upcoming && <a class="btn ghost" href={gcalFor(ev)} target="_blank" rel="noopener">Google Calendar</a>}
-      {full && ev.status !== "cancelled" && <button type="button" class="btn ghost tk-open" data-ticket-open aria-haspopup="dialog">{t("btn.ticket")}</button>}
+      {full && ev.status !== "cancelled" && <button type="button" class="btn ghost tk-open" data-ticket-open={ev.slug} aria-haspopup="dialog">{t("btn.ticket")}</button>}
       {!full && <a class="btn ghost" href={href}>{t("btn.details")}</a>}
     </div>
   </div>

@@ -136,7 +136,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), tex
 .lang-btn .caret { width: 14px; height: 14px; transition: rotate .2s; } .lang-btn[aria-expanded="true"] .caret { rotate: 180deg; }
 .lang-dd .sub { left: auto; right: 0; margin: 0; width: 168px; }
 .lang-dd .sub a { display: flex; gap: 10px; min-height: 44px; box-sizing: border-box; } .lang-dd .sub a[aria-current] { background: var(--sole2); }
-@media (max-width: 359.98px) { .top .logo small { display: none; } }
+@media (max-width: 359.98px) { .top .logo small { display: none; } .voce { top: 2px; right: 184px; font-size: .92rem; } }
 
 /* ---------- Ticket ricordo (spec §49) ---------- */
 html:not(.js) .tk-open { display: none; }

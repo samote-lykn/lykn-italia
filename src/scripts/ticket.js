@@ -1,5 +1,6 @@
 // Finestra "Crea il tuo ticket" (spec §49). Tutto succede nel browser: il nome non esce da qui (R-TCK-11).
 import { T, pageLang } from "../lib/i18n.js";
+import { ticketData } from "../lib/ticket.js";
 import { imagePdf } from "../lib/pdf.js";
 import { drawTicket, fullHeight, loadArt, loadFonts, FULL_W } from "./ticket-draw.js";
 
@@ -7,11 +8,10 @@ const dlg = document.querySelector("[data-ticket]");
 if (dlg) init(dlg);
 
 function init(dlg) {
-  const t = T(pageLang()), form = dlg.querySelector("form"), canvas = dlg.querySelector("canvas");
-  const ev = JSON.parse(dlg.querySelector("[data-ticket-ev]").textContent);
+  const lang = pageLang(), t = T(lang), form = dlg.querySelector("form"), canvas = dlg.querySelector("canvas");
+  const info = JSON.parse(dlg.querySelector("[data-ticket-ev]").textContent);
   const { nome, colore, lupo } = form.elements, msg = dlg.querySelector("[data-ticket-msg]"), err = dlg.querySelector("[data-ticket-err]");
-  const fixed = [ev.title, ev.kind, ev.day, ev.month, ev.warn, ev.credits, ev.owner, ev.site, t("tk.you"), ...ev.cols.flatMap((k) => [k.label, k.value, k.note || ""])].join(" ");
-  let art = null, turn = 0;
+  let art = null, turn = 0, ev, fixed;
   const who = () => nome.value.replace(/\s+/g, " ").trim();
 
   /** Disegna; se intanto è partito un disegno più nuovo, lascia a lui. */
@@ -29,7 +29,18 @@ function init(dlg) {
   }
   const show = () => draw().catch(() => { msg.textContent = t("tk.fail"); });
 
-  document.querySelector("[data-ticket-open]")?.addEventListener("click", () => { msg.textContent = ""; dlg.showModal(); show(); });
+  // il biglietto della home si ridisegna: si ascolta il documento, e l'evento è quello del pulsante premuto
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ticket-open]");
+    if (!b) return;
+    const list = info.ev ? [info.ev] : JSON.parse(document.querySelector("[data-home-events]").textContent).events;
+    ev = ticketData(list.find((x) => x.s === b.dataset.ticketOpen), info, lang);
+    fixed = [ev.title, ev.kind, ev.day, ev.month, ev.warn, ev.credits, ev.owner, ev.site, t("tk.you"), ...ev.cols.flatMap((k) => [k.label, k.value, k.note])].join(" ");
+    msg.textContent = err.textContent = "";
+    nome.removeAttribute("aria-invalid");
+    dlg.showModal();
+    show();
+  });
   dlg.querySelector("[data-ticket-close]").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   addEventListener("resize", () => { if (dlg.open) show(); });

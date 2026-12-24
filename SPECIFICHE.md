@@ -1731,7 +1731,7 @@ Richiesta diretta: "tabelle > devo poter fare edit inline".
 Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome. Anteprima: `design/ticket/anteprima-ticket.png`.
 
 ### 49.1 Dove
-- **R-TCK-1** Nella pagina di ogni evento, anche passato, c'è il pulsante "Crea il tuo ticket". Non c'è per gli eventi annullati.
+- **R-TCK-1** Nella pagina di ogni evento, anche passato, c'è il pulsante "Crea il tuo ticket". Non c'è per gli eventi annullati. C'è anche nel biglietto della home, per l'evento mostrato in quel momento.
 - **R-TCK-2** Il pulsante apre una finestra con l'anteprima del ticket, che cambia mentre si sceglie.
 
 ### 49.2 Cosa si sceglie
@@ -1755,9 +1755,9 @@ Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome
 
 | N. | Domanda | Proposta |
 |---|---|---|
-| D117 | Pulsante anche nelle schede dell'elenco eventi? | **No**, solo nella pagina dell'evento: le schede hanno già tre pulsanti |
+| D117 | Dove mettere il pulsante? | Pagina dell'evento e **biglietto della home** (richiesta dell'utente). Non nelle schede dell'elenco, che hanno già tre pulsanti |
 | D118 | Ticket anche per gli eventi passati? | **Sì**, come ricordo |
 | D119 | Scritta "Non vale come biglietto d'ingresso per l'evento"? | **Sì**, dentro il ticket e sotto (richiesta dell'utente) |
 | D120 | Ricordare il nome per il ticket successivo? | **No**, non si salva niente |
 
-Codice: `src/components/TicketMaker.astro` (finestra), `src/scripts/ticket.js` (scelte e download), `src/scripts/ticket-draw.js` (disegno), `src/lib/pdf.js` (PDF senza librerie).
+Codice: `src/components/TicketMaker.astro` (finestra), `src/lib/ticket.js` (testi, uguali per home e pagina evento), `src/scripts/ticket.js` (scelte e download), `src/scripts/ticket-draw.js` (disegno), `src/lib/pdf.js` (PDF senza librerie).

@@ -5,6 +5,7 @@ import { langOf, lp, T, L, kindOf } from "../lib/i18n.js";
 import VideoCard from "../components/VideoCard.astro";
 import PostCard from "../components/PostCard.astro";
 import Calendar from "../components/Calendar.astro";
+import TicketMaker from "../components/TicketMaker.astro";
 import Mascotte from "../components/Mascotte.astro";
 import MemberCards from "../components/MemberCards.astro";
 import { CONFIG } from "../../site.config.mjs";
@@ -43,6 +44,7 @@ const webcal = feed.replace(/^https?:/, "webcal:");
         <Mascotte umore={view.mood} />
         <div class={view.solo ? "biglietto solo" : "biglietto"} data-biglietto set:html={view.ticket} />
       </section>
+      <TicketMaker />
 
       <!-- 2. Prossimi 7 giorni, con le novità dall'ultima visita -->
       <section class="home-block" aria-labelledby="settimana-titolo">
