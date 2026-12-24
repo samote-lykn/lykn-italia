@@ -1761,3 +1761,75 @@ Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome
 | D120 | Ricordare il nome per il ticket successivo? | **No**, non si salva niente |
 
 Codice: `src/components/TicketMaker.astro` (finestra), `src/lib/ticket.js` (testi, uguali per home e pagina evento), `src/scripts/ticket.js` (scelte e download), `src/scripts/ticket-draw.js` (disegno), `src/lib/pdf.js` (PDF senza librerie).
+
+---
+
+## 50. LYKYOU in 3D nella home – APPROVATO E REALIZZATO il 24 dicembre 2026
+
+Richiesta diretta (24 dicembre 2026): mettere nel sito la mascotte in 3D, da toccare e far muovere. Modello e movimenti sono già stati visti nella pagina di prova (`lykyou-3d/prova-sito/lykyou-interattivo.html`, fuori dal progetto del sito).
+
+### 50.1 Dove
+- **R-3D-1** Solo nella home, italiana e inglese, in un blocco tutto suo subito dopo "I prossimi 7 giorni" e prima del mese. Biglietto e prossimi 7 giorni restano in cima.
+- **R-3D-2** Il LYKYOU disegnato che si affaccia dal biglietto resta com'è.
+- **R-3D-3** Il blocco ha il titolo "Gioca con LYKYOU" ("Play with LYKYOU"), LYKYOU con la sua ombra direttamente sul cielo, senza riquadro, una riga di istruzioni e cinque pulsanti: Saluta, Salta, Gratta, Gira, Balla (Wave, Jump, Scratch, Spin, Dance).
+- **R-3D-4** Nel pannello, in Impostazioni → Sezioni, un interruttore "LYKYOU in 3D". Spento, il blocco sparisce dopo la pubblicazione e il modello non si scarica.
+
+### 50.2 Cosa fa
+
+| Gesto | Risposta |
+|---|---|
+| Muovere il mouse, o toccare lo schermo su LYKYOU | Lo segue con occhi e testa |
+| Grattare la testa | Chiude gli occhi, arrossisce; ogni tanto esce un cuore, a caso. Un tocco solo non ne fa uscire |
+| Prendere la coda | Si muove tutta in blocco; lasciata, torna oscillando. Da sola scodinzola |
+| Toccare la pancia | Salta |
+| Toccare una zampa | Saluta |
+| Toccare il naso | Gli prude il naso: fa due smorfie con tutta la bocca, da una parte e dall'altra, poi inspira e starnutisce ("Etciù!", "Achoo!" in inglese) con un leggero salto all'indietro. Scuote la testa e torna avanti camminando |
+| Trascinare lo sfondo accanto a lui | Gira su se stesso |
+| Premere Gira | Gira su se stesso sempre più veloce, finché gli viene il capogiro |
+| Premere Balla | Un balletto di circa 7 secondi: passi di lato, zampe in alto, una giravolta e la posa finale, con le note intorno. Toccarlo lo interrompe |
+| Lasciarlo girato, anche solo un po' di spalle, senza toccarlo per 3 secondi | Se ne accorge: saltello, zampe in alto e "!". Poi torna camminando verso chi guarda e saluta |
+| Farlo saltare più di 4 volte (con meno di 12 secondi tra un salto e l'altro) | Sbuffa ("Uff…", "Phew…"), si siede e per 20 secondi rifiuta tocchi e pulsanti scuotendo la testa. Poi si rialza e tutto torna come prima |
+| Farlo girare troppo e in fretta | Barcolla, cade con un tonfo, resta stordito con stelline e occhi a spirale, poi si rialza da solo |
+
+- **R-3D-5** Nessun suono. Sui telefoni che lo permettono, una vibrazione breve quando cade.
+- **R-3D-6** Non si salva e non si invia niente: nessun punteggio, nessun conteggio dei tocchi.
+
+### 50.3 Telefono, tastiera, accessibilità
+- **R-3D-7** Col dito, accanto a LYKYOU: su e giù scorre la pagina, di lato lo fa girare. La pagina resta ferma solo se si parte da LYKYOU. Ai lati resta sempre spazio libero, così non si rimane bloccati.
+- **R-3D-8** I cinque pulsanti funzionano anche da tastiera e non si spostano mai, neanche mentre LYKYOU si carica, salta o cade. Con le frecce sinistra e destra lo si fa girare.
+- **R-3D-9** Gli screen reader leggono una descrizione breve di LYKYOU e i nomi dei pulsanti; cuori, stelle e nuvolette non vengono letti.
+- **R-3D-10** Con "riduci animazioni" si vede l'immagine ferma e il pulsante "Fallo muovere". Chi lo preme ha movimenti ridotti: niente caduta né scossa dell'inquadratura, solo le stelline, anche con Gira. Balla diventa un dondolio e, se è di spalle, si rigira piano senza camminare. Lo starnuto resta sul posto, senza salto.
+
+### 50.4 Peso e velocità
+- **R-3D-11** All'apertura della home si carica solo un'immagine ferma di LYKYOU (obiettivo: sotto 40 KB). Il 3D pesa circa 1 MB (850 KB il modello, 156 KB il codice) e si scarica solo quando il blocco sta per entrare nello schermo. Quando è pronto prende il posto dell'immagine nella stessa posa, senza salti.
+- **R-3D-12** Con il risparmio dati attivo o una rete molto lenta non si scarica da solo: resta l'immagine con il pulsante "Fallo muovere".
+- **R-3D-13** Se il dispositivo non regge il 3D o il download non riesce, resta l'immagine ferma, senza messaggi d'errore. In quel caso i cinque pulsanti e le istruzioni non ci sono, ma il loro spazio resta.
+- **R-3D-14** Si ferma quando esce dallo schermo o si cambia scheda, per non consumare batteria. Se il dispositivo fatica, si abbassa da sola la definizione.
+- **R-3D-15** Tutto sta nel sito: nessun servizio esterno, costo zero. Il modello viene pubblicato già compresso, perché non è detto che GitHub Pages comprima quel tipo di file.
+
+### 50.5 Controlli prima della pubblicazione
+- **R-3D-16** Prove a 320, 375, 768, 1024 e 1440 px, con mouse, tocco e tastiera, in italiano e in inglese, con "riduci animazioni", senza 3D e con rete lenta. Obiettivo: movimento fluido, almeno 30 immagini al secondo su un telefono medio.
+- **R-3D-17** Prima della pubblicazione, prova su un telefono Samsung vero: fluidità, scorrimento, vibrazione.
+
+### 50.6 Fuori da questa versione
+- Altre pagine, vestiti o accessori, suoni, LYKYOU che cambia umore con gli eventi del giorno.
+
+### 50.7 Decisioni
+
+| N. | Domanda | Proposta |
+|---|---|---|
+| D121 | Dove sta nella home? | Prima tra "Segui il calendario" e i membri; poi, su richiesta, **subito dopo "I prossimi 7 giorni"**, perché era troppo in basso |
+| D122 | Resta anche il LYKYOU del biglietto? | **Sì**: cambia posa con gli eventi e pesa pochissimo |
+| D123 | Si carica da solo o al tocco? | **Da solo**, poco prima di vederlo; al tocco con risparmio dati, rete lenta o "riduci animazioni" |
+| D124 | Suoni? | **No** |
+| D125 | Vibrazione quando cade? | **Sì**, breve, solo sui telefoni che la permettono |
+| D126 | Interruttore nel pannello? | **Sì**, acceso già dalla prima pubblicazione |
+
+Realizzazione:
+- Codice: `src/components/Lykyou3d.astro` (blocco e stili), `src/scripts/lykyou3d.js` (decide quando caricare), `src/scripts/lykyou/` (`scena.js` modello ed effetti, `motore.js` movimenti, `stile.js` acquerello). Modello e immagine ferma in `src/assets/lykyou/`. Libreria three.js 0.188.0 (licenza MIT).
+- Interruttore: `HOME_BLOCKS` in `src/lib/sections.js`, chiave `lykyou3d`. Non servono nuove regole di Firestore.
+- Su computer e iPad il testo sta a sinistra e LYKYOU a destra; sotto i 760 px è tutto in colonna.
+- Peso misurato: immagine ferma 39 KB, codice circa 150 KB compresso, modello 848 KB.
+- Le istruzioni per le frecce compaiono sotto i pulsanti quando si arriva lì con la tastiera.
+- `design/lykyou-3d/` contiene i due script: `lykyou.py` crea la scena in Blender, `esporta.py` la esporta. Il file `.blend` (13 MB) resta fuori, per non appesantire il progetto pubblico.
+- Da fare: prova su un telefono Samsung vero (R-3D-17).

@@ -12,7 +12,8 @@
     "@fontsource/mali": "5.3.1",
     "@fontsource/mitr": "5.3.1",
     "astro": "7.4.14",
-    "exceljs": "4.4.0"
+    "exceljs": "4.4.0",
+    "three": "0.188.0"
   },
   "engines": {
     "node": ">=22.23.4"

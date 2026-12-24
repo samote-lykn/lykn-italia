@@ -15,6 +15,9 @@ export const SITE_SECTIONS = [
   { key: "games", label: "Giochi", path: "/giochi/", cols: ["memory", "quiz", "persona"] },
 ];
 
+// Blocchi della home senza una pagina propria (spec §50, R-3D-4): stesso interruttore, nessun indirizzo da togliere.
+export const HOME_BLOCKS = [{ key: "lykyou3d", label: "LYKYOU in 3D (blocco della home)" }];
+
 /** Una sezione è accesa se non è stata spenta esplicitamente (i siti esistenti restano come sono). */
 export const isOn = (settings, key) => settings?.sections?.[key] !== false;
 

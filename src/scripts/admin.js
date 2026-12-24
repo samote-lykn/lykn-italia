@@ -6,7 +6,7 @@ import { esc, fmtDate, slugify, eventSlug, TINTS, personColors } from "../lib/ut
 import { ROME, BANGKOK, QUICK_TZ, evTz, zonedToDate, toZonedInput, tzName, allTz, gmtLabel, cityOf, fmtIn } from "../lib/tz.js";
 import { defaultRecipients, recipientsDoc, RECIPIENTS_DOC, GROUP } from "../lib/recipients.js";
 import { ib, il, ico, bt, lt } from "./admin-icons.js";
-import { SITE_SECTIONS, isOn } from "../lib/sections.js";
+import { SITE_SECTIONS, HOME_BLOCKS, isOn } from "../lib/sections.js";
 import { isPlaceholder } from "../lib/match-event.js";
 import { tableDefs, mountTable } from "./admin-table.js";
 import { INLINE, openCell } from "./admin-cell.js";
@@ -1081,7 +1081,7 @@ function fieldHtml([name, label, type = "text", required, max], value, doc, pres
   }
   if (type === "sections") {
     return `<fieldset class="checks sections-ed"><legend>${label}</legend><p class="muted">Una sezione spenta sparisce da menu, footer e Google e, dopo la pubblicazione, il suo indirizzo porta a "Pagina non trovata". I contenuti non vengono cancellati. Home e Privacy restano sempre accese.</p>
-      ${SITE_SECTIONS.map((x) => `<label class="switch"><input type="checkbox" name="sec_${x.key}" ${isOn({ sections: value }, x.key) ? "checked" : ""}> ${esc(x.label)}</label>`).join("")}</fieldset>`;
+      ${[...SITE_SECTIONS, ...HOME_BLOCKS].map((x) => `<label class="switch"><input type="checkbox" name="sec_${x.key}" ${isOn({ sections: value }, x.key) ? "checked" : ""}> ${esc(x.label)}</label>`).join("")}</fieldset>`;
   }
   if (type === "blocks") return `<fieldset class="blocks-ed"><legend>${label}</legend><p class="muted">Ogni blocco ha titolo, immagine, testo e link per approfondire. Sul sito le immagini si alternano a sinistra e a destra.</p><div data-blocks></div></fieldset>`;
   if (type === "datetime") return `<label>${label}<input type="datetime-local" name="${name}" value="${value ? toLocalInput(value) : ""}" ${req}></label>`;
@@ -1116,7 +1116,7 @@ function readForm(form, fields) {
       continue;
     }
     if (type === "counts") { out[name] = Object.fromEntries([...MEMBERS, ["group"]].map(([id]) => [id, Math.max(0, Number(form.elements[`count_${id}`].value) || 0)])); continue; }
-    if (type === "sections") { out[name] = Object.fromEntries(SITE_SECTIONS.map((x) => [x.key, form.elements[`sec_${x.key}`].checked])); continue; }
+    if (type === "sections") { out[name] = Object.fromEntries([...SITE_SECTIONS, ...HOME_BLOCKS].map((x) => [x.key, form.elements[`sec_${x.key}`].checked])); continue; }
     if (type === "datetime-tz") {
       const tz = form.elements.tz.value, noTime = form.elements.noTime.checked;
       // senza orario: mezzogiorno del giorno dell'evento nel suo fuso (R-NT-4)
@@ -1527,8 +1527,9 @@ async function renderSettings(panel) {
     e.preventDefault();
     if (!(await ask("Salvare le impostazioni del sito?", "Salva", "save"))) return;
     const val = readForm(e.target, fields);
-    const turnedOff = SITE_SECTIONS.filter((x) => isOn(cur, x.key) && !val.sections[x.key]).map((x) => x.label.split(" (")[0]);
-    if (turnedOff.length && !(await ask(`Spegnere ${turnedOff.join(", ")}? Spariscono dal sito e i loro dati non si leggono più dall'esterno. Le pagine vengono tolte alla prossima pubblicazione. Non si cancella nulla.`, "Spegni", "hide"))) return;
+    const turnedOff = [...SITE_SECTIONS, ...HOME_BLOCKS].filter((x) => isOn(cur, x.key) && !val.sections[x.key]).map((x) => x.label.split(" (")[0]);
+    const soloBlocchi = !SITE_SECTIONS.some((x) => isOn(cur, x.key) && !val.sections[x.key]); // §50: i blocchi della home non hanno pagine né dati
+    if (turnedOff.length && !(await ask(soloBlocchi ? `Spegnere ${turnedOff.join(", ")}? Sparisce dalla home alla prossima pubblicazione. Si può riaccendere quando vuoi.` : `Spegnere ${turnedOff.join(", ")}? Spariscono dal sito e i loro dati non si leggono più dall'esterno. Le pagine vengono tolte alla prossima pubblicazione. Non si cancella nulla.`, "Spegni", "hide"))) return;
     await fs.setDoc(ref, val, { merge: true });
     Object.assign(cur, val);
     siteSettings = { ...siteSettings, ...val };

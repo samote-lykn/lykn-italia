@@ -32,7 +32,7 @@ const agentationDev = {
     "astro:config:setup": ({ command, injectScript, updateConfig }) => {
       if (command !== "dev") return;
       injectScript("page", 'import "/src/dev/agentation.js";');
-      updateConfig({ vite: { optimizeDeps: { include: ["react", "react-dom/client", "agentation"] } } });
+      updateConfig({ vite: { optimizeDeps: { include: ["react", "react-dom/client", "agentation", "three"] } } });
     },
   },
 };

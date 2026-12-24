@@ -61,7 +61,8 @@ const S = {
     "h.sing": "Oggi si canta! Io sono già pronto.", "h.awake": "Occhi aperti: oggi tocca a {who}!", "h.awakeAny": "Occhi aperti: oggi succede qualcosa!", "h.sleep": "Oggi si dorme. Ti sveglio io per il prossimo.", "h.wave": "Saluta la mascotte", "h.saved": "Salvato",
     "h.week": "I prossimi 7 giorni", "h.fresh1": "1 evento nuovo dall'ultima visita", "h.freshN": "{n} eventi nuovi dall'ultima visita", "h.members": "Quando li vediamo?", "h.dayNone": "Tocca un giorno colorato per vedere gli eventi.",
     "h.follow": "Segui il calendario", "h.followText": "Ti colleghi una volta sola: gli eventi nuovi arrivano da soli nel tuo calendario.", "h.followNote": "Google si aggiunge da computer, poi compare anche sul telefono. Le novità possono arrivare dopo qualche ora.", "h.copy": "Copia l'indirizzo", "h.copied": "Copiato",
-    "h.latest": "Ultimi video e news", "h.board": "Scrivi ai LYKN",
+    "h.latest": "Ultimi video e news",
+    "l3.title": "Gioca con LYKYOU", "l3.how": "Grattagli la testa, prendi la coda, tocca la pancia o una zampa. E non farlo girare troppo!", "l3.alt": "LYKYOU, il lupetto dei LYKN: un occhio giallo con la stella, uno azzurro con il cuore e il collare nero a punte.", "l3.wave": "Saluta", "l3.jump": "Salta", "l3.scratch": "Gratta", "l3.spin": "Gira", "l3.dance": "Balla", "l3.start": "Fallo muovere", "l3.wait": "Arriva…", "l3.keys": "Con le frecce ← e → lo fai girare.", "l3.achoo": "Etciù!", "l3.phew": "Uff…", "h.board": "Scrivi ai LYKN",
     "hero.sr": "{band}: {site}, fan site non ufficiale",
     "cd.days": "giorni", "cd.hours": "ore", "cd.min": "min", "day": "giorno", "days": "giorni",
     
@@ -186,7 +187,8 @@ const S = {
     "h.sing": "There's singing today! I'm ready.", "h.awake": "Eyes open: today it's {who}!", "h.awakeAny": "Eyes open: something's on today!", "h.sleep": "Nap day. I'll wake you for the next one.", "h.wave": "Say hi to the mascot", "h.saved": "Saved",
     "h.week": "The next 7 days", "h.fresh1": "1 new event since your last visit", "h.freshN": "{n} new events since your last visit", "h.members": "When do we see them?", "h.dayNone": "Tap a coloured day to see its events.",
     "h.follow": "Follow the calendar", "h.followText": "Connect once and new events show up in your own calendar.", "h.followNote": "Add it to Google from a computer, then it shows on your phone too. Updates can take a few hours.", "h.copy": "Copy the address", "h.copied": "Copied",
-    "h.latest": "Latest videos and news", "h.board": "Write to LYKN",
+    "h.latest": "Latest videos and news",
+    "l3.title": "Play with LYKYOU", "l3.how": "Scratch LYKYOU's head, grab the tail, tap the belly or a paw. Just don't spin too much!", "l3.alt": "LYKYOU, the LYKN wolf cub: one yellow eye with a star, one blue eye with a heart and a spiky black collar.", "l3.wave": "Wave", "l3.jump": "Jump", "l3.scratch": "Scratch", "l3.spin": "Spin", "l3.dance": "Dance", "l3.start": "Make LYKYOU move", "l3.wait": "On the way…", "l3.keys": "Use ← and → to spin LYKYOU.", "l3.achoo": "Achoo!", "l3.phew": "Phew…", "h.board": "Write to LYKN",
     "hero.sr": "{band}: {site}, unofficial fan site",
     "cd.days": "days", "cd.hours": "hours", "cd.min": "min", "day": "day", "days": "days",
     
