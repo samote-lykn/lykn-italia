@@ -104,7 +104,7 @@ Senza dominio personalizzato imposta in `site.config.mjs`: `siteUrl: "https://UT
 - **Video**: card con anteprima, piattaforma e "Persone presenti" (si vedono anche sul sito sotto il titolo).
 - **Discografia, News, Biografia**: liste compatte. Ogni elemento ha campi facoltativi per immagine, testo alternativo e SEO. In Biografia, per ogni membro scegli il colore della carta e i suoi profili **X, Instagram e TikTok**.
 - **Messaggi**: card con nome → destinatario, paese, dove e quando. Approva, nascondi (resta salvato ma sparisce dal sito) o elimina. I messaggi approvati compaiono **subito** sul sito e il paese conta nella cartina dei fan. Se i numeri della cartina sembrano sbagliati usa il pulsante "Ricalcola".
-- **Imp. messaggi**: l'elenco della tendina "A" di LYKNYOU Messages (LYKN e i membri). Puoi aggiungere, rinominare, riordinare, cambiare colore o nascondere: vale subito, senza pubblicare. Il pannello crea l'elenco di partenza al primo accesso.
+- **Imp. messaggi**: l'elenco della tendina "A" di LYKYOU Messages (LYKN e i membri). Puoi aggiungere, rinominare, riordinare, cambiare colore o nascondere: vale subito, senza pubblicare. Il pannello crea l'elenco di partenza al primo accesso.
 - **Impostazioni**: slogan, email e social della fanpage, e i **canali ufficiali** della band. Tutti i social si cambiano dal pannello e vanno online con "Pubblica"; gli indirizzi in `site.config.mjs` servono solo come partenza.
 - **Inglese**: il sito è in italiano e inglese (`/en/`). Ogni contenuto ha campi facoltativi con la bandierina 🇬🇧: se li lasci vuoti, la pagina inglese mostra il testo italiano con la nota "Available in Italian only". I testi fissi del sito stanno in `src/lib/i18n.js`.
 

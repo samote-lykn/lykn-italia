@@ -172,7 +172,8 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{}}={}){
     perno(B[1],H,COLLO,testaX.x,testaY.x,testaZ.x+inclina.x+roll*.4);perno(B[16],B[1],MUSO,0,SM[0].x*.35,SM[2].x);B[16].multiply(m1.makeTranslation(MUSO.x+SM[0].x,MUSO.y+SM[1].x,MUSO.z)).multiply(m2.makeScale(SM[3].x,SM[4].x,1)).multiply(m1.makeTranslation(-MUSO.x,-MUSO.y,-MUSO.z)); perno(B[2],B[1],ORD,0,0,orD.x);perno(B[3],B[1],ORS,0,0,orS.x);perno(B[4],B[0],SPD,0,0,brD.x);perno(B[5],B[0],SPS,0,0,-brS.x)
     {const p=Math.sin(passi),q=Math.cos(passi),lato=ballo>=0?.25:1;perno(B[14],B[0],ANCAD,-p*.42*ampio*lato-1.34*siede,.26*siede,0);perno(B[15],B[0],ANCAS,p*.42*ampio*lato-1.34*siede,-.26*siede,0)
       const su=(ballo>=0?p*.62:q*.42)*ampio;B[14].multiply(m1.makeTranslation(0,Math.max(0,su),0));B[15].multiply(m1.makeTranslation(0,Math.max(0,-su),0))
-      if(siede){const k=1-.16*siede;[[14,ANCAD],[15,ANCAS]].forEach(([i,a])=>B[i].multiply(m1.makeTranslation(a.x,a.y,a.z)).multiply(m2.makeScale(k,k,k)).multiply(m1.makeTranslation(-a.x,-a.y,-a.z)))}}
+      u.uPup.value.w=siede
+      if(siede){const k=1-.16*siede;[[14,ANCAD],[15,ANCAS]].forEach(([i,a])=>B[i].premultiply(m1.makeTranslation(-.2*Math.sign(a.x)*siede,0,0)).multiply(m1.makeTranslation(a.x,a.y,a.z)).multiply(m2.makeScale(k,k,k)).multiply(m1.makeTranslation(-a.x,-a.y,-a.z)))}}
     // coda: catena di punti con molle
     const allegra=fel||saluto>=0||ballo>=0, w=Math.sin(tempo*(allegra?9:1.7))*(allegra?.20:.07)*vivo*(1-rigida)
     if(presa){t1.copy(NODI[presa.k]).sub(NODI[0]).normalize();t2.copy(presa.m).sub(presa.s).sub(NODI[0]);t2.z=Math.min(t2.z,.1);t2.normalize();qr.setFromUnitVectors(t1,t2);const a=2*Math.acos(clamp(qr.w,-1,1)),s=Math.sin(a/2)||1;RX.m=clamp(qr.x/s*a,-.45,.45);RY.m=clamp(qr.y/s*a,-.5,.5);RZ.m=clamp(qr.z/s*a,-.85,.42)}else ROT.forEach(m=>m.m=0)

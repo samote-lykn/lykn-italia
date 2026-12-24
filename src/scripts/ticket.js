@@ -22,6 +22,7 @@ function init(dlg) {
     [art] = await Promise.all([art || loadArt(ev.logo), loadFonts(fixed + name)]);
     if (!file && me !== turn) return;
     canvas.parentElement.style.aspectRatio = `${FULL_W} / ${fullHeight(ev)}`;
+    form.style.setProperty("--ticket", colore.value); // i disegni della scelta di LYKYOU hanno il colore del ticket
     const opt = { name, color: colore.value, lupo: lupo.value };
     if (file) return drawTicket(file, ev, art, opt);
     drawTicket(canvas, ev, art, opt, Math.min(1.5, (canvas.parentElement.clientWidth * (devicePixelRatio || 1)) / FULL_W));

@@ -4,7 +4,7 @@
 |---|---|
 | Versione | 1.12 (biografie a blocchi, timeline, premi) |
 | Data | 7 dicembre 2026 |
-| Stato | v1.0, v1.1 (SEO) e v1.2 (identità visiva, fan site) approvate il 7 dicembre 2026. v1.3 (§16) approvata lo stesso giorno. Anche la v1.4 (§17, nuova grafica) è approvata il 7 dicembre 2026. Anche la v1.5 (§18, italiano e inglese) è approvata il 7 dicembre 2026. Anche la v1.6 (§19, cartina dei fan) è approvata il 7 dicembre 2026. La v1.7 (§20) raccoglie richieste dirette dello stesso giorno. Anche la v1.8 (§21, bacheca LYKNYOU) è approvata il 7 dicembre 2026, con le proposte di D36–D39. Anche la v1.9 (§22, import da Excel) e la v1.10 (§23, fusi orari) sono approvate il 7 dicembre 2026, con le proposte di D40–D47. Anche la v1.11 (§24, pannello admin e dashboard) è approvata il 7 dicembre 2026, con le proposte di D48–D53. R-ADM-16/17 e R-V17-11/12 sono richieste dirette dello stesso giorno. Anche la v1.12 (§25, biografie a blocchi, timeline e premi) è approvata il 7 dicembre 2026, con le proposte di D54–D57 |
+| Stato | v1.0, v1.1 (SEO) e v1.2 (identità visiva, fan site) approvate il 7 dicembre 2026. v1.3 (§16) approvata lo stesso giorno. Anche la v1.4 (§17, nuova grafica) è approvata il 7 dicembre 2026. Anche la v1.5 (§18, italiano e inglese) è approvata il 7 dicembre 2026. Anche la v1.6 (§19, cartina dei fan) è approvata il 7 dicembre 2026. La v1.7 (§20) raccoglie richieste dirette dello stesso giorno. Anche la v1.8 (§21, bacheca LYKYOU) è approvata il 7 dicembre 2026, con le proposte di D36–D39. Anche la v1.9 (§22, import da Excel) e la v1.10 (§23, fusi orari) sono approvate il 7 dicembre 2026, con le proposte di D40–D47. Anche la v1.11 (§24, pannello admin e dashboard) è approvata il 7 dicembre 2026, con le proposte di D48–D53. R-ADM-16/17 e R-V17-11/12 sono richieste dirette dello stesso giorno. Anche la v1.12 (§25, biografie a blocchi, timeline e premi) è approvata il 7 dicembre 2026, con le proposte di D54–D57 |
 
 ---
 
@@ -692,23 +692,23 @@ Richieste dirette del 7 dicembre 2026.
 - **R-V17-9** **Pannello admin** (richiesta diretta): menu delle sezioni in alto, diviso in gruppi (Contenuti: Eventi, Video, Discografia, News, Biografia · Fan: Commenti, Destinatari · Sito: Impostazioni), che resta visibile scorrendo. Il riquadro "Pubblicazione" è una barra **fissa in basso**. Su telefono il menu è una riga che scorre di lato.
 - **R-V17-10** (richiesta diretta, aggiornata) Su **tutte le pagine**, compreso il pannello admin, c'è un solo pulsante fisso in basso a destra: **↑ torna in cima**. Compare dopo che si è scesi di circa 300px e sparisce di nuovo in cima. Con "riduci movimento" il salto è immediato. Il pulsante "vai in fondo" è stato tolto.
 - **R-V17-11** (richiesta diretta) **Cielo stellato** dietro a tutto il sito: tante piccole stelle ferme (alcune azzurre o lilla) che brillano piano, sotto le particelle di luce che salgono. Scorrendo si muovono appena (parallasse leggera). Con "riduci movimento" le stelle restano, ma ferme.
-- **R-V17-12** (richiesta diretta) Il **menu del sito** è lo stesso del pannello admin: pulsante ☰ in alto a destra su tutti i dispositivi, che apre un menu a tutto schermo con voci grandi divise in gruppi (Home · LYKN: Eventi, Video, Musica, News, Bio · Fan: LYKNYOU, Fanpage) e il selettore IT / EN in fondo. Si chiude con ×, Esc o scegliendo una voce. Senza JavaScript le voci restano visibili come elenco.
+- **R-V17-12** (richiesta diretta) Il **menu del sito** è lo stesso del pannello admin: pulsante ☰ in alto a destra su tutti i dispositivi, che apre un menu a tutto schermo con voci grandi divise in gruppi (Home · LYKN: Eventi, Video, Musica, News, Bio · Fan: LYKYOU, Fanpage) e il selettore IT / EN in fondo. Si chiude con ×, Esc o scegliendo una voce. Senza JavaScript le voci restano visibili come elenco.
 - **R-V17-7** Gli account dei membri sono stati raccolti da siti di fan e **vanno verificati** (spunta blu) prima della pubblicazione: un link sbagliato manderebbe i fan su un profilo falso.
 
 ---
 
-## 21. [v1.8] Bacheca LYKNYOU: mosaico di messaggi, mittente e destinatario
+## 21. [v1.8] Bacheca LYKYOU: mosaico di messaggi, mittente e destinatario
 
-Richiesta del 7 dicembre 2026. I fan dei LYKN si chiamano **LYKNYOU**: la bacheca diventa la loro.
+Richiesta del 7 dicembre 2026. I fan dei LYKN si chiamano **LYKYOU**: la bacheca diventa la loro.
 
 ### 21.1 Nomi
-- **R-LY-1** La pagina `/fan/` si chiama **LYKNYOU Messages** (titolo, titolo per Google, briciole di pane), uguale in italiano e in inglese perché è un nome. L'indirizzo `/fan/` non cambia.
-- **R-LY-2** La cartina dei fan si chiama **LYKNYOU Map**. Il sottotitolo resta tradotto ("Da dove ci scrivete" / "Where you write from").
-- **R-LY-3** Nel menu la voce diventa **LYKNYOU** (vedi D37).
+- **R-LY-1** La pagina `/fan/` si chiama **LYKYOU Messages** (titolo, titolo per Google, briciole di pane), uguale in italiano e in inglese perché è un nome. L'indirizzo `/fan/` non cambia.
+- **R-LY-2** La cartina dei fan si chiama **LYKYOU Map**. Il sottotitolo resta tradotto ("Da dove ci scrivete" / "Where you write from").
+- **R-LY-3** Nel menu la voce diventa **LYKYOU** (vedi D37).
 
 ### 21.2 Ordine della pagina
-1. Titolo "LYKNYOU Messages", due righe di introduzione e un pulsante **"Scrivi un messaggio"** che porta al modulo.
-2. **LYKNYOU Map** (com'è oggi, senza numeri d'ordine nella classifica).
+1. Titolo "LYKYOU Messages", due righe di introduzione e un pulsante **"Scrivi un messaggio"** che porta al modulo.
+2. **LYKYOU Map** (com'è oggi, senza numeri d'ordine nella classifica).
 3. **Mosaico dei messaggi** (subito sotto la cartina, §21.3).
 4. **Modulo** per scrivere.
 
@@ -729,8 +729,8 @@ Richiesta del 7 dicembre 2026. I fan dei LYKN si chiamano **LYKNYOU**: la bachec
 - **R-LY-15** I messaggi già scritti senza destinatario compaiono come indirizzati a **LYKN**.
 - **R-LY-16** DA e A valgono **solo per la bacheca**. I commenti di eventi e news restano come sono.
 - **R-LY-17** Nel pannello admin, in "Commenti", ogni messaggio della bacheca mostra anche "→ destinatario".
-- **R-LY-18** (richiesta diretta) In home resta il riquadro del concept-v2: "La bacheca" · **"Lascia un messaggio per i LYKN"**, con le bolle che salgono. Le bolle mostrano gli **ultimi messaggi veri** della bacheca (nome in evidenza + inizio del messaggio, letti nel browser); finché non ce ne sono, restano le frasi d'invito. Il pulsante porta al modulo della pagina LYKNYOU Messages.
-- **R-LY-19** (richiesta diretta, aggiornata; sostituisce l'ordine di §21.2) Ordine della pagina LYKNYOU Messages, sotto titolo, introduzione e pulsante "Scrivi un messaggio": **1) LYKNYOU Map**, **2) gli ultimi 4 messaggi approvati** (stessi foglietti del mosaico, cliccabili e ingranditi nella stessa finestra), **3) il modulo** per scrivere, **4) tutti i messaggi** (mosaico con scorrimento infinito). Il pulsante porta direttamente al modulo.
+- **R-LY-18** (richiesta diretta) In home resta il riquadro del concept-v2: "La bacheca" · **"Lascia un messaggio per i LYKN"**, con le bolle che salgono. Le bolle mostrano gli **ultimi messaggi veri** della bacheca (nome in evidenza + inizio del messaggio, letti nel browser); finché non ce ne sono, restano le frasi d'invito. Il pulsante porta al modulo della pagina LYKYOU Messages.
+- **R-LY-19** (richiesta diretta, aggiornata; sostituisce l'ordine di §21.2) Ordine della pagina LYKYOU Messages, sotto titolo, introduzione e pulsante "Scrivi un messaggio": **1) LYKYOU Map**, **2) gli ultimi 4 messaggi approvati** (stessi foglietti del mosaico, cliccabili e ingranditi nella stessa finestra), **3) il modulo** per scrivere, **4) tutti i messaggi** (mosaico con scorrimento infinito). Il pulsante porta direttamente al modulo.
 - **R-V17-13** (richiesta diretta) Filtri della pagina Eventi: in prima riga la striscia dei giorni della settimana corrente con le frecce ‹ › per la settimana prima o dopo (clic su un giorno lo seleziona, un secondo clic lo toglie); in seconda riga le chip delle persone e subito a destra la scelta del fuso orario; ricerca per titolo e giorno preciso stanno nella finestra "Altri filtri", il cui pulsante mostra quanti filtri extra sono attivi.
 - **R-V17-14** (richiesta diretta) I link video non incorporabili mostrano un riquadro con il cerchio "play" e il pulsante "Guarda su {sito}", coerente con gli altri pulsanti tondi.
 - **R-V17-15** Pagina Fanpage/contatti: le righe dei membri hanno la linea divisoria solo tra un membro e l'altro, non sopra i singoli pulsanti social.
@@ -738,7 +738,7 @@ Richiesta del 7 dicembre 2026. I fan dei LYKN si chiamano **LYKNYOU**: la bachec
 ### 21.5 Decisioni (approvate il 7 dicembre 2026, tutte come da proposta)
 | # | Domanda | Proposta |
 |---|---|---|
-| D36 | Il nome si scrive **LYKNYOU** (come hai scritto "i fan si chiamano LYKNYOU") e non "LYKYOU"? | **LYKNYOU**: "LYKNYOU Messages" e "LYKNYOU Map" |
+| D36 | Il nome si scrive **LYKNYOU** (come hai scritto "i fan si chiamano LYKNYOU") e non "LYKYOU"? | **LYKNYOU**: "LYKNYOU Messages" e "LYKNYOU Map". **Sostituita da D127** |
 | D37 | Voce del menu: "LYKNYOU" o "LYKNYOU Messages" (più lunga)? | **LYKNYOU** |
 | D38 | Ingrandimento: con frecce ‹ › per scorrere i messaggi, o solo apri e chiudi? | **Con le frecce** |
 | D39 | La tendina A è obbligatoria con LYKN già scelto, o c'è anche "Tutti / nessuno in particolare"? | **Obbligatoria, LYKN già scelto** |
@@ -939,10 +939,10 @@ Richieste del 7 dicembre 2026, approvate lo stesso giorno con le proposte di D54
 Anteprima cliccabile: `design/menu-b2.html`. Sostituisce R-V17-12 (menu a tutto schermo, non piaciuto). Il menu a tutto schermo resta solo nel pannello admin.
 
 ### 26.1 Menu (proposta B rivista)
-- **R-MENU-1** Le voci, nell'ordine: **Home** (solo su PC), **Eventi, LYKNYOU, LYKN, Link, Altro**. LYKN porta alla biografia (`/bio/`). **Link** apre un sottomenu con **Video** e **Musica**. **Altro** contiene **News** e **Fanpage**.
-- **R-MENU-2** Le tre voci principali sono **Eventi, LYKNYOU e Link**: hanno l'icona colorata (azzurro, rosa, lilla) e il testo più chiaro. Nessuna voce ha bordo o sottolineatura, tranne la sezione attiva (R-MENU-5).
+- **R-MENU-1** Le voci, nell'ordine: **Home** (solo su PC), **Eventi, LYKYOU, LYKN, Link, Altro**. LYKN porta alla biografia (`/bio/`). **Link** apre un sottomenu con **Video** e **Musica**. **Altro** contiene **News** e **Fanpage**.
+- **R-MENU-2** Le tre voci principali sono **Eventi, LYKYOU e Link**: hanno l'icona colorata (azzurro, rosa, lilla) e il testo più chiaro. Nessuna voce ha bordo o sottolineatura, tranne la sezione attiva (R-MENU-5).
 - **R-MENU-3** **PC (da 1000px circa):** barra in alto con tutto il menu visibile: logo, voci con icona, lingua a destra. Link è un menu a tendina (Video, Musica, ognuno con una riga di descrizione). News e Fanpage stanno direttamente nella barra, dopo un separatore, senza "Altro".
-- **R-MENU-4** **iPad e telefono (sotto i 1000px circa):** in alto restano solo logo e lingua. In basso c'è un **dock** fluttuante sempre visibile con cinque voci (icona più etichetta): Eventi, LYKNYOU, LYKN, Link, Altro. **Home non è nel dock** (richiesta diretta): si torna alla home toccando il logo "LYKN Italia" in alto. Link e Altro aprono un piccolo riquadro sopra il pulsante.
+- **R-MENU-4** **iPad e telefono (sotto i 1000px circa):** in alto restano solo logo e lingua. In basso c'è un **dock** fluttuante sempre visibile con cinque voci (icona più etichetta): Eventi, LYKYOU, LYKN, Link, Altro. **Home non è nel dock** (richiesta diretta): si torna alla home toccando il logo "LYKN Italia" in alto. Link e Altro aprono un piccolo riquadro sopra il pulsante.
 - **R-MENU-5** Solo la **sezione attiva è cerchiata** (richiesta diretta), con il colore della voce: su PC un anello luminoso, nel dock l'icona su sfondo pieno. Su Video o Musica si accende Link, su News o Fanpage si accende Altro.
 - **R-MENU-6** Accessibilità: i sottomenu sono pulsanti con `aria-expanded` e si chiudono con Esc o con un clic fuori. Il dock ha `aria-label` e la voce corrente ha `aria-current="page"`. Le aree cliccabili sono di almeno 44px.
 - **R-MENU-7** Su iPad e telefono il pulsante ↑ (R-V17-10), l'avviso cookie e la fascia "modalità demo" stanno sopra il dock. Il contenuto della pagina ha in fondo lo spazio del dock, così niente resta coperto.
@@ -961,7 +961,7 @@ Anteprima cliccabile: `design/menu-b2.html`. Sostituisce R-V17-12 (menu a tutto 
 - **R-CK-2** L'avviso compare alla prima visita, in basso: su PC a destra, su telefono sopra il dock. Una volta chiuso non torna più (la scelta è salvata in memoria locale). Non blocca la pagina e si può leggere il sito anche senza chiuderlo.
 - **R-CK-3** La pagina Privacy riceve una sezione "Cookie" con l'elenco delle voci in memoria e a cosa servono. Il footer ha un link diretto a quella sezione.
 - **R-CK-4** I player esterni restano bloccati finché non si clicca (R-PRIV-2): l'avviso non li sblocca.
-- **R-CK-5** (richiesta diretta: "fallo carino") Aspetto: un cookie disegnato con una stellina, che dondola piano; titolo "Nut ha preparato dei cookies proteici per te" (richiesta diretta; il testo sotto inizia sempre con "Solo cookie tecnici:") (sempre "cookie", mai "biscotti": richiesta diretta) (EN "Only technical cookies"), una riga di testo, il link "Dettagli" e il pulsante chiaro "Ho capito ✦". Il bordo è olografico come quello della card LYKNYOU e l'avviso entra scivolando dal basso. Con "riduci movimento" non c'è nessuna animazione.
+- **R-CK-5** (richiesta diretta: "fallo carino") Aspetto: un cookie disegnato con una stellina, che dondola piano; titolo "Nut ha preparato dei cookies proteici per te" (richiesta diretta; il testo sotto inizia sempre con "Solo cookie tecnici:") (sempre "cookie", mai "biscotti": richiesta diretta) (EN "Only technical cookies"), una riga di testo, il link "Dettagli" e il pulsante chiaro "Ho capito ✦". Il bordo è olografico come quello della card LYKYOU e l'avviso entra scivolando dal basso. Con "riduci movimento" non c'è nessuna animazione.
 
 ## 27. [v1.14, approvata e realizzata] Cinema e Photocard
 
@@ -1006,7 +1006,7 @@ Due nuove sezioni del sito, ognuna con la sua sezione nel pannello admin (gruppo
   - etichetta "Solo LYKN" o "GMMTV";
   - "N card per pacchetto";
   - una piccola tabella con le card per membro, quelle di gruppo e il totale;
-  - la galleria delle immagini, che si aprono ingrandite con le frecce ‹ › (come i messaggi LYKNYOU);
+  - la galleria delle immagini, che si aprono ingrandite con le frecce ‹ › (come i messaggi LYKYOU);
   - un pulsante **"Scarica"** per ogni template, se ci sono.
 - **R-PC-4** Filtri: anno e tipo (Solo LYKN / GMMTV).
 
@@ -1025,7 +1025,7 @@ Due nuove sezioni del sito, ognuna con la sua sezione nel pannello admin (gruppo
 
 ## 28. [v1.15, approvata e realizzata] Accendere e spegnere le sezioni del sito
 
-- **R-SEZ-1** (richiesta diretta) Nel pannello admin, in **Sito › Impostazioni**, c'è il riquadro **"Sezioni del sito"** con un interruttore per ognuna: Eventi, LYKNYOU, LYKN (Bio e pagine dei membri), Video, Musica, News, Fanpage, Cinema, Photocard. **Home e Privacy restano sempre accese.** Prima di salvare compare la conferma (R-ADM-17).
+- **R-SEZ-1** (richiesta diretta) Nel pannello admin, in **Sito › Impostazioni**, c'è il riquadro **"Sezioni del sito"** con un interruttore per ognuna: Eventi, LYKYOU, LYKN (Bio e pagine dei membri), Video, Musica, News, Fanpage, Cinema, Photocard. **Home e Privacy restano sempre accese.** Prima di salvare compare la conferma (R-ADM-17).
 - **R-SEZ-2** Una sezione spenta **sparisce** dappertutto: barra del menu, dock, sottomenu Link e Altro, footer, mappa del sito per Google e blocchi della home che ci portano (es. il calendario della home se Eventi è spento). Vale per italiano e inglese. Il sottomenu Link o Altro, se tutte le sue voci sono spente, non compare. Il dock mostra solo le voci accese.
 - **R-SEZ-3** **Non si può entrare nemmeno scrivendo l'indirizzo.** Alla pubblicazione successiva le pagine della sezione spenta non vengono proprio create, quindi l'indirizzo porta alla pagina "Pagina non trovata". Questo vale anche per le pagine interne, come il dettaglio di un evento o di una notizia. Il cambio diventa visibile con la pubblicazione (pulsante "Pubblica" del pannello), come gli altri contenuti, e il pannello lo ricorda dopo il salvataggio.
 - **R-SEZ-4** Anche i **dati** della sezione spenta non si leggono più dall'esterno. Le regole del database bloccano la lettura pubblica di quella raccolta (per esempio `events` se Eventi è spento), così nessuno può leggerli interrogando direttamente il database. L'admin continua a vederli e modificarli.
@@ -1034,11 +1034,11 @@ Due nuove sezioni del sito, ognuna con la sua sezione nel pannello admin (gruppo
 
 | # | Domanda | Proposta |
 |---|---|---|
-| D62 | Se una delle tre voci principali (Eventi, LYKNYOU, Link) è spenta, il dock si restringe o al suo posto sale un'altra voce? | **Si restringe**: restano solo le voci accese |
+| D62 | Se una delle tre voci principali (Eventi, LYKYOU, Link) è spenta, il dock si restringe o al suo posto sale un'altra voce? | **Si restringe**: restano solo le voci accese |
 | D63 | Bloccare anche la lettura dei dati (R-SEZ-4)? | **Sì** (altrimenti chi conosce il database potrebbe leggerli) |
 
 - **R-SEZ-7** (realizzazione) I contenuti di una sezione spenta spariscono anche dalle altre pagine. Per esempio, con Eventi spento non compaiono il conto alla rovescia, il calendario della home e quello della Bio. Con LYKN spento non compaiono i membri della home e i loro profili nel footer, perché vengono dalle pagine della Bio.
-- **R-SEZ-8** Con LYKNYOU spenta non si possono più scrivere messaggi in bacheca. Con Eventi o News spenti non si possono scrivere commenti a eventi o notizie.
+- **R-SEZ-8** Con LYKYOU spenta non si possono più scrivere messaggi in bacheca. Con Eventi o News spenti non si possono scrivere commenti a eventi o notizie.
 
 ### 28.1 Note su fluidità e aspetto (7 dicembre 2026, richieste dirette)
 - **R-V17-16** Animazioni più fluide:
@@ -1060,7 +1060,7 @@ Due nuove sezioni del sito, ognuna con la sua sezione nel pannello admin (gruppo
   - sfondo blu notte, come il sito;
   - solo le stelle, ferme o che brillano piano;
   - al centro tre puntini che pulsano uno dopo l'altro;
-  - sotto, la scritta **"Entering the LYKNYOU world..."**.
+  - sotto, la scritta **"Entering the LYKYOU world..."**.
 - **R-LOAD-2** Compare **solo se il caricamento è lento**, cioè se la pagina non è pronta dopo circa 0,4 secondi. Così, passando da una pagina all'altra con una connessione buona, non lampeggia ogni volta. Quando la pagina è pronta sparisce con una dissolvenza breve.
 - **R-LOAD-3** La schermata è scritta direttamente nella pagina (niente file in più da scaricare), quindi appare subito. Se qualcosa va storto sparisce comunque da sola dopo 8 secondi, anche senza JavaScript.
 - **R-LOAD-4** Accessibilità: i lettori di schermo leggono solo "Caricamento…" / "Loading…". Con "riduci animazioni" i puntini e le stelle restano fermi.
@@ -1150,7 +1150,7 @@ Richiesta diretta (7 dicembre 2026): "eventi > permessi selezione multipla ed el
 - **R-SEL-8** Quando c'è una selezione parziale, la barra in basso offre anche **"Seleziona tutti (N)"**.
 
 ### Nota del 7 dicembre 2026
-- **R-LY-20** Pagina LYKNYOU: il blocco **"Gli ultimi messaggi"** compare solo se c'è almeno un messaggio approvato. Se non ce ne sono, o se il caricamento non riesce, il blocco non si vede.
+- **R-LY-20** Pagina LYKYOU: il blocco **"Gli ultimi messaggi"** compare solo se c'è almeno un messaggio approvato. Se non ce ne sono, o se il caricamento non riesce, il blocco non si vede.
 - **R-NT-13** Se il prossimo evento senza orario è **oggi**, il conto alla rovescia e il cerchio del prossimo evento mostrano **"Oggi"** (EN "Today") invece di "00 giorni". Con un giorno solo si legge "1 giorno".
 
 ## 33. [v1.20, approvata e realizzata · logo sostituito da §46] Logo del sito
@@ -1208,7 +1208,7 @@ Richiesta diretta (7 dicembre 2026): "quando faccio il reload c'è un quadrato b
 ### 34.5 Decisioni (proposta in grassetto)
 | # | Domanda | Proposta |
 |---|---|---|
-| D73 | Scritta della schermata: "Caricamento…" o la frase di prima "Entering the LYKNYOU world..." | **"Caricamento…" / "Loading…"**, come hai scritto ora |
+| D73 | Scritta della schermata: "Caricamento…" o la frase di prima "Entering the LYKYOU world..." | **"Caricamento…" / "Loading…"**, come hai scritto ora |
 | D74 | Schermata subito a ogni apertura e ricarica, o solo se lento | **Subito ad apertura e ricarica**, solo se lento passando tra le pagine |
 | D75 | Vetro più semplice (R-HERO-3): cambia un po' la resa dei riflessi | **Sì**, è il risparmio più grande; se non ti piace si torna indietro |
 
@@ -1478,7 +1478,7 @@ Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html]
 ### 42.3 Home
 - **R-DIA-7** Un grande **biglietto** mostra l'evento di oggi, o il prossimo, e nel talloncino quello successivo.
 - **R-DIA-8** La mascotte si affaccia dal biglietto e cambia ogni giorno: sveglia con un evento, bocca aperta per un concerto, addormentata se non c'è nulla.
-- **R-DIA-9** Poi, in ordine: i prossimi 7 giorni, il calendario del mese con i pallini dei membri, "Segui il calendario", le photocard con la prossima data di ogni membro, l'invito a LYKNYOU.
+- **R-DIA-9** Poi, in ordine: i prossimi 7 giorni, il calendario del mese con i pallini dei membri, "Segui il calendario", le photocard con la prossima data di ogni membro, l'invito a LYKYOU.
 
 ### 42.4 Motivi per tornare
 - **R-DIA-10** "Novità dall'ultima visita": una stella sugli eventi aggiunti dopo l'ultima visita. La data resta solo nel browser e va citata nella pagina Privacy.
@@ -1489,7 +1489,7 @@ Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html]
 - **R-DIA-13** transitions.dev per testi e pannelli; LYKYOU disegnato per la 404 (§45) e per le pagine vuote (§47), al posto di Hairline; da beUI e Bencho solo le idee. Nessun React nel sito pubblicato.
 
 ### 42.6 Altre pagine
-- **R-DIA-14** Stesso stile: Eventi come biglietti, membri come photocard, LYKNYOU come foglietti del diario, Musica, Giochi, News, Fanpage, Privacy e 404 con schede bianche sul cielo. Mappa dei fan ricolorata in chiaro.
+- **R-DIA-14** Stesso stile: Eventi come biglietti, membri come photocard, LYKYOU come foglietti del diario, Musica, Giochi, News, Fanpage, Privacy e 404 con schede bianche sul cielo. Mappa dei fan ricolorata in chiaro.
 
 ### 42.7 Realizzazione (23 dicembre 2026)
 - Home: `src/lib/home.js` prepara biglietto, settimana e prossime date sia nella build sia nel browser, perché "oggi" lo decide l'orologio di chi guarda. Un evento con orario resta "di oggi" fino a 3 ore dopo l'inizio.
@@ -1744,6 +1744,7 @@ Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome
 - **R-TCK-7** Data e orario sono sempre quelli thailandesi, con scritto "ora thailandese", qualunque fuso sia scelto nel sito. Senza orario: "orario da definire".
 - **R-TCK-8** La dicitura "Non vale come biglietto d'ingresso per l'evento" sta dentro il ticket, in basso a sinistra, e anche sotto, a destra. Sotto a sinistra ci sono i credits: "Creato da fan per fan su samote-lykn.github.io/lykn-italia".
 - **R-TCK-13** I semicerchi sono ritagli veri: il bordo del ticket si interrompe e segue la curva.
+- **R-TCK-14** La posa di LYKYOU si sceglie da quattro disegnini (nessuno, dorme, sorriso chiuso, sorriso aperto), ognuno sopra un pezzetto di ticket del colore scelto, con il nome sotto. Non sono pulsanti, così si distinguono da "Scarica PNG" e "Scarica PDF".
 - **R-TCK-9** Il ticket è in italiano o in inglese, secondo la lingua della pagina: testi, data, orario e dicitura. Nomi in thailandese leggibili.
 
 ### 49.4 Download
@@ -1824,6 +1825,8 @@ Richiesta diretta (24 dicembre 2026): mettere nel sito la mascotte in 3D, da toc
 | D124 | Suoni? | **No** |
 | D125 | Vibrazione quando cade? | **Sì**, breve, solo sui telefoni che la permettono |
 | D126 | Interruttore nel pannello? | **Sì**, acceso già dalla prima pubblicazione |
+| D127 | Come si scrive il nome: LYKNYOU o LYKYOU? | **LYKYOU ovunque** (menu, bacheca, giochi, pannello), su richiesta. Sostituisce D36, D37 e D65. I messaggi già scritti dai fan non si toccano |
+| D128 | Serve un comando in più per girare LYKYOU? | **No**: provate e tolte una barra, una freccia curva e le frecce ai piedi. Restano il trascinamento dello sfondo, il pulsante Gira e le frecce della tastiera |
 
 Realizzazione:
 - Codice: `src/components/Lykyou3d.astro` (blocco e stili), `src/scripts/lykyou3d.js` (decide quando caricare), `src/scripts/lykyou/` (`scena.js` modello ed effetti, `motore.js` movimenti, `stile.js` acquerello). Modello e immagine ferma in `src/assets/lykyou/`. Libreria three.js 0.188.0 (licenza MIT).

@@ -1,4 +1,4 @@
-// Mosaico dei messaggi LYKNYOU (spec §21.3–21.4).
+// Mosaico dei messaggi LYKYOU (spec §21.3–21.4).
 // Legge 50 messaggi approvati della bacheca alla volta (i più recenti prima), li sparge come foglietti
 // colorati secondo il destinatario e li apre ingranditi in una finestra con le frecce ‹ ›.
 import { DEMO_MODE } from "../../site.config.mjs";
@@ -176,7 +176,7 @@ function demoMessages() {
     "Ciao da Torino 💙",
     "Love you so much, thank you for your music!",
     "Ogni mattina vi ascolto mentre vado a scuola. Grazie per tutta l'energia che ci date, davvero.",
-    "LYKNYOU forever ✨",
+    "LYKYOU forever ✨",
     "Il fan meeting è stato il giorno più bello dell'anno. Il tuo sorriso quando hai letto il nostro striscione… indimenticabile.",
     "Buon compleanno! Ti auguro un anno pieno di musica.",
     "Ho imparato il thai per capire i vostri testi, piano piano ci arrivo!",

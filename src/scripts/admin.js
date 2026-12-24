@@ -1466,7 +1466,7 @@ async function renderRecipients(panel) {
   let items = await loadRecipients();
   const draw = (msg = "") => {
     panel.innerHTML = `<h2>Destinatari dei messaggi</h2>
-      <p class="muted">È la tendina "A" del modulo LYKNYOU Messages. Il primo della lista è quello già scelto. Le modifiche valgono subito, senza pubblicare.
+      <p class="muted">È la tendina "A" del modulo LYKYOU Messages. Il primo della lista è quello già scelto. Le modifiche valgono subito, senza pubblicare.
       Se rinomini un destinatario, anche i messaggi vecchi mostrano il nome nuovo. Se lo nascondi, sparisce dalla tendina ma i suoi messaggi restano.</p>
       <form class="card" id="rcp"><ul class="list">${items.map((r, i) => `<li data-i="${i}">
         <span class="rcp-row">
@@ -1479,7 +1479,7 @@ async function renderRecipients(panel) {
           ${ib("up", `Sposta su ${r.name}`, `data-up="${i}" ${i ? "" : "disabled"}`)}
           ${ib("down", `Sposta giù ${r.name}`, `data-down="${i}" ${i < items.length - 1 ? "" : "disabled"}`)}
         </span></li>`).join("")}</ul>
-        <div class="add-row"><label>Nuovo destinatario<input id="newName" maxlength="40" placeholder="es. Tutti i LYKNYOU"></label>
+        <div class="add-row"><label>Nuovo destinatario<input id="newName" maxlength="40" placeholder="es. Tutti i LYKYOU"></label>
           ${bt("plus", "Aggiungi", 'id="add"', "ghost", "button", "Aggiungi il destinatario")}</div>
         <div class="actions">${bt("save", "Salva", "", "", "submit", "Salva i destinatari")}<p class="muted form-msg" role="status" aria-live="polite">${esc(msg)}</p></div></form>`;
     const form = panel.querySelector("#rcp");

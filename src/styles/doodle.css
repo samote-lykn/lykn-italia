@@ -154,9 +154,25 @@ dialog.tk { width: min(560px, calc(100vw - 24px)); }
 .tk-colors label > span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--blu); background: var(--c); }
 .tk-colors input:checked + span { box-shadow: 0 0 0 3px var(--carta), 0 0 0 5px var(--blu); }
 .tk-colors input:focus-visible + span { outline: 3px solid var(--blu); outline-offset: 6px; }
-.tk-lupi, .tk-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tk-lupi .chip span { width: 100%; justify-content: center; padding-inline: 8px; }
-@media (max-width: 359.98px) { .tk-lupi .chip span { padding-inline: 2px; font-size: .9rem; white-space: nowrap; } .tk-go .btn { padding-inline: 2px; font-size: .95rem; white-space: nowrap; } }
+.tk-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* scelta di LYKYOU: quattro disegnini, ognuno con il suo pezzo di ticket */
+.tk-lupi { --w: 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tk-lupi label { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 0; cursor: pointer; text-align: center; font-size: .9rem; line-height: 1.2; }
+.tk-lupi input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tk-posa { position: relative; display: block; width: var(--w); height: calc(var(--w) * 1.06); }
+.tk-posa::before { content: ""; position: absolute; inset: calc(var(--w) * .71) 0 0; border: 2px solid var(--blu); border-radius: 6px; background: var(--ticket, var(--sole)); }
+.tk-posa :is(i, b) { position: absolute; left: 0; width: var(--w); aspect-ratio: 900 / 712; background: center / 100% 100% no-repeat; }
+.tk-posa i { top: 0; clip-path: inset(0 0 4px); }
+.tk-posa b { top: 0; background-image: url("../assets/doodle/lykyou-zampe.webp"); }
+[data-posa="dorme"] i { background-image: url("../assets/doodle/lykyou-chiusi.webp"), url("../assets/doodle/lykyou-testa.webp"); }
+[data-posa="chiuso"] i { background-image: url("../assets/doodle/lykyou-palpebre.webp"), url("../assets/doodle/lykyou-pupille.webp"), url("../assets/doodle/lykyou-occhi.webp"), url("../assets/doodle/lykyou-testa.webp"); }
+[data-posa="aperto"] i { background-image: url("../assets/doodle/lykyou-palpebre.webp"), url("../assets/doodle/lykyou-pupille.webp"), url("../assets/doodle/lykyou-occhi.webp"), url("../assets/doodle/lykyou-testa-canta.webp"); background-position: 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 0; }
+[data-posa="no"] :is(i, b) { display: none; }
+.tk-nome { padding: 2px 6px; border-radius: 8px; }
+.tk-lupi label:hover .tk-nome { background: var(--sole2); }
+.tk-lupi input:checked ~ .tk-nome { background: var(--blu); color: var(--carta); }
+.tk-lupi input:focus-visible ~ .tk-posa { outline: 3px solid var(--blu); outline-offset: 3px; border-radius: 8px; }
+@media (max-width: 359.98px) { .tk-lupi { --w: 54px; } .tk-nome { padding-inline: 3px; } .tk-go .btn { padding-inline: 2px; font-size: .95rem; white-space: nowrap; } }
 .tk-go { margin-top: 4px; } .tk-go .btn { justify-content: center; padding-inline: 8px; }
 /* finestre larghe ma basse: anteprima a sinistra, scelte a destra */
 @media (min-width: 900px) {

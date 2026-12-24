@@ -18,7 +18,7 @@ const ago = (h) => new Date(Date.now() - h * 3600e3);
   ["c3", { target: "event:e6", name: "Giulia", country: "IT", text: "Ci sarò! Qualcuno parte da Milano?", createdAt: ago(9), approved: false }],
   ["c4", { target: "guestbook", name: "Mai", country: "PH", to: "hong", text: "Happy birthday Hong! 💙", createdAt: ago(30), approved: true }],
   ["c5", { target: "guestbook", name: "Sofia", country: "IT", to: "lykn", text: "Ogni mattina vi ascolto mentre vado a scuola.", createdAt: ago(50), approved: true }],
-  ["c6", { target: "guestbook", name: "", text: "LYKNYOU forever ✨", createdAt: ago(80), approved: true }],
+  ["c6", { target: "guestbook", name: "", text: "LYKYOU forever ✨", createdAt: ago(80), approved: true }],
 ].forEach(([id, d]) => put("comments", id, d));
 put("stats", "countries", { IT: 1, PH: 1 });
 

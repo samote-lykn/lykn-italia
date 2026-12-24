@@ -1,4 +1,4 @@
-// Destinatari dei messaggi della bacheca LYKNYOU (spec §21.4, R-LY-11..15).
+// Destinatari dei messaggi della bacheca LYKYOU (spec §21.4, R-LY-11..15).
 // L'elenco vero sta in Firestore (lists/recipients) e si modifica dal pannello admin;
 // quello di partenza viene da CONFIG.people, con i colori delle carte dei membri.
 import { CONFIG } from "../../site.config.mjs";

@@ -27,7 +27,7 @@ const LUPI = [["", "tk.none"], ["dorme", "tk.sleep"], ["chiuso", "tk.smile"], ["
         <div class="tk-colors">{COLORS.map(([id, hex], i) => <label style={`--c:${hex}`} title={t(`tk.c.${id}`)}><input type="radio" name="colore" value={hex} data-nome={t(`tk.c.${id}`)} checked={i === 0}><span><span class="sr-only">{t(`tk.c.${id}`)}</span></span></label>)}</div>
       </fieldset>
       <fieldset><legend>{t("tk.lupo")}</legend>
-        <div class="tk-lupi">{LUPI.map(([id, k]) => <label class="chip"><input type="radio" name="lupo" value={id} checked={id === "dorme"}><span>{t(k)}</span></label>)}</div>
+        <div class="tk-lupi">{LUPI.map(([id, k]) => <label><input type="radio" name="lupo" value={id} checked={id === "dorme"}><span class="tk-posa" data-posa={id || "no"} aria-hidden="true"><i></i><b></b></span><span class="tk-nome">{t(k)}</span></label>)}</div>
       </fieldset>
       <div class="tk-go"><button class="btn" value="png">{t("tk.png")}</button><button class="btn" value="pdf">{t("tk.pdf")}</button></div>
       <p class="tk-msg" role="status" data-ticket-msg></p>

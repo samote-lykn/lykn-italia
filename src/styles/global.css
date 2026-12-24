@@ -171,7 +171,7 @@ main > h1 + p { max-width: 65ch; }
 .fanmap-note { margin: 12px 0 0; font-size: .9rem; }
 @media (max-width: 760px) { .fanmap { padding: 20px 14px; } }
 
-/* ---------- Messaggi LYKNYOU: pagine di diario (§21.3) ---------- */
+/* ---------- Messaggi LYKYOU: pagine di diario (§21.3) ---------- */
 .wall { margin: 0 0 3rem; }
 .notes { list-style: none; margin: 0; padding: 10px 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px 18px; }
 .note-wrap { flex: 1 1 var(--w); max-width: calc(var(--w) * 1.35); }

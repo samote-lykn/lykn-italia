@@ -144,7 +144,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
           name: String(fd.get("name") || "").trim().slice(0, 40),
           text: text.slice(0, 1000),
           ...(/^[A-Z]{2}$/.test(String(fd.get("country") || "")) && { country: String(fd.get("country")) }),
-          ...(form.elements.to && { to: String(fd.get("to")) }), // bacheca LYKNYOU: destinatario (R-LY-10)
+          ...(form.elements.to && { to: String(fd.get("to")) }), // bacheca LYKYOU: destinatario (R-LY-10)
           createdAt: fs.serverTimestamp(),
           approved: false,
         });

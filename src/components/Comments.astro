@@ -2,7 +2,7 @@
 // Form commenti in HTML; il JS (site.js) invia i messaggi e carica quelli approvati.
 // Un solo filo per evento/news, condiviso tra italiano e inglese (D32).
 import { langOf, T, countries } from "../lib/i18n.js";
-// wall: modulo della bacheca LYKNYOU (§21.4) con DA e A; i messaggi li mostra il mosaico, non questo blocco.
+// wall: modulo della bacheca LYKYOU (§21.4) con DA e A; i messaggi li mostra il mosaico, non questo blocco.
 interface Props { target: string; title?: string; wall?: boolean; recipients?: { id: string; name: string; hidden?: boolean }[]; anchor?: string }
 const lang = langOf(Astro);
 const t = T(lang);

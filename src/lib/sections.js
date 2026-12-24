@@ -4,7 +4,7 @@
 // Home e Privacy non sono qui: restano sempre accese.
 export const SITE_SECTIONS = [
   { key: "events", label: "Eventi", path: "/eventi/", cols: ["events"] },
-  { key: "board", label: "LYKNYOU (bacheca dei messaggi)", path: "/fan/", cols: [] },
+  { key: "board", label: "LYKYOU (bacheca dei messaggi)", path: "/fan/", cols: [] },
   { key: "bio", label: "LYKN (biografia, membri, timeline, premi)", path: "/bio/", cols: ["pages", "timeline", "awards"] },
   { key: "video", label: "Video", path: "/video/", cols: ["videos"] },
   { key: "music", label: "Musica", path: "/musica/", cols: ["releases"] },
