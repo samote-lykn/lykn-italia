@@ -1674,6 +1674,7 @@ Note da Agentation (24 dicembre 2026):
 - **R-DOO-20** Tabelle: a matita anche le righe interne, le colonne e l'intestazione, nel pannello, nell'import e in Photocard. Su telefono restano le schede con il contorno a matita. Corretto anche un difetto del telefono: toccando una scheda ricomparivano le colonne nascoste e i pulsanti si spostavano sotto il dito.
 - **R-DOO-21** Le orecchie di LYKYOU si piegano invece di ruotare: la loro base resta ferma, quindi non si muove nessun pezzo di testa.
 - **R-DOO-22** Nel pannello la scelta Lista/Calendario ha solo le icone, con il nome al passaggio del mouse e per gli screen reader.
+- **R-DOO-23** Il biglietto della home è fatto di due pezzi ritagliati: quando si strappa, ognuno porta con sé i suoi quarti di cerchio e il bordo perforato; nessuna cornice compare o resta sospesa. Se LYKYOU è appoggiato sul talloncino (iPad), si muove insieme a lui.
 
 ---
 
@@ -1722,3 +1723,41 @@ Richiesta diretta: "tabelle > devo poter fare edit inline".
 | D114 | Chiedere conferma dopo Salva, come nella finestra? | **No**: Salva è già la conferma, e c'è "Annulla modifica" |
 | D115 | Modifica nelle celle anche su telefono? | **No**, lì resta la matita |
 | D116 | Cambiare font per lo stile doodle? | **No**: restano Mali per i titoli e Mitr per i testi (confrontati con Playpen Sans, Shantell Sans, Itim e Patrick Hand) |
+
+---
+
+## 49. Il ticket ricordo di ogni evento (dicembre 2026) – APPROVATO E REALIZZATO
+
+Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome. Anteprima: `design/ticket/anteprima-ticket.png`.
+
+### 49.1 Dove
+- **R-TCK-1** Nella pagina di ogni evento, anche passato, c'è il pulsante "Crea il tuo ticket". Non c'è per gli eventi annullati.
+- **R-TCK-2** Il pulsante apre una finestra con l'anteprima del ticket, che cambia mentre si sceglie.
+
+### 49.2 Cosa si sceglie
+- **R-TCK-3** Nome o nickname: obbligatorio, massimo 24 caratteri. Se è lungo si rimpicciolisce; solo una parola lunghissima va su due righe, per restare leggibile.
+- **R-TCK-4** Colore del ticket: giallo (già scelto), azzurro, rosso, verde, rosa, viola. Ogni colore ha il nome, anche per gli screen reader.
+- **R-TCK-5** LYKYOU sopra il ticket, a destra sopra il talloncino: No, Dorme (già scelto), Sorriso chiuso (sveglio, bocca chiusa), Sorriso aperto (sveglio, bocca aperta).
+
+### 49.3 Cosa c'è sul ticket
+- **R-TCK-6** Tipo di evento, nome, data, orario, luogo e città, membri presenti, nome della persona, logo LYKN Italia. I dati mancanti non lasciano spazi vuoti.
+- **R-TCK-7** Data e orario sono sempre quelli thailandesi, con scritto "ora thailandese", qualunque fuso sia scelto nel sito. Senza orario: "orario da definire".
+- **R-TCK-8** La dicitura "Non vale come biglietto d'ingresso per l'evento" sta dentro il ticket, in basso a sinistra, e anche sotto, a destra. Sotto a sinistra ci sono i credits: "Creato da fan per fan su samote-lykn.github.io/lykn-italia".
+- **R-TCK-13** I semicerchi sono ritagli veri: il bordo del ticket si interrompe e segue la curva.
+- **R-TCK-9** Il ticket è in italiano o in inglese, secondo la lingua della pagina: testi, data, orario e dicitura. Nomi in thailandese leggibili.
+
+### 49.4 Download
+- **R-TCK-10** Due pulsanti: "Scarica PNG" (alta qualità, larghezza 2400 px) e "Scarica PDF" (una pagina grande come il ticket).
+- **R-TCK-11** Il ticket nasce nel browser: il nome non viene inviato né salvato da nessuna parte. Nessun servizio esterno, costo zero.
+- **R-TCK-12** Funziona su telefono, iPad e computer, anche da tastiera. Se la creazione non riesce, un messaggio lo dice e si può riprovare.
+
+### 49.5 Decisioni
+
+| N. | Domanda | Proposta |
+|---|---|---|
+| D117 | Pulsante anche nelle schede dell'elenco eventi? | **No**, solo nella pagina dell'evento: le schede hanno già tre pulsanti |
+| D118 | Ticket anche per gli eventi passati? | **Sì**, come ricordo |
+| D119 | Scritta "Non vale come biglietto d'ingresso per l'evento"? | **Sì**, dentro il ticket e sotto (richiesta dell'utente) |
+| D120 | Ricordare il nome per il ticket successivo? | **No**, non si salva niente |
+
+Codice: `src/components/TicketMaker.astro` (finestra), `src/scripts/ticket.js` (scelte e download), `src/scripts/ticket-draw.js` (disegno), `src/lib/pdf.js` (PDF senza librerie).

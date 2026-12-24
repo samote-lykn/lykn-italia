@@ -1,0 +1,50 @@
+---
+// Finestra per creare il ticket ricordo di un evento (spec §49). Il pulsante è in EventCard.
+import { CONFIG } from "../../site.config.mjs";
+import { langOf, T, L, kindOf, KIND_KEY } from "../lib/i18n.js";
+import { BANGKOK, evTz, fmtIn } from "../lib/tz.js";
+import { u } from "../lib/seo.js";
+interface Props { ev: any }
+const lang = langOf(Astro), t = T(lang), ev = L(Astro.props.ev, lang);
+// sempre ora thailandese (R-TCK-7); senza orario non si converte: vale il giorno scritto nell'evento
+const tz = ev.noTime ? evTz(ev) : BANGKOK;
+const f = (o: object) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "it-IT", { ...o, timeZone: tz } as any).format(ev.date);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const people = (CONFIG.people || []).filter(([id]: string[]) => (ev.people || []).includes(id)).map(([, name]: string[]) => name);
+const place = ev.venue || ev.city;
+const data = {
+  slug: ev.slug, title: ev.title, kind: t(KIND_KEY[kindOf(ev)]), day: f({ day: "numeric" }), month: f({ month: "short", year: "numeric" }),
+  cols: [
+    { label: t("tk.when"), value: cap(f({ weekday: "long", day: "numeric", month: "long" })), note: ev.noTime ? t("tk.noTime") : t("tk.time", { time: fmtIn(ev.date, lang, "time", tz) }) },
+    place && { label: t("tk.where"), value: place, note: ev.venue ? ev.city : "" },
+    people.length && { label: t("tk.with"), value: people.join(", ") },
+  ].filter(Boolean),
+  warn: t("tk.warn"), owner: t("tk.owner"), site: CONFIG.siteName, logo: u("/logo-italia.webp"),
+  credits: t("tk.credits", { url: new URL(u("/"), CONFIG.siteUrl).href.replace(/^https?:\/\/|\/$/g, "") }),
+};
+const COLORS = [["yellow", "#ffce2e"], ["blue", "#a9d6ff"], ["red", "#ffa9ad"], ["green", "#a5e2c2"], ["pink", "#ffc2dc"], ["purple", "#d3c2f7"]];
+const LUPI = [["", "tk.none"], ["dorme", "tk.sleep"], ["chiuso", "tk.smile"], ["aperto", "tk.laugh"]];
+---
+<dialog class="f-modal tk" data-ticket aria-labelledby="tk-title">
+  <script type="application/json" data-ticket-ev set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  <form class="fm-in" novalidate>
+    <div class="fm-head"><h2 id="tk-title">{t("tk.title")}</h2><button type="button" class="cal-arrow" data-ticket-close aria-label={t("f.close")}>×</button></div>
+    <div class="tk-view"><canvas width="1600" height="1000" role="img" aria-label={t("tk.title")}></canvas></div>
+    <div class="tk-opts">
+      <label>{t("tk.name")}<input type="text" name="nome" maxlength="24" autocomplete="nickname" required aria-describedby="tk-err"></label>
+      <p class="tk-err" id="tk-err" role="alert" data-ticket-err></p>
+      <fieldset><legend>{t("tk.color")}: <span data-ticket-color>{t("tk.c.yellow")}</span></legend>
+        <div class="tk-colors">{COLORS.map(([id, hex], i) => <label style={`--c:${hex}`} title={t(`tk.c.${id}`)}><input type="radio" name="colore" value={hex} data-nome={t(`tk.c.${id}`)} checked={i === 0}><span><span class="sr-only">{t(`tk.c.${id}`)}</span></span></label>)}</div>
+      </fieldset>
+      <fieldset><legend>{t("tk.lupo")}</legend>
+        <div class="tk-lupi">{LUPI.map(([id, k]) => <label class="chip"><input type="radio" name="lupo" value={id} checked={id === "dorme"}><span>{t(k)}</span></label>)}</div>
+      </fieldset>
+      <div class="tk-go"><button class="btn" value="png">{t("tk.png")}</button><button class="btn" value="pdf">{t("tk.pdf")}</button></div>
+      <p class="tk-msg" role="status" data-ticket-msg></p>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  import "../scripts/ticket.js";
+</script>

@@ -67,7 +67,7 @@ export function homeView(events, { now = new Date(), tz, lang, people, base, isN
   let ticket;
   if (first) {
     const ics = icsFor({ id: first.id, title: first.ti, date: new Date(first.t), noTime: first.nt, tz: first.z, venue: first.v, address: first.a, city: first.c });
-    ticket = `<i class="tacca su"></i><i class="tacca giu"></i>
+    ticket = `
       <div class="pezzo corpo"><p class="giorno">${esc(when(first))}</p><h2 id="biglietto-titolo">${esc(first.ti)}</h2>
         <p>${esc([cap(hourText(first, tz, lang)), place(first)].filter(Boolean).join(", "))}${first.r ? ` <span class="badge">${t("status.postponed")}</span>` : ""}</p>
         <div class="azioni">${first.u ? `<a class="btn" href="${esc(first.u)}" target="_blank" rel="noopener">${t(first.k === "fanclub" ? "btn.join" : "btn.tickets")}</a>` : ""}<a class="btn" href="${esc(ics)}" download="${esc(first.s)}.ics" data-salva><span class="t-text-swap">${t("btn.addCal")}</span></a><a class="btn" href="${base}${esc(first.s)}/">${t("btn.details")}</a></div></div>

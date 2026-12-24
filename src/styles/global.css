@@ -74,10 +74,6 @@ main > h1 + p { max-width: 65ch; }
 .pezzo p { margin: 0; }
 .corpo { border-radius: 22px 0 0 22px; border-right: 0; padding-right: 48px; }
 .talloncino { border-radius: 0 22px 22px 0; border-left: 3px dotted var(--blu); transform-origin: 0 100%; transition: transform .6s var(--ease); }
-.tacca { position: absolute; right: 314px; width: 28px; height: 15px; background: var(--cielo); border: 3px solid var(--blu); z-index: 1; }
-/* conche aperte: senza il lato sul bordo, che coprono con il colore dello sfondo */
-.tacca.su { top: 0; border-top: 0; border-radius: 0 0 14px 14px; }
-.tacca.giu { bottom: 0; border-bottom: 0; border-radius: 14px 14px 0 0; }
 .strappato .talloncino { transform: translate(12px, 4px) rotate(2.2deg); }
 .giorno { font: 700 1.35rem/1.2 var(--display); }
 .giorno::first-letter { text-transform: uppercase; }
@@ -89,7 +85,6 @@ main > h1 + p { max-width: 65ch; }
 .talloncino .tra { font: 700 clamp(2rem, 3.4vw, 2.8rem)/1.05 var(--display); margin-bottom: 14px; }
 .biglietto.solo { grid-template-columns: 1fr; }
 .solo .corpo { border-right: 3px solid var(--blu); border-radius: 22px; }
-.solo .tacca { display: none; }
 /* umore: sveglio con un evento, bocca aperta per un concerto, addormentato quando non c'è nulla */
 /* mascotte: batte le ciglia, segue il puntatore, saluta con le orecchie */
 .occhi { animation: batti 5.5s infinite; }
@@ -464,7 +459,6 @@ body.has-ck .scroll-help, body.has-ck .demo { visibility: hidden; }
   .due, .segui { grid-template-columns: minmax(0, 1fr); }
   .biglietto { grid-template-columns: minmax(0, 1fr) 250px; }
   .strappato .talloncino { transform: translate(6px, 3px) rotate(1.4deg); }
-  .tacca { right: 234px; }
   .pezzo { padding: 28px; }
   .oggi { padding-top: 120px; }
   .lupo { right: 60px; width: 190px; top: -14px; } .voce { right: 270px; top: 24px; }
@@ -501,8 +495,7 @@ body.has-ck .scroll-help, body.has-ck .demo { visibility: hidden; }
   .corpo { border-radius: 20px 20px 0 0; border-right: 3px solid var(--blu); border-bottom: 0; padding-bottom: 28px; }
   .solo .corpo { border-bottom: 3px solid var(--blu); border-radius: 20px; }
   .talloncino { border-radius: 0 0 20px 20px; border-left: 3px solid var(--blu); border-top: 3px dotted var(--blu); transform-origin: 0 0; }
-  .tacca { display: none; }
-  .strappato .talloncino { transform: translate(0, 8px) rotate(-1.2deg); }
+  .strappato .talloncino { transform: translate(0, 15px) rotate(-1.2deg); }
   .talloncino .tra { margin-bottom: 8px; }
   .biglietto .azioni { gap: 8px; } .biglietto .azioni .btn { flex: 1 1 auto; padding: 8px 12px; }
   .elenco { padding: 18px; }
@@ -1143,8 +1136,6 @@ dialog.f-modal, dialog.ask, .pc-dialog { border: 2px solid var(--blu); }
 /* da iPad in su le photocard sono una griglia: niente sfumatura ai bordi */
 @media (min-width: 700px) { .members.x-fade { -webkit-mask-image: none; mask-image: none; } }
 
-/* biglietto strappato: anche il corpo ha il suo bordo */
-.strappato .corpo { border-right: 3px solid var(--blu); }
 /* i foglietti inclinati non devono allargare la pagina */
 html, body { overflow-x: clip; }
 /* pannello su telefono: nei due pulsanti in alto resta l'icona, il testo è per chi usa un lettore di schermo */

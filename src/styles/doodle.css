@@ -35,10 +35,24 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), tex
 .pezzo, .segui, .ev, .settimana > li:first-child, .event .date { background-image: var(--grana); background-size: 420px; }
 
 /* ---------- Biglietto della home ---------- */
-.corpo { border-image: var(--forte) 60 / 28px 0 28px 28px / 2px 0 2px 2px; }
-.solo .corpo, .strappato .corpo { border-image: var(--forte) 60 / 28px / 2px; }
-.talloncino { border-left: 0; border-image: var(--forte) 60 / 28px 28px 28px 0 / 2px 2px 2px 0; }
-.talloncino::before { content: ""; position: absolute; left: -2px; top: 20px; bottom: 20px; border-left: 3px dashed var(--blu); }
+/* Due pezzi veri: ognuno ha i suoi quarti di cerchio ritagliati (clip-path) e contornati (::after), quindi strappandosi
+   li porta con se'. I ritagli escono di 6px dagli altri lati, dove la matita sporge dal bordo. */
+.corpo { border-image: var(--forte) 60 / 28px 0 28px 28px / 2px 0 2px 2px; clip-path: polygon(-6px -6px, calc(100% - 14px) -6px, calc(100% - 14.0px) 0, calc(100% - 13.8px) 2.4px, calc(100% - 13.2px) 4.8px, calc(100% - 12.1px) 7.0px, calc(100% - 10.7px) 9.0px, calc(100% - 9.0px) 10.7px, calc(100% - 7.0px) 12.1px, calc(100% - 4.8px) 13.2px, calc(100% - 2.4px) 13.8px, 100% 14.0px, 100% calc(100% - 14.0px), calc(100% - 2.4px) calc(100% - 13.8px), calc(100% - 4.8px) calc(100% - 13.2px), calc(100% - 7.0px) calc(100% - 12.1px), calc(100% - 9.0px) calc(100% - 10.7px), calc(100% - 10.7px) calc(100% - 9.0px), calc(100% - 12.1px) calc(100% - 7.0px), calc(100% - 13.2px) calc(100% - 4.8px), calc(100% - 13.8px) calc(100% - 2.4px), calc(100% - 14.0px) 100%, calc(100% - 14px) calc(100% + 6px), -6px calc(100% + 6px)); }
+.talloncino { margin-left: -1px; border-left: 0; border-image: var(--forte) 60 / 28px 28px 28px 0 / 2px 2px 2px 0; clip-path: polygon(calc(100% + 6px) -6px, 14px -6px, 14.0px 0, 13.8px 2.4px, 13.2px 4.8px, 12.1px 7.0px, 10.7px 9.0px, 9.0px 10.7px, 7.0px 12.1px, 4.8px 13.2px, 2.4px 13.8px, 0 14.0px, 0 calc(100% - 14.0px), 2.4px calc(100% - 13.8px), 4.8px calc(100% - 13.2px), 7.0px calc(100% - 12.1px), 9.0px calc(100% - 10.7px), 10.7px calc(100% - 9.0px), 12.1px calc(100% - 7.0px), 13.2px calc(100% - 4.8px), 13.8px calc(100% - 2.4px), 14.0px 100%, 14px calc(100% + 6px), calc(100% + 6px) calc(100% + 6px)); }
+.corpo::before, .talloncino::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; border-left: 3px dashed var(--blu); }
+.corpo::before { left: auto; right: 0; opacity: 0; transition: opacity .2s; } .strappato .corpo::before { opacity: 1; }
+.corpo::after, .talloncino::after { content: ""; position: absolute; left: 0; top: -3px; bottom: -3px; width: 18px; background: radial-gradient(circle at 0 0, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px) top / 18px 18px no-repeat, radial-gradient(circle at 0 100%, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px) bottom / 18px 18px no-repeat; pointer-events: none; }
+.corpo::after { left: auto; right: 0; background-image: radial-gradient(circle at 100% 0, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px), radial-gradient(circle at 100% 100%, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px); }
+.solo .corpo { border-image: var(--forte) 60 / 28px / 2px; clip-path: none; } .solo .corpo::before, .solo .corpo::after { content: none; }
+/* con poco margine ai lati si apre meno, per restare dentro lo schermo */
+@media (min-width: 1000px) and (max-width: 1219.98px) { .strappato .talloncino { transform: translate(6px, 3px) rotate(1.4deg); } }
+
+/* Qui LYKYOU e' appoggiato sul talloncino: allo strappo si muove con lui. Stesso movimento e stesso perno, l'angolo in alto
+   a sinistra del talloncino, che visto da LYKYOU (right 60px, largo 200px, top -23px) sta a 9px e 143px. */
+@media (min-width: 641px) and (max-width: 999.98px) {
+  .talloncino { transform-origin: 0 0; } .lupo { transform-origin: 9px 143px; transition: transform .6s var(--ease); }
+  .strappato .talloncino, .oggi:has(> .strappato:not(.solo)) .lupo { transform: translate(12px, 3px) rotate(1.4deg); }
+}
 
 /* LYKYOU a strati: ogni strato e' grande quanto il disegno intero (900 x 712) */
 .lupo { --testa: url("../assets/doodle/lykyou-testa.webp"); --giu: 0%; aspect-ratio: 900 / 712; width: 236px; top: -34px; }
@@ -101,9 +115,11 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), tex
 }
 @media (max-width: 640px) {
   .lupo { width: 172px; top: -18px; right: 8px; } .voce { right: 192px; }
-  .corpo { border-image: var(--forte) 60 / 26px 26px 0 26px / 2px 2px 0 2px; }
-  .talloncino { border-image: var(--forte) 60 / 0 26px 26px 26px / 0 2px 2px 2px; }
-  .talloncino::before { left: 20px; right: 20px; top: -2px; bottom: auto; border-left: 0; border-top: 3px dashed var(--blu); }
+  .corpo { border-image: var(--forte) 60 / 26px 26px 0 26px / 2px 2px 0 2px; clip-path: inset(-6px -6px 0); }
+  .talloncino { margin: -1px 0 0; border-top: 0; border-image: var(--forte) 60 / 0 26px 26px 26px / 0 2px 2px 2px; clip-path: inset(0 -6px -6px); }
+  .solo .corpo { border-image: var(--forte) 60 / 26px / 2px; clip-path: none; }
+  .corpo::before, .talloncino::before { left: 20px; right: 20px; top: 0; bottom: auto; border-left: 0; border-top: 3px dashed var(--blu); } .corpo::before { top: auto; bottom: 0; }
+  .corpo::after, .talloncino::after { content: none; }
   .settimana > li { border-left: 0; }
   .segui { padding: 170px 22px 28px; } .segui::before { left: 50%; top: 20px; translate: -50% 0; }
 }
@@ -121,3 +137,29 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), tex
 .lang-dd .sub { left: auto; right: 0; margin: 0; width: 168px; }
 .lang-dd .sub a { display: flex; gap: 10px; min-height: 44px; box-sizing: border-box; } .lang-dd .sub a[aria-current] { background: var(--sole2); }
 @media (max-width: 359.98px) { .top .logo small { display: none; } }
+
+/* ---------- Ticket ricordo (spec §49) ---------- */
+html:not(.js) .tk-open { display: none; }
+dialog.tk { width: min(560px, calc(100vw - 24px)); }
+.tk .fm-in { gap: 12px; }
+/* spazio fisso, sempre con il posto per LYKYOU: cambiando scelta i pulsanti non si spostano */
+.tk-view { aspect-ratio: 16 / 10; border-radius: 12px; background: var(--cielo); overflow: hidden; }
+.tk-view canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tk-opts { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.tk fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tk legend { padding: 0; margin-bottom: 6px; font-size: .9rem; color: var(--muto); }
+.tk-err, .tk-msg { margin: 0; min-height: 1.4em; font-size: .9rem; line-height: 1.4; } .tk-err { color: var(--no); margin-top: -6px; }
+.tk-colors { display: grid; grid-template-columns: repeat(6, minmax(0, 50px)); }
+.tk-colors label { position: relative; display: grid; place-items: center; height: 44px; cursor: pointer; }
+.tk-colors input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tk-colors label > span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--blu); background: var(--c); }
+.tk-colors input:checked + span { box-shadow: 0 0 0 3px var(--carta), 0 0 0 5px var(--blu); }
+.tk-colors input:focus-visible + span { outline: 3px solid var(--blu); outline-offset: 6px; }
+.tk-lupi, .tk-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tk-lupi .chip span { width: 100%; justify-content: center; padding-inline: 8px; }
+@media (max-width: 359.98px) { .tk-lupi .chip span { padding-inline: 2px; font-size: .9rem; white-space: nowrap; } .tk-go .btn { padding-inline: 2px; font-size: .95rem; white-space: nowrap; } }
+.tk-go { margin-top: 4px; } .tk-go .btn { justify-content: center; padding-inline: 8px; }
+/* finestre larghe ma basse: anteprima a sinistra, scelte a destra */
+@media (min-width: 900px) {
+  dialog.tk { width: min(1080px, calc(100vw - 48px)); }
+  .tk .fm-in { grid-template-columns: minmax(0, 1fr) 340px; gap: 14px 24px; align-items: center; } .tk .fm-head { grid-column: 1 / -1; }
+}
