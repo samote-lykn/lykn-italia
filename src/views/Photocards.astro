@@ -1,6 +1,7 @@
 ---
 // Photocard (spec §27.2): edizioni con numero di card per membro, galleria ingrandibile e template da scaricare (R-PC-3/4).
 import Layout from "../layouts/Layout.astro";
+import Vuoto from "../components/Vuoto.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getPhotocards } from "../lib/data.js";
 import { breadcrumbs, u } from "../lib/seo.js";
@@ -73,7 +74,7 @@ const lab = (x: any) => (lang === "en" && x.labelEn) || x.label || t("pc.downloa
         </div>
       </dialog>
     </div>
-  ) : <p class="muted">{t("pc.none")}</p>}
+  ) : <Vuoto text={t("pc.none")} />}
 </Layout>
 
 <script>

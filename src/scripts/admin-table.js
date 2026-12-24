@@ -3,6 +3,7 @@
 import { esc } from "../lib/util.js";
 import { evTz, fmtIn, tzName, ROME } from "../lib/tz.js";
 import { ico, bt } from "./admin-icons.js";
+import { cellBtn } from "./admin-cell.js";
 
 const has = (text, q) => String(text || "").toLowerCase().includes(q.trim().toLowerCase());
 const collator = new Intl.Collator("it", { numeric: true, sensitivity: "base" });
@@ -155,7 +156,7 @@ const sortOptions = (def, sort, brief) => `${def.natural ? `<option value="">${d
  * Tabella viva dentro box. Le intestazioni si disegnano una volta sola: filtrando cambiano solo le righe,
  * così il riquadro del filtro resta aperto e niente si sposta.
  */
-export function mountTable(box, { col, def, st, docs, info, selBox, actions, nameOf, emptyMsg, openDialog, onList, onRows }) {
+export function mountTable(box, { col, def, st, docs, info, selBox, actions, nameOf, emptyMsg, openDialog, onList, onRows, onCell }) {
   let sort = readSort(col, def), list = [], calendar = null;
   const byKey = (k) => def.cols.find((c) => c.k === k);
   const mainKey = def.cols.find((c) => c.main).k;
@@ -168,7 +169,7 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
     <th role="columnheader" scope="col" class="tb-act"><span class="sr-only">Azioni</span></th></tr>`;
 
   const sub = (c, d) => { const t = c.sub ? c.sub(d) : c.cell(d); return t ? `<span class="${c.wide ? "s-wide" : ""}">${c.sub && !c.subHtml ? esc(t) : t}</span>` : ""; };
-  const row = (d) => `<tr role="row"><td role="cell" class="tb-sel">${selBox(d)}</td>${def.cols.map((c) => `<td role="cell" class="${c.wide ? "wide" : ""} ${c.main ? "tb-main" : "tb-extra"}">${c.cell(d)}${c.main ? `<div class="tb-sub">${def.cols.filter((x) => !x.main).map((x) => sub(x, d)).join("")}</div>` : ""}</td>`).join("")}<td role="cell" class="tb-act"><span class="row-actions">${actions(d, nameOf(d))}</span></td></tr>`;
+  const row = (d) => `<tr role="row"><td role="cell" class="tb-sel">${selBox(d)}</td>${def.cols.map((c) => `<td role="cell" class="${c.wide ? "wide" : ""} ${c.main ? "tb-main" : "tb-extra"}">${c.cell(d)}${c.main ? `<div class="tb-sub">${def.cols.filter((x) => !x.main).map((x) => sub(x, d)).join("")}</div>` : ""}${c.edit ? cellBtn(c, d, nameOf(d)) : ""}</td>`).join("")}<td role="cell" class="tb-act"><span class="row-actions">${actions(d, nameOf(d))}</span></td></tr>`;
 
   function drawInfo() {
     const on = activeKeys(def, st);
@@ -259,6 +260,8 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
   const reset = () => { Object.keys(st).forEach((k) => delete st[k]); draw(); };
 
   box.addEventListener("click", (e) => {
+    const cell = e.target.closest("[data-cell]");
+    if (cell) return onCell(cell, docs.find((d) => d.id === cell.dataset.id), byKey(cell.dataset.cell));
     const s = e.target.closest("[data-sort]"), f = e.target.closest("[data-fopen]"), off = e.target.closest("[data-unf-in]");
     if (s) {
       close();
@@ -290,6 +293,8 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
 
   return {
     draw, allFilters, mainKey,
+    /** Posizione della riga nella lista mostrata (-1 = nascosta dai filtri). */
+    indexOf: (id) => list.findIndex((d) => d.id === id),
     /** fn(list) per la vista Calendario, null per la tabella. */
     setCalendar(fn) { calendar = fn; shell(); draw(); },
   };

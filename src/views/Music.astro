@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Vuoto from "../components/Vuoto.astro";
 import Timeline from "../components/Timeline.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getReleases } from "../lib/data.js";
@@ -58,7 +59,7 @@ const items = releases.filter((r) => r.date).map((raw) => {
       <Timeline items={items} label={t("music.timeline")} level={3} />
       <p class="muted" data-none hidden>{t("music.noMatch")}</p>
     </section>
-  ) : <p class="muted">{t("music.none")}</p>}
+  ) : <Vuoto text={t("music.none")} />}
 </Layout>
 
 <script>

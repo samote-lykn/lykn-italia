@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import EventCard from "../components/EventCard.astro";
-import Comments from "../components/Comments.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getSettings, getEvents, startOfToday } from "../lib/data.js";
 import { musicEvent, breadcrumbs, u } from "../lib/seo.js";
@@ -38,7 +37,6 @@ const path = `/eventi/${ev.slug}/`;
   {ev.date < startOfToday() && <p class="badge-line">{t("event.over")}</p>}
   <TzPicker />
   <EventCard ev={Astro.props.ev} full headingLevel="h1" />
-  <Comments target={`event:${ev.id}`} />
   {others.length > 0 && (
     <section>
       <h2>{t("event.others")}</h2>

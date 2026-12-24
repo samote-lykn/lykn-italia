@@ -84,10 +84,9 @@ service cloud.firestore {
       allow create: if
         // §28: niente messaggi nuovi nelle sezioni spente
         (request.resource.data.target != "guestbook" || on("board")) &&
-        (!request.resource.data.target.matches("^event:.*") || on("events")) &&
         (!request.resource.data.target.matches("^post:.*") || on("news")) &&
         request.resource.data.keys().hasOnly(["target", "name", "text", "country", "to", "createdAt", "approved"]) &&
-        // bacheca: "to" obbligatorio e presente nell'elenco dei destinatari (R-LY-14); eventi e news: niente "to" (R-LY-16)
+        // bacheca: "to" obbligatorio e presente nell'elenco dei destinatari (R-LY-14); news: niente "to" (R-LY-16); sui singoli eventi non si scrive più (R-DOO-19)
         ((request.resource.data.target == "guestbook" && "to" in request.resource.data && request.resource.data.to is string &&
           request.resource.data.to in get(/databases/$(database)/documents/lists/recipients).data.ids) ||
          (request.resource.data.target != "guestbook" && !("to" in request.resource.data))) &&
@@ -95,7 +94,7 @@ service cloud.firestore {
         request.resource.data.approved == false &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.target is string && request.resource.data.target.size() <= 100 &&
-        request.resource.data.target.matches("^(guestbook|event:[A-Za-z0-9]+|post:[A-Za-z0-9]+)$") &&
+        request.resource.data.target.matches("^(guestbook|post:[A-Za-z0-9]+)$") &&
         request.resource.data.name is string && request.resource.data.name.size() <= 40 &&
         request.resource.data.text is string && request.resource.data.text.size() >= 2 &&
         request.resource.data.text.size() <= 1000 &&

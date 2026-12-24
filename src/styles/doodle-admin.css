@@ -1,0 +1,50 @@
+/* Stile doodle del pannello (R-DOO-16): si aggiunge a doodle.css. Contorni a matita, fondo delle tabelle e dei moduli pulito. */
+.card, .dcard, .mcard, .ac-daylist, .imp-ask, .blocks-ed, .rows-ed, .cast-ed, .counts-ed, .be-item, .rows-item, .import-table { border: 2px solid var(--riga); border-radius: 16px; border-image: var(--leggera) 60 / 20px / 2px; }
+.dcard.todo, .mcard.pending { box-shadow: none; border-color: var(--blu); border-image-source: var(--forte); }
+.publish, .selbar, dialog.ask, .imp-ask, .tb-chip, .tb-pop, .tb-filter.on { border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; }
+.tb-filter.on { border-image-width: 12px; }
+.adm-card { overflow: visible; }
+.ac-cell { border: 2px solid var(--riga); border-image: var(--leggera) 60 / 14px / 1px; }
+.ac-cell.today { box-shadow: none; border-color: var(--blu); border-image: var(--piccola) 60 / 16px / 1px; }
+.ac-cell.blank { border-image: none; }
+/* tabella: l'intestazione resta attaccata in alto, quindi la cornice è a matita solo ai lati e sotto */
+@media (min-width: 700px) { .tb { border-top: 0; border-image: var(--forte) 60 / 0 20px 20px / 0 2px 2px; } }
+/* righe e colonne: ogni cella disegna la sua linea a matita sotto e a destra; l'intestazione sopra e sotto, più marcata */
+@media (min-width: 700px) {
+  .tb th { border: 0 solid var(--blu); border-width: 2px 0; border-image: var(--forte) 60 / 20px 0 / 0; }
+  .tb td { border: 0 solid var(--riga); border-bottom-width: 1px; border-image: var(--leggera) 60 / 0 0 18px 0 / 0; }
+  .tb td:not(.tb-sel, .tb-act, .tb-none td) { position: relative; }
+  .tb td:not(.tb-sel, .tb-act, .tb-none td)::after { content: ""; position: absolute; inset: 0; border: 0 solid transparent; border-right-width: 1px; border-image: var(--leggera) 60 / 0 18px 0 0 / 0; pointer-events: none; }
+  .tb tbody tr:last-child td { border-image: none; }
+}
+.ed-head { border-bottom: 2px dashed var(--riga); } .ed-foot { border-top: 2px dashed var(--riga); }
+@media (max-width: 699.98px) {
+  .tb tbody tr { border: 2px solid var(--riga); border-image: var(--leggera) 60 / 20px / 2px; }
+}
+/* schede dei video: la foto arriva al bordo, quindi la cornice sta sopra */
+.vcard { border: 0; border-image: none; } .vthumb, .vthumb img { border-radius: 16px 16px 0 0; }
+.vcard::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 2px solid var(--riga); border-radius: 16px; border-image: var(--leggera) 60 / 24px / 2px; pointer-events: none; }
+/* il testo più lungo del menu ci sta dentro */
+.adm-top .dd-menu { width: max-content; min-width: 260px; max-width: 320px; }
+.adm-top .sub a { padding: 9px; }
+
+/* §48 modifica nelle celle: il pulsante copre la cella, il riquadro ci si appoggia sopra */
+#results { position: relative; }
+.tb-ed { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.tb-ed .ico { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 4px; border-radius: 7px; background: var(--sole); color: var(--testo); opacity: 0; }
+.tb-ed:focus-visible { outline: 3px solid var(--blu); outline-offset: -4px; border-radius: 10px; }
+.tb-ed:is(:focus-visible, [aria-expanded="true"]) .ico { opacity: 1; }
+@media (hover: hover) { .tb-ed:hover .ico { opacity: 1; } .tb tbody tr td:has(.tb-ed:hover) { background: var(--sole2); } }
+.tb .rel-links { position: relative; z-index: 1; width: fit-content; }
+.tb tbody tr { scroll-margin: calc(var(--top-h, 68px) + 60px) 0 190px; }
+.tb-cell { position: absolute; z-index: 4; display: grid; gap: 12px; box-sizing: border-box; padding: 14px; border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; background: var(--carta); background-clip: padding-box; }
+.tb-cell label { min-width: 0; } .tb-cell :is(input:not([type="checkbox"]), select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.tb-cell p { margin: 0; } .tb-cell-note { font-size: .85rem; } .tb-cell .form-msg:empty { display: none; }
+.tb-cell-foot { display: flex; justify-content: space-between; gap: 8px; }
+body:has(.tb-cell) :is(.publish, .scroll-help) { visibility: hidden; }
+@media (max-width: 699.98px) { .tb-ed, .tb-cell { display: none; } }
+.tb-cell .dt-tz { align-items: end; } .tb-cell .dt-tz label:has(select) { grid-column: 1 / -1; }
+.import-table { margin-bottom: 14px; } /* il pulsante Importa non tocca la tabella */
+/* Lista/Calendario: solo icone */
+.seg .btn.icon { width: 44px; height: 38px; }
+@media (max-width: 720px) { .toolbar > .row-actions .seg { flex-basis: auto; } .toolbar > .row-actions .seg .btn { flex: none; height: 44px; } }

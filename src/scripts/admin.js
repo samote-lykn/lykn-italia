@@ -9,6 +9,7 @@ import { ib, il, ico, bt, lt } from "./admin-icons.js";
 import { SITE_SECTIONS, isOn } from "../lib/sections.js";
 import { isPlaceholder } from "../lib/match-event.js";
 import { tableDefs, mountTable } from "./admin-table.js";
+import { INLINE, openCell } from "./admin-cell.js";
 
 const $main = document.getElementById("main-in");
 const $sec = document.getElementById("sec");
@@ -130,7 +131,7 @@ const SECTIONS = {
       ["title", "Titolo / Nome", "text", true],
       ["type", "Tipo", "select:band=Pagina band|member=Membro", true],
       ["role", "Ruolo (solo membri, es. Voce)"],
-      ["color", "Colore della carta (solo membri)", "select:=Nessuno|oro=Oro|blu=Blu|rosso=Rosso|viola=Viola|verde=Verde"],
+      ["color", "Colore della carta (solo membri)", "select:=Nessuno|oro=Giallo|blu=Blu|rosso=Rosso|rosa=Rosa|viola=Viola|verde=Verde"],
       ["order", "Ordine", "number"],
       ["imageUrl", "Foto principale (URL)", "url"], ["imageAlt", "Descrizione della foto (testo alternativo)"],
       ["blocks", "Blocchi della biografia", "blocks"],
@@ -424,6 +425,7 @@ function renderNav() {
 
 /** Apre una sezione. preset: filtri già impostati (es. dalla dashboard "solo senza inglese"). */
 function go(sec, preset) {
+  if (saved) { saved = null; renderPublish(); }
   current = sec;
   if (preset) fstate[sec] = { ...defaults(sec), ...preset };
   history.replaceState(null, "", `#${sec}`);
@@ -450,11 +452,18 @@ async function getBuilt() {
 }
 
 /** Box "Pubblicazione": ricorda che il sito si aggiorna entro l'ora e offre "Pubblica ora". */
+let saved = null; // §48 R-INL-7: ultima modifica fatta in una cella { text, undo }
 async function renderPublish(justSaved = false) {
   const box = document.getElementById("publish");
   if (!box) return;
   const built = await getBuilt();
   const when = built?.builtAt ? new Date(built.builtAt).toLocaleString("it-IT") : "sconosciuta";
+  if (saved) {
+    box.innerHTML = `<div class="publish-in"><p role="status"><strong>${esc(saved.text)}</strong> <span class="muted">Sarà online entro un'ora.</span></p>
+      <span class="row-actions">${saved.undo ? bt("reset", "Annulla modifica", "data-undo") : ""}${lt("publish", "Pubblica ora", publishUrl, 'target="_blank" rel="noopener"', "", "Pubblica ora (apre GitHub)")}</span></div>`;
+    box.querySelector("[data-undo]")?.addEventListener("click", saved.undo);
+    return;
+  }
   box.innerHTML = `<div class="publish-in">
       <p><strong>${justSaved ? "Salvato. Sarà online entro un'ora." : "Pubblicazione"}</strong>
       <span class="muted">Ultima: ${esc(when)}<span class="pub-long"> · le modifiche vanno online da sole entro un'ora.</span></span>
@@ -462,9 +471,10 @@ async function renderPublish(justSaved = false) {
       ${lt("publish", "Pubblica ora", publishUrl, 'target="_blank" rel="noopener"', "", "Pubblica ora (apre GitHub)")}</div>`;
 }
 
-async function touchMeta() {
+async function touchMeta(note = null) {
   const { fs, db } = fb;
   await fs.setDoc(fs.doc(db, "settings", "meta"), { updatedAt: fs.serverTimestamp() }, { merge: true });
+  saved = note?.text ? note : null;
   renderPublish(true);
 }
 
@@ -578,7 +588,7 @@ async function renderSection(panel, col) {
   const isEv = col === "events", table = TABLES[col];
   const tools = [
     table ? bt("filter", "Filtri", "data-tfilters") : "",
-    isEv ? `<span class="seg" role="group" aria-label="Vista">${bt("list", "Lista", `data-view="list" aria-pressed="${eventsView === "list"}"`, "ghost", "button", "Vista a lista")}${bt("calendar", "Calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`, "ghost", "button", "Vista a calendario")}</span>` : "",
+    isEv ? `<span class="seg" role="group" aria-label="Vista">${ib("list", "Vista a lista", `data-view="list" aria-pressed="${eventsView === "list"}"`)}${ib("calendar", "Vista a calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`)}</span>` : "",
     col !== "comments" ? bt("upload", "Importa da Excel", "data-import") : "", // §37 R-MASS-9
     col === "comments" ? bt("refresh", "Ricalcola cartina", "data-recount", "ghost", "button", "Ricalcola la cartina dei fan (solo se i numeri sembrano sbagliati)") : "",
     col !== "comments" ? bt("plus", s.nuovo, "data-new", "") : "",
@@ -610,6 +620,7 @@ async function renderSection(panel, col) {
     selBox: (d) => selBox(d, `"${rowName(d)}"`), actions: (d) => rowActions(col, d), nameOf: rowName, emptyMsg: () => empty(noneMsg()),
     onList: (list) => { selShown = list; selReset(); syncSelAll(); }, // R-SEL-5; nel calendario non c'è selezione (R-MASS-3)
     onRows: (body) => { bindResults(body, col, () => live.draw()); syncSelAll(); },
+    onCell: (btn, d, c) => editCell(results, live, col, btn, d, c),
   });
   const showView = () => {
     const cal = isEv && eventsView === "cal";
@@ -649,7 +660,10 @@ const editDel = (d, name) => `${ib("edit", `Modifica ${name}`, `data-edit="${d.i
 
 // §44: le liste a righe sono tabelle (colonne in admin-table.js); video e messaggi restano a card
 const TABLES = tableDefs({ PEOPLE, MEMBERS, personName, missingEn, relLinks, pcTotal: (d) => pcTotal(d), dateLabel });
-Object.keys(TABLES).forEach((col) => (TABLES[col].label = SECTIONS[col].label));
+Object.keys(TABLES).forEach((col) => {
+  TABLES[col].label = SECTIONS[col].label;
+  TABLES[col].cols.forEach((c) => (c.edit = INLINE[col]?.[c.k])); // §48: campi modificabili nella cella
+});
 const rowName = (d) => d.title || d.question || (d.person ? `la foto di ${personName(d.person)}` : "");
 function rowActions(col, d) {
   const s = SECTIONS[col];
@@ -1144,6 +1158,65 @@ function openDialog(title, body, foot, { guard } = {}) {
   return dlg;
 }
 
+/** Campi scritti da soli a ogni salvataggio, dalla finestra e dalle celle. */
+function addAutoFields(col, doc, val) {
+  const s = SECTIONS[col], { fs } = fb;
+  if (s.slug && !doc?.slug) {
+    const plain = { ...doc, ...val, date: val.date?.toDate?.() ?? doc?.date }; // con val.tz: la data del luogo (R-TZ-6)
+    val.slug = uniqueSlug(s.slug(plain), doc?.id);
+  }
+  val.updatedAt = fs.serverTimestamp();
+  // §43 R-AGG-10: un "da annunciare" che diventa un evento vero torna tra le novità
+  if (col === "events" && doc && val.title && isPlaceholder(doc.title) && !isPlaceholder(val.title)) val.createdAt = fs.serverTimestamp();
+}
+
+// ---------- Modifica nelle celle (§48) ----------
+function editCell(results, live, col, btn, d, c) {
+  const { fs, db } = fb, s = SECTIONS[col];
+  const fields = c.edit.map((k) => s.fields.find((f) => f[0] === k));
+  const label = (doc) => `${c.label} di "${rowName(doc)}"`;
+  // scrive nel database e nella riga già a video, senza ricaricare la sezione (la pagina non si sposta)
+  const write = async (patch, plain, note) => {
+    await fs.updateDoc(fs.doc(db, col, d.id), patch);
+    const before = live.indexOf(d.id);
+    Object.assign(d, plain);
+    live.draw();
+    const now = live.indexOf(d.id);
+    note.text += now < 0 ? " Con i filtri attivi questa riga non si vede." : now !== before ? " La riga ha cambiato posto." : "";
+    const cell = [...results.querySelectorAll("[data-cell]")].find((b) => b.dataset.id === d.id && b.dataset.cell === c.k);
+    if (cell) { cell.focus({ preventScroll: true }); cell.closest("tr").scrollIntoView({ block: "nearest" }); }
+    await touchMeta(note).catch((err) => { console.error(err); note.text += " Per metterla online premi \"Pubblica ora\"."; saved = note; renderPublish(); });
+  };
+  openCell(results, btn, {
+    title: `Modifica ${label(d)}`,
+    html: fields.map((f) => fieldHtml(f, d[f[0]], d)).join(""),
+    note: c.k === "en" && !["quiz", "persona"].includes(col) ? "Descrizione e testi in inglese si scrivono dalla matita in fondo alla riga." : "",
+    onReady: (form) => { if (form.elements.tz) { form.addEventListener("input", () => tzPreview(form)); tzPreview(form); } },
+    save: async (form, close) => {
+      const val = readForm(form, fields);
+      addAutoFields(col, d, val);
+      const keys = Object.keys(val).filter((k) => k !== "updatedAt");
+      const old = Object.fromEntries(keys.map((k) => [k, d[k]]));
+      const plain = Object.fromEntries(keys.map((k) => [k, k === "createdAt" ? new Date() : val[k]?.toDate ? val[k].toDate() : val[k]]));
+      const note = { text: `Salvato: ${label({ ...d, ...plain })}.` };
+      note.undo = async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        const back = Object.fromEntries(keys.map((k) => [k, old[k] === undefined ? fs.deleteField() : old[k] instanceof Date ? fs.Timestamp.fromDate(old[k]) : old[k]]));
+        try {
+          await write({ ...back, updatedAt: fs.serverTimestamp() }, old, { text: `Modifica annullata: ${label({ ...d, ...old })}.` });
+        } catch (err) {
+          console.error(err);
+          b.disabled = false;
+          selMsg(`Annullamento non riuscito: ${err.message}`);
+        }
+      };
+      await write(val, plain, note);
+      close();
+    },
+  });
+}
+
 function openEditor(col, doc, preset = {}) {
   const s = SECTIONS[col];
   const slugInfo = s.slug
@@ -1175,13 +1248,7 @@ function openEditor(col, doc, preset = {}) {
     btn.disabled = true;
     msg.textContent = "Salvataggio…";
     try {
-      if (s.slug && !doc?.slug) {
-        const plain = { ...val, date: val.date?.toDate?.() }; // con val.tz: la data del luogo (R-TZ-6)
-        val.slug = uniqueSlug(s.slug(plain), doc?.id);
-      }
-      val.updatedAt = fs.serverTimestamp();
-      // §43 R-AGG-10: un "da annunciare" che diventa un evento vero torna tra le novità
-      if (col === "events" && doc && isPlaceholder(doc.title) && !isPlaceholder(val.title)) val.createdAt = fs.serverTimestamp();
+      addAutoFields(col, doc, val);
       if (doc) await fs.updateDoc(fs.doc(db, col, doc.id), val);
       else await fs.addDoc(fs.collection(db, col), val);
       await touchMeta();
@@ -1392,7 +1459,7 @@ async function ensureRecipients() {
   if (!(await fs.getDoc(ref)).exists()) await fs.setDoc(ref, recipientsDoc(defaultRecipients(await memberPages())));
 }
 
-const COLOR_OPTS = [["", "Nessuno"], ["holo", "Giallo (gruppo)"], ...Object.keys(TINTS).filter((k) => k !== "default").map((k) => [k, k[0].toUpperCase() + k.slice(1)])];
+const COLOR_OPTS = [["", "Nessuno"], ["holo", "Giallo (gruppo)"], ...Object.keys(TINTS).filter((k) => k !== "default").map((k) => [k, k === "oro" ? "Giallo" : k[0].toUpperCase() + k.slice(1)])];
 
 async function renderRecipients(panel) {
   const { fs, db } = fb;

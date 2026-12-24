@@ -61,7 +61,7 @@ export const DEMO = {
         { title: "Chi sono", titleEn: "Who they are", body: "Testo di esempio scritto dalla fanpage.\n\nOgni blocco ha un titolo, un'immagine facoltativa, il testo e i link per approfondire.", bodyEn: "Sample text written by the fanpage.\n\nEach block has a title, an optional image, the text and links to read more.", imageUrl: "", links: [{ label: "Articolo di esempio", url: "https://example.com/articolo" }] },
         { title: "Il nome", titleEn: "The name", body: "Un secondo blocco di esempio: le immagini si alternano a sinistra e a destra.", bodyEn: "A second sample block: images alternate left and right.", imageUrl: "", links: [] },
       ] },
-    ...[["Nut", "oro"], ["Hong", "blu"], ["Tui", "rosso"], ["William", "viola"], ["Lego", "verde"]].map(([name, color], i) => ({
+    ...[["Nut", "rosso"], ["Hong", "verde"], ["Tui", "oro"], ["William", "blu"], ["Lego", "rosa"]].map(([name, color], i) => ({
       id: `m${i + 1}`, slug: name.toLowerCase(), title: name, role: "Ruolo di esempio", roleEn: "Sample role", type: "member", order: i + 1, color, imageUrl: "", body: "Profilo di esempio scritto dalla fanpage.",
       blocks: [{ title: "Profilo", titleEn: "Profile", body: "Profilo di esempio scritto dalla fanpage.", imageUrl: "", links: [] }],
     })),

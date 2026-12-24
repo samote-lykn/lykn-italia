@@ -3,12 +3,12 @@
 // ogni gioco si apre nella stessa pagina (/giochi/#memory …, R-GAME-2) ed è disegnato da src/scripts/games.js.
 // Qui si preparano solo i dati, già nella lingua della pagina.
 import Layout from "../layouts/Layout.astro";
+import Vuoto from "../components/Vuoto.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getGames, getReleases, getTimeline, getAwards, getPages } from "../lib/data.js";
 import { breadcrumbs, u } from "../lib/seo.js";
 import { langOf, T, L, lp } from "../lib/i18n.js";
 import { slugify } from "../lib/util.js";
-import { ico } from "../lib/icons.js";
 
 const lang = langOf(Astro);
 const t = T(lang);
@@ -56,10 +56,10 @@ const concepts = releases.map((r: any) => ({
 
 // soglie: le stesse dello stato nel pannello (R-GAME-23)
 const LIST = [
-  { id: "memory", ok: memory.length >= 6, icon: "card" },
-  { id: "quiz", ok: quiz.length + Math.min(rel.length, 20) + Math.min(tl.length, 10) + Math.min(aw.length, 10) >= 5, icon: "star" },
-  { id: "persona", ok: persona.length >= 4, icon: "users" },
-  { id: "concept", ok: concepts.length >= 4, icon: "link" },
+  { id: "memory", ok: memory.length >= 6 },
+  { id: "quiz", ok: quiz.length + Math.min(rel.length, 20) + Math.min(tl.length, 10) + Math.min(aw.length, 10) >= 5 },
+  { id: "persona", ok: persona.length >= 4 },
+  { id: "concept", ok: concepts.length >= 4 },
 ].filter((g) => g.ok);
 const KEY: Record<string, string> = { memory: "mem", quiz: "quiz", persona: "per", concept: "con" };
 const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz, rel, tl, aw,  persona, results, concepts };
@@ -72,7 +72,7 @@ const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz
       <ul class="game-list" data-game-list>
         {LIST.map((g) => (
           <li class="game-card scheda">
-            <span class="game-ic" aria-hidden="true"><Fragment set:html={ico(g.icon)} /></span>
+            <img class="game-fig" src={u(`/img/doodle/gioco-${g.id}.webp`)} alt="" width="400" height="300" loading="lazy" decoding="async">
             <h2>{t(`g.${KEY[g.id]}.name`)}</h2>
             <p class="muted">{t(`g.${KEY[g.id]}.sub`)}</p>
             <p class="game-best muted" data-best={g.id}></p>
@@ -88,7 +88,7 @@ const data = { site: CONFIG.siteName, games: LIST.map((g) => g.id), memory, quiz
       </section>
       <script type="application/json" id="games-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
     </div>
-  ) : <p class="muted">{t("g.none")}</p>}
+  ) : <Vuoto text={t("g.none")} />}
 </Layout>
 
 <script>

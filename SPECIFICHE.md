@@ -417,7 +417,7 @@ Il sito usa solo forme, colori e animazioni originali. **Non** riproduce il logo
 | Olografico | gradiente oro → rosa → viola → azzurro → verde | "Ci sarò!", carte dei membri, dettagli |
 | Testo | `#EEF6F7` / secondario `#9FB3B7` | contrasto AA su Abisso e Lastra |
 
-**Colore per membro**: come nel poster, ogni membro ha la sua lastra colorata (oro, blu, rosso, viola, verde). Il colore si sceglie nel pannello admin.
+**Colore per membro**: come nel poster, ogni membro ha la sua lastra colorata (oggi rosso, verde, giallo, blu, rosa: vedi R-DOO-13). Il colore si sceglie nel pannello admin.
 
 ### 14.3 Caratteri
 - **Titoli: Unbounded** (900): largo e pesante, con effetto cromato.
@@ -1153,7 +1153,7 @@ Richiesta diretta (7 dicembre 2026): "eventi > permessi selezione multipla ed el
 - **R-LY-20** Pagina LYKNYOU: il blocco **"Gli ultimi messaggi"** compare solo se c'è almeno un messaggio approvato. Se non ce ne sono, o se il caricamento non riesce, il blocco non si vede.
 - **R-NT-13** Se il prossimo evento senza orario è **oggi**, il conto alla rovescia e il cerchio del prossimo evento mostrano **"Oggi"** (EN "Today") invece di "00 giorni". Con un giorno solo si legge "1 giorno".
 
-## 33. [v1.20, approvata e realizzata] Logo del sito
+## 33. [v1.20, approvata e realizzata · logo sostituito da §46] Logo del sito
 
 Richiesta diretta (7 dicembre 2026): logo con la mascotte LYKYOU dentro un cerchio con la bandiera italiana. Scelta la proposta **G – Tricolore acceso** (`design/logo-g.svg`): mascotte intera in vettoriale (ricalcata dall'immagine fornita), bandiera verde #00B862, bianco, rosso #FF3347, bordo azzurro del sito #7CCBFF.
 
@@ -1486,7 +1486,7 @@ Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html]
 
 ### 42.5 Animazioni
 - **R-DIA-12** Solo dove hanno un significato: il talloncino si strappa quando salvi un evento, la mascotte sbatte gli occhi e segue il puntatore, gli eventi si "attaccano" al calendario. Con "riduci animazioni" tutto è fermo.
-- **R-DIA-13** transitions.dev per testi e pannelli; Hairline per le figure delle pagine vuote e della 404; da beUI e Bencho solo le idee. Nessun React nel sito pubblicato.
+- **R-DIA-13** transitions.dev per testi e pannelli; LYKYOU disegnato per la 404 (§45) e per le pagine vuote (§47), al posto di Hairline; da beUI e Bencho solo le idee. Nessun React nel sito pubblicato.
 
 ### 42.6 Altre pagine
 - **R-DIA-14** Stesso stile: Eventi come biglietti, membri come photocard, LYKNYOU come foglietti del diario, Musica, Giochi, News, Fanpage, Privacy e 404 con schede bianche sul cielo. Mappa dei fan ricolorata in chiaro.
@@ -1594,3 +1594,131 @@ Richiesta diretta (nota del 24 dicembre 2026): "Mi serve che le tabelle siano st
 | D101 | Su telefono schede compatte o tabella che scorre di lato? | **Schede**, con Ordina e Filtri fissi in alto |
 | D102 | Il pannello ricorda anche i filtri dopo la chiusura? | **No**, solo l'ordine: un filtro dimenticato farebbe sembrare spariti degli eventi |
 | D103 | Gli eventi passati nella lista | **Restano**, si tolgono con il filtro della data |
+
+## 45. [approvata il 24 dicembre 2026 · realizzata] LYKYOU cancellato a metà nella pagina 404
+
+Prende il posto della figura con la lente (aggiorna R-DIA-13: Hairline restava solo per le pagine vuote; con §47 non si usa più).
+
+- **R-MAS-1** La pagina 404 mostra un foglio da disegno attaccato con il nastro giallo. LYKYOU ha la testa ad acquerello e il resto solo a matita; una gamba è già quasi cancellata, con la gomma di William (la "W" sulla fascetta) e i trucioli accanto.
+- **R-MAS-2** I tratti di LYKYOU restano quelli della mascotte: occhio giallo con la stella, occhio azzurro con il cuore, bocca metà sorriso e metà zigzag, collare a punte, scritta LYKN.
+- **R-MAS-3** L'immagine è ferma e ha lo sfondo trasparente. È larga 320 px su computer e iPad, 270 px su telefono. Testi, pulsanti e card non cambiano.
+- **R-MAS-4** È un solo file WebP di circa 60 KB, con lo spazio già riservato: niente si sposta mentre carica. La pagina 404 non carica più lo script delle figure.
+- **R-MAS-5** È decorativa e gli screen reader la saltano, perché la frase dice già tutto.
+- **R-MAS-6** Il codice che la disegna si conserva in `design/404/`, così si può rifare o cambiare.
+
+| N. | Decisione | Scelta approvata |
+|---|---|---|
+| D104 | Scena | **Cancellato a metà** (scelta il 24 dicembre 2026) |
+| D105 | Ferma o animata? | **Ferma** |
+| D106 | Il foglio con il nastro dietro a LYKYOU | **Sì**: la matita si legge meglio che direttamente sul cielo |
+
+## 46. [approvata il 24 dicembre 2026 · realizzata] LYKYOU come logo
+
+Richiesta diretta (24 dicembre 2026): la mascotte LYKYOU per il logo della piattaforma, più quella con la bandiera italiana nell'header. Sostituisce il logo C (D92) e aggiorna R-LOGO-1, 3, 4, 5, 6 e 8. Stessa mano della pagina 404 (§45).
+
+- **R-LYK-1** **Logo della piattaforma**: la testa di LYKYOU in verde, bianco e rosso, a matita e acquerello, con collare e contorno blu e un bordo bianco da adesivo. Gli occhi restano giallo con la stella e azzurro con il cuore. Si usa ovunque: header del sito e del pannello, icona della scheda, icona sul telefono, schermata di caricamento, immagine per i social e dati per Google.
+- **R-LYK-2** **Versione naturale**: la stessa testa con i colori della mascotte. Sul sito non si usa; resta pronta in `design/logo-lykyou/`.
+- **R-LYK-3** Ci sono due tagli: uno dettagliato per le misure grandi e uno con linee più spesse per quelle piccole (header, scheda, telefono).
+- **R-LYK-4** Misure e posizione nell'header non cambiano: 50 px su computer e iPad, 44 px su telefono. Il testo alternativo resta vuoto (R-LOGO-7).
+- **R-LYK-5** File in `public/`: `logo-italia.webp` (circa 10 KB), `logo.webp` (circa 18 KB), `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`, `logo-512.png`, `og-default.png`. `logo.svg` si toglie, perché il disegno a mano non è un vettoriale; il vecchio logo resta in `design/logo-c.svg`.
+- **R-LYK-6** Il codice dei disegni si conserva in `design/logo-lykyou/`.
+
+| N. | Decisione | Scelta approvata |
+|---|---|---|
+| D107 | Dove va la versione con la bandiera? | **Ovunque** (richiesta diretta del 24 dicembre 2026: "voglio quella italiana anche nel logo") |
+| D108 | Il lupo bianco della home cambia stile? | **Non ora**: ha le sue pose, si può rifare a parte. Rifatto con §47 |
+
+## 47. [approvata e realizzata il 24 dicembre 2026] Stile doodle su tutto il sito
+
+Richiesta diretta (24 dicembre 2026): "mi piace questo nuovo stile doodle, applicalo a tutto il sito". È la mano della 404 (§45) e del logo (§46): matita e acquerello. Sorgenti in `design/doodle/`.
+
+### 47.1 Cosa resta
+- **R-DOO-1** Restano colori, caratteri (Mali e Mitr), testi, struttura delle pagine, posizione dei pulsanti e comportamenti. Cambiano disegni, contorni e campiture.
+- **R-DOO-2** Lo sfondo resta il cielo in tinta unita, senza trama: con la trama i testi si leggono peggio.
+
+### 47.2 Contorni e colore
+- **R-DOO-3** Contorni a matita al posto delle linee perfette: blu e decisi per biglietti, pulsanti e campi; più chiari e sottili per le schede bianche. Il segno del focus da tastiera resta ben visibile.
+- **R-DOO-4** Leggera grana di acquerello solo sulle superfici colorate: biglietto, "Segui il calendario", eventi e date. I testi mantengono il contrasto AA.
+- **R-DOO-5** Le linee di strappo dei biglietti diventano tratteggiate.
+
+### 47.3 Disegni
+- **R-DOO-6** **Home**: LYKYOU si affaccia dal biglietto nelle tre pose di oggi (sveglio, canta, dorme). Batte ancora le ciglia, segue il puntatore e muove le orecchie al clic; con "riduci animazioni" è fermo.
+- **R-DOO-7** **Membri senza foto**: LYKYOU nel colore di ognuno, su una macchia di acquerello. Se c'è una foto, si vede la foto.
+- **R-DOO-8** Un disegno dove aiuta a capire: calendario per "Segui il calendario", busta per "Scrivi ai LYKN", una figura per ogni gioco, LYKYOU a matita per le pagine vuote. Quest'ultimo sostituisce la figura Hairline, che nella pagina Eventi non è mai stata collegata.
+- **R-DOO-9** Icone del menu e dei pulsanti, stelle e retro delle carte del Memory ridisegnati a mano, con la stessa misura e lo stesso posto.
+
+### 47.4 Dove
+- **R-DOO-10** Tutte le pagine pubbliche, in italiano e in inglese, comprese quelle delle sezioni spente. Dal 24 dicembre 2026 anche il pannello (R-DOO-16).
+
+### 47.5 Tecnica e controlli
+- **R-DOO-11** Le cornici sono piccole immagini che si adattano a ogni misura; se non si caricano, la pagina resta leggibile. I disegni in fondo alla pagina si caricano solo quando servono. Obiettivo: circa 150 KB in più alla prima apertura della home.
+- **R-DOO-12** Prove a 320, 375, 768, 1024 e 1440 px, con tastiera, "riduci animazioni" e controllo del contrasto.
+
+| N. | Decisione | Proposta |
+|---|---|---|
+| D109 | LYKYOU della home | **Con i suoi colori**; la bandiera resta nel logo |
+| D110 | Pannello admin | Prima "non cambia"; poi, su richiesta, **doodle anche lì** (R-DOO-16) |
+| D111 | Lupetti colorati per i membri senza foto | **Sì** |
+| D112 | Pubblicazione | **Tutto insieme**, dopo il controllo in locale |
+
+Realizzazione: `src/styles/doodle.css` è caricato dalle pagine pubbliche e dal pannello. In home i disegni e le cornici pesano circa 156 KB su computer, compresi i cinque lupetti più in basso.
+
+Note da Agentation (24 dicembre 2026):
+- **R-DOO-13** Colori dei membri: Nut rosso, Hong verde, Tui giallo, William blu, Lego rosa. Valgono per lupetti, pallini del calendario e foglietti della bacheca. Un colore scelto nel pannello ha la precedenza; "Oro" nel pannello ora si chiama "Giallo" e c'è anche "Rosa".
+- **R-DOO-14** Al clic su LYKYOU si muovono solo le orecchie, la testa resta ferma.
+- **R-DOO-15** La grana schiarisce soltanto: le ombre sembravano macchie nere.
+- **R-DOO-16** Pannello: contorni e icone a matita su pulsanti, campi, schede, tabelle, finestre e barre. Righe delle tabelle e testi restano su fondo pulito, senza grana. Posizioni e comandi non cambiano.
+- **R-DOO-17** Scelta della lingua: un pulsante con la bandierina disegnata a mano e la sigla apre un menu con Italiano ed English.
+- **R-DOO-18** Nella pagina di un evento "Altre date" diventa "Prossime date" (in inglese "Upcoming dates").
+- **R-DOO-19** Sui singoli eventi non si possono più scrivere né leggere commenti (sostituisce la parte sugli eventi di R-LY-16, R-SEZ-8 e S3). Il pulsante "Dettagli e commenti" diventa "Dettagli". Bacheca e news restano come sono; i commenti già scritti restano nel pannello. Anche le regole del database li rifiutano, dopo averle ripubblicate in Firebase.
+- **R-DOO-20** Tabelle: a matita anche le righe interne, le colonne e l'intestazione, nel pannello, nell'import e in Photocard. Su telefono restano le schede con il contorno a matita. Corretto anche un difetto del telefono: toccando una scheda ricomparivano le colonne nascoste e i pulsanti si spostavano sotto il dito.
+- **R-DOO-21** Le orecchie di LYKYOU si piegano invece di ruotare: la loro base resta ferma, quindi non si muove nessun pezzo di testa.
+- **R-DOO-22** Nel pannello la scelta Lista/Calendario ha solo le icone, con il nome al passaggio del mouse e per gli screen reader.
+
+---
+
+## 48. [approvata il 24 dicembre 2026 · realizzata] Modificare direttamente nelle celle
+
+Richiesta diretta: "tabelle > devo poter fare edit inline".
+
+### 48.1 Come funziona
+- **R-INL-1** Nelle tabelle del pannello (§44) un clic su una cella la rende modificabile lì, senza aprire la finestra. Passandoci sopra, la cella si colora e compare una piccola matita. Con la tastiera: Tab per raggiungerla, Invio per aprirla.
+- **R-INL-2** Il campo si apre in un riquadro appoggiato sulla cella, come quello dei filtri: righe e pulsanti non si spostano. Contiene il campo giusto (testo, elenco, caselle delle persone, data con ora e fuso) e i pulsanti **Salva** e **Annulla**.
+- **R-INL-3** Invio salva, Esc annulla. Se si clicca fuori senza aver cambiato niente il riquadro si chiude; se c'è una modifica resta aperto, così non si perde e non si salva per sbaglio.
+- **R-INL-4** Si modifica una cella alla volta. La matita in fondo alla riga apre sempre la finestra con tutti i campi.
+
+### 48.2 Che cosa si modifica
+
+| Sezione | Celle modificabili |
+|---|---|
+| Eventi | Data, ora e fuso · Titolo · Persone · Luogo (locale e città) · Tipologia · Stato · Inglese (titolo) |
+| Discografia | Uscita · Titolo (anche thai) · Artista · Tipologia · Link (Spotify, YouTube, altro) |
+| News | Data · Titolo · Inglese (titolo) |
+| Biografia | Ordine · Nome e ruolo · Tipo |
+| Timeline | Data e precisione · Titolo · Persone |
+| Premi | Anno · Premio · Categoria · Esito · Persone |
+| Cinema | Uscita · Titolo · Tipo · Inglese (titolo) |
+| Photocard | Anno · Titolo · Luogo (città e paese) · Tipo |
+| Memory | Descrizione della foto · Membro |
+| Quiz e Che membro sei? | Domanda · Inglese (domanda) |
+
+- **R-INL-5** Restano nella finestra i campi con più parti: membri del cast con personaggio ed episodi, risposte dei giochi, foto, testi lunghi, SEO, e l'inglese della Discografia, che è una descrizione.
+
+### 48.3 Salvataggio
+- **R-INL-6** Salva scrive solo i campi di quella cella, con gli stessi controlli della finestra (obbligatori, indirizzi, anno). Un errore compare nel riquadro e il testo scritto non si perde.
+- **R-INL-7** Dopo il salvataggio compare "Salvato: Stato di "Fan meeting"" con **Annulla modifica**, che rimette il valore di prima. Resta fino alla modifica successiva o al cambio di sezione.
+- **R-INL-8** L'indirizzo della pagina non cambia con il titolo (D96). Un "da annunciare" che diventa un evento vero torna tra le novità, come dalla finestra (R-AGG-10). Le modifiche vanno online con la pubblicazione.
+- **R-INL-9** Se con il nuovo valore la riga non rientra più nei filtri o cambia posto, la tabella si aggiorna e il messaggio lo dice, così non sembra sparita.
+
+### 48.4 iPad e telefono
+- **R-INL-10** Su iPad si tocca la cella; le informazioni in piccolo sotto il titolo si modificano dalla finestra. Su telefono restano le schede e la matita: toccarle per scorrere aprirebbe modifiche per sbaglio.
+
+### 48.5 Controlli
+- **R-INL-11** Prove con i dati di esempio in ogni sezione, a 768, 1024 e 1440 px, con mouse e tastiera, compresi errore di salvataggio, annullamento e fusi orari. A 375 px si controlla che le schede non cambino.
+
+| N. | Decisione | Scelta approvata |
+|---|---|---|
+| D113 | Un clic o doppio clic per aprire la cella? | **Un clic**: funziona anche su iPad |
+| D114 | Chiedere conferma dopo Salva, come nella finestra? | **No**: Salva è già la conferma, e c'è "Annulla modifica" |
+| D115 | Modifica nelle celle anche su telefono? | **No**, lì resta la matita |
+| D116 | Cambiare font per lo stile doodle? | **No**: restano Mali per i titoli e Mitr per i testi (confrontati con Playpen Sans, Shantell Sans, Itim e Patrick Hand) |

@@ -1,6 +1,7 @@
 ---
 // Cinema (spec §27.1): serie e film in cui compaiono i membri, con filtri per membro e per tipo (R-CIN-3/4/6).
 import Layout from "../layouts/Layout.astro";
+import Vuoto from "../components/Vuoto.astro";
 import ScreenCard from "../components/ScreenCard.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getScreen } from "../lib/data.js";
@@ -46,7 +47,7 @@ const ld = {
       <div class="sc-grid">{list.map((s) => <ScreenCard s={s} />)}</div>
       <p class="muted" data-none hidden>{t("cin.noMatch")}</p>
     </div>
-  ) : <p class="muted">{t("cin.none")}</p>}
+  ) : <Vuoto text={t("cin.none")} />}
 </Layout>
 
 <script>

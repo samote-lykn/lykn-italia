@@ -1,0 +1,123 @@
+/* Stile doodle (spec §47): matita e acquerello sopra global.css. Pagine pubbliche e pannello (che aggiunge doodle-admin.css).
+   Se una cornice non arriva resta il bordo normale: per questo i colori dei bordi non sono trasparenti (R-DOO-11).
+   Disegni: design/doodle/. */
+:root {
+  --forte: url("../assets/doodle/cornice-forte.webp");
+  --leggera: url("../assets/doodle/cornice-leggera.webp");
+  --piccola: url("../assets/doodle/cornice-piccola.webp");
+  --c-campo: url("../assets/doodle/cornice-campo.webp");
+  --grana: url("../assets/doodle/grana.webp");
+  --stella: url("../assets/doodle/stella.webp") center / contain no-repeat;
+}
+
+/* ---------- Contorni a matita (R-DOO-3) ---------- */
+.btn, .cal-arrow, .scroll-help button, .socials a, .chip input:checked + span, .chip-btn[aria-pressed="true"], .sub, .ck, dialog.f-modal, .pc-dialog { border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; }
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select, .chip span, .chip-btn, .btn:disabled, .cal-arrow:disabled, .checks { border: 2px solid var(--campo); border-radius: 13px; border-image: var(--c-campo) 60 / 20px / 2px; }
+.f-cols .socials.small a { border-width: 1px; border-radius: 10px; border-image: var(--piccola) 60 / 15px / 1px; }
+.quiz-a .btn.right { border-image-source: url("../assets/doodle/cornice-si.webp"); }
+.btn.ghost:is([data-reset], [data-freset], [data-unf-in]), .quiz-a .btn.wrong { border-image-source: url("../assets/doodle/cornice-no.webp"); }
+.scheda, .settimana, .cta, .comment-form, .release, .postcard, .filters, section.official, .vuoto, .elenco, .bub, .pc { border: 2px solid var(--riga); border-radius: 16px; border-image: var(--leggera) 60 / 24px / 2px; }
+.bub { border-image-width: 20px; }
+/* dove una foto arriva fino al bordo la cornice sta sopra, altrimenti la foto la coprirebbe */
+.video, .sc-card { overflow: visible; border: 0; border-radius: 16px; }
+.video > .embed { border-radius: 16px 16px 0 0; } .sc-poster, .sc-poster img { border-radius: 16px 0 0 0; }
+.mem-card, .con-photo, .pc-thumbs button { border: 0; border-radius: 13px; }
+.con-photo, .pc-thumbs button { position: relative; }
+.video::after, .sc-card::after, .mem-card::after, .con-photo::after, .pc-thumbs button::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 2px solid var(--riga); border-radius: inherit; border-image: var(--leggera) 60 / 24px; pointer-events: none; }
+.video::after, .sc-card::after { border-image-outset: 2px; }
+.note::after, .note-big::after { content: ""; position: absolute; inset: -10px 0 0; border: 2px solid var(--riga); border-radius: inherit; border-image: var(--leggera) 60 / 18px / 2px; pointer-events: none; }
+.mem-card::after, .con-photo::after, .pc-thumbs button::after { border-image: var(--c-campo) 60 / 18px; }
+.mem-card.found { box-shadow: none; } .mem-card.found::after { border-image-source: var(--piccola); }
+.awd.won { box-shadow: none; border-image-source: var(--forte); }
+.scheda .scheda { border-image-width: 20px; }
+
+/* ---------- Acquerello sulle superfici colorate (R-DOO-4) ---------- */
+.pezzo, .segui, .ev, .settimana > li:first-child, .event .date { background-image: var(--grana); background-size: 420px; }
+
+/* ---------- Biglietto della home ---------- */
+.corpo { border-image: var(--forte) 60 / 28px 0 28px 28px / 2px 0 2px 2px; }
+.solo .corpo, .strappato .corpo { border-image: var(--forte) 60 / 28px / 2px; }
+.talloncino { border-left: 0; border-image: var(--forte) 60 / 28px 28px 28px 0 / 2px 2px 2px 0; }
+.talloncino::before { content: ""; position: absolute; left: -2px; top: 20px; bottom: 20px; border-left: 3px dashed var(--blu); }
+
+/* LYKYOU a strati: ogni strato e' grande quanto il disegno intero (900 x 712) */
+.lupo { --testa: url("../assets/doodle/lykyou-testa.webp"); --giu: 0%; aspect-ratio: 900 / 712; width: 236px; top: -34px; }
+.lupo span { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.lupo .taglio { background: none; clip-path: inset(-40% -20% 9.3%); }
+.lupo .testa-lupo { background: none; animation: spunta .8s var(--ease) both .15s; transform-origin: 50% 100%; }
+.lupo .viso, .lupo .or { background-image: var(--testa); }
+/* Le orecchie si piegano (matrix = inclinazione lungo la linea della base): i punti della base restano fermi,
+   quindi non si apre una fessura e non si muove nessun pezzo di testa. Una rotazione sposterebbe la base. */
+.lupo .viso { clip-path: polygon(0% -20%, 25.00% -20%, 25.00% calc(39.29% - var(--giu)), 43.56% calc(33.57% - var(--giu)), 43.56% -20%, 56.44% -20%, 56.44% calc(33.47% - var(--giu)), 75.89% calc(39.35% - var(--giu)), 75.89% -20%, 100% -20%, 100% 100%, 0% 100%); }
+.lupo .or.s { clip-path: polygon(24.89% -20%, 43.67% -20%, 43.67% calc(33.82% - var(--giu)), 24.89% calc(39.60% - var(--giu))); transform-origin: 25.33% calc(39.47% - var(--giu)); }
+.lupo .or.d { clip-path: polygon(56.33% -20%, 76.00% -20%, 76.00% calc(39.67% - var(--giu)), 56.33% calc(33.72% - var(--giu))); transform-origin: 75.33% calc(39.47% - var(--giu)); }
+.lupo.ciao .or.s { animation: orecchio-s .5s 2; } .lupo.ciao .or.d { animation: orecchio-d .5s .12s 2; }
+@keyframes orecchio-s { 50% { transform: matrix(1.031, 0, .126, 1, 0, 0); } }
+@keyframes orecchio-d { 50% { transform: matrix(1.031, 0, -.126, 1, 0, 0); } }
+.lupo .occhi { transform-box: border-box; transform-origin: 50% 61%; background: none; }
+.lupo .iride { background-image: url("../assets/doodle/lykyou-occhi.webp"); }
+.lupo .pup { background-image: url("../assets/doodle/lykyou-pupille.webp"); }
+.lupo .luci { background-image: url("../assets/doodle/lykyou-palpebre.webp"); }
+.lupo .dorme { background-image: url("../assets/doodle/lykyou-chiusi.webp"); }
+.lupo .zampe { background-image: url("../assets/doodle/lykyou-zampe.webp"); }
+.lupo .dorme { display: none; }
+.lupo[data-umore="dorme"] .occhi { display: none; } .lupo[data-umore="dorme"] .dorme { display: block; }
+.lupo[data-umore="canta"] { --testa: url("../assets/doodle/lykyou-testa-canta.webp"); --giu: 5.3%; }
+.lupo[data-umore="canta"] .occhi { top: -5.3%; bottom: 5.3%; }
+.voce { right: 632px; }
+
+/* ---------- Settimana e calendario ---------- */
+.settimana > li { border-left: 2px dashed var(--riga); }
+.ev { border-radius: 12px 9px 13px 8px; }
+.day.has { border-radius: 13px 10px 14px 9px; }
+.day.today, .wk-day.today { outline: 0; box-shadow: none; border: 2px solid var(--blu); border-image: var(--piccola) 60 / 18px / 1px; }
+.segui { position: relative; padding-left: 190px; border: 2px solid var(--blu); border-radius: 18px; border-image: var(--forte) 60 / 28px / 2px; }
+.segui::before { content: ""; position: absolute; left: 30px; top: 50%; width: 140px; aspect-ratio: 1; translate: 0 -52%; background: url("../assets/doodle/calendario.webp") center / contain no-repeat; }
+
+/* ---------- Membri senza foto (R-DOO-7) ---------- */
+.pc .foto.disegno { background: none; } .pc .foto.disegno img { object-fit: contain; }
+
+/* ---------- Bacheca, eventi, linea del tempo ---------- */
+.messaggio::before { content: ""; display: block; width: 180px; aspect-ratio: 4 / 3; margin: 0 auto 6px; background: url("../assets/doodle/busta.webp") center / contain no-repeat; }
+.event { border-radius: 16px; border-image: var(--forte) 60 / 24px / 2px; }
+.event .date { border-right-style: dashed; }
+.timeline::before { border-left-style: dashed; }
+.tl-dot { width: 32px; height: 32px; border: 0; border-radius: 0; background: var(--stella); }
+
+/* ---------- Giochi e pagine vuote (R-DOO-8, R-DOO-9) ---------- */
+.game-card > p.muted { margin-bottom: 8px; }
+.game-fig { display: block; width: 200px; max-width: 100%; height: auto; margin: 0 auto 4px; }
+.mem-back { background: url("../assets/doodle/retro.webp") center / cover; } .mem-back::after { content: none; }
+.vuoto img { display: block; width: min(280px, 70vw); height: auto; margin: 0 auto; }
+
+/* ---------- Icone e piede ---------- */
+.ico .macchia { fill: #ffd95a; stroke: none; }
+.mainnav .sub a .ico:not(.caret) { display: block; } /* tra 1000 e 1240 px spariscono solo le icone della barra, non quelle dei menu */
+.site-foot { position: relative; }
+.site-foot::before { content: ""; position: absolute; inset: -22px 0 auto; height: 24px; background: url("../assets/doodle/bordo.webp") 0 0 / 600px 24px repeat-x; pointer-events: none; }
+
+@media (max-width: 999.98px) {
+  .lupo { width: 200px; top: -23px; } .voce { right: 280px; }
+}
+@media (max-width: 640px) {
+  .lupo { width: 172px; top: -18px; right: 8px; } .voce { right: 192px; }
+  .corpo { border-image: var(--forte) 60 / 26px 26px 0 26px / 2px 2px 0 2px; }
+  .talloncino { border-image: var(--forte) 60 / 0 26px 26px 26px / 0 2px 2px 2px; }
+  .talloncino::before { left: 20px; right: 20px; top: -2px; bottom: auto; border-left: 0; border-top: 3px dashed var(--blu); }
+  .settimana > li { border-left: 0; }
+  .segui { padding: 170px 22px 28px; } .segui::before { left: 50%; top: 20px; translate: -50% 0; }
+}
+
+/* tabelle pubbliche e dell'import: linee a matita */
+.pc-table, .import-table table { border-collapse: separate; border-spacing: 0; }
+.pc-table :is(th, td), .import-table :is(th, td) { border-image: var(--leggera) 60 / 0 0 18px 0 / 0; }
+.pc-table tr:last-child td, .import-table tr:last-child td { border-image: none; }
+
+/* lingua: un pulsante con la bandierina che apre il menu */
+.lang-dd { position: relative; }
+.lang-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--testo); font: 400 1rem var(--body); cursor: pointer; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--carta); }
+.lang-btn .caret { width: 14px; height: 14px; transition: rotate .2s; } .lang-btn[aria-expanded="true"] .caret { rotate: 180deg; }
+.lang-dd .sub { left: auto; right: 0; margin: 0; width: 168px; }
+.lang-dd .sub a { display: flex; gap: 10px; min-height: 44px; box-sizing: border-box; } .lang-dd .sub a[aria-current] { background: var(--sole2); }
+@media (max-width: 359.98px) { .top .logo small { display: none; } }

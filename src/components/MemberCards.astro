@@ -9,13 +9,15 @@ const { members, next, toEvents = false } = Astro.props;
 import { CONFIG } from "../../site.config.mjs";
 const colors = personColors(CONFIG.people || [], members) as Record<string, string>;
 const lang = langOf(Astro);
+// senza foto: LYKYOU nel colore del membro (R-DOO-7); chi non ha un disegno suo usa quello neutro
+const DISEGNI = ["nut", "hong", "tui", "william", "lego"];
 ---
 <ul class="members x-fade">
   {members.map((m) => (
     <li><a class="pc" href={u(lp(lang, toEvents ? `/eventi/?persone=${m.slug}` : `/bio/${m.slug}/`))} style={`--tint:${colors[m.slug] || "#5a9bf0"}`}>
-      <div class="foto">{m.imageUrl
+      <div class={m.imageUrl ? "foto" : "foto disegno"}>{m.imageUrl
         ? <img src={m.imageUrl} alt="" width="240" height="320" loading="lazy">
-        : <svg viewBox="0 0 200 184" aria-hidden="true"><path fill="#fff" d="M86 58Q75 32 62 17Q47 44 44 82Q32 102 11 114Q21 120 31 119Q28 132 19 143Q34 145 45 140Q65 167 100 167Q135 167 155 140Q166 145 181 143Q172 132 169 119Q179 120 189 114Q168 102 156 82Q153 44 138 17Q125 32 114 58Q100 54 86 58Z" /></svg>}</div>
+        : <img src={u(`/img/doodle/membro-${DISEGNI.includes(m.slug) ? m.slug : "lykyou"}.webp`)} alt="" width="400" height="533" loading="lazy" decoding="async">}</div>
       <h3 translate="no">{m.title}</h3>
       {next ? <p data-prossima={m.slug}>{next[m.slug]}</p> : m.role && <p>{m.role}</p>}
     </a></li>

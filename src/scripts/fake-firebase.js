@@ -74,6 +74,7 @@ export const fs = {
   },
   increment: (v) => ({ __inc: v }),
   serverTimestamp: () => new Date(),
+  deleteField: () => undefined,
   Timestamp: { fromDate: (d) => TS(d) },
 };
 

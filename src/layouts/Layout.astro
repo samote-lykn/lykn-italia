@@ -1,13 +1,14 @@
 ---
 // Layout comune: <head> con SEO (title, description, canonical, hreflang, Open Graph, JSON-LD), menu, selettore lingua e footer.
 import "../styles/global.css";
+import "../styles/doodle.css";
 import { CONFIG, DEMO_MODE } from "../../site.config.mjs";
 import { getSettings, getPages } from "../lib/data.js";
 import { u, abs, absImg, bandChannels, memberChannels } from "../lib/seo.js";
 import Channels from "../components/Channels.astro";
 import Socials from "../components/Socials.astro";
 import { isOn, sectionOf } from "../lib/sections.js";
-import { ico } from "../lib/icons.js";
+import { ico, flag } from "../lib/icons.js";
 import { langOf, otherLang, lp, T, L, OG_LOCALE } from "../lib/i18n.js";
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
 const { title, fullTitle, description, image, imageAlt, path, jsonLd = [], noindex = false, ogType = "website", noAlternate = false } = Astro.props;
 const lang = langOf(Astro);
 const other = otherLang(lang);
+const LANG_NAME: Record<string, string> = { it: "Italiano", en: "English" };
 const t = T(lang);
 const rawSettings = await getSettings();
 const settings = L(rawSettings, lang);
@@ -96,10 +98,10 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href={u("/logo.svg")} as="image" type="image/svg+xml">
-  <!-- §33 R-LOGO-3/4: icona della scheda e della schermata Home -->
-  <link rel="icon" href={u("/logo.svg")} type="image/svg+xml">
+  <link rel="preload" href={u("/logo.webp")} as="image" type="image/webp">
+  <!-- §46 R-LYK-1: icona della scheda e della schermata Home -->
   <link rel="icon" href={u("/favicon-32.png")} type="image/png" sizes="32x32">
+  <link rel="icon" href={u("/favicon-192.png")} type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")}>
   <link rel="sitemap" href={u("/sitemap.xml")}>
 
@@ -141,7 +143,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
 </head>
 <body>
   <div class="loader" aria-hidden="true">
-    <img class="ld-logo" src={u("/logo.svg")} alt="" width="112" height="112">
+    <img class="ld-logo" src={u("/logo.webp")} alt="" width="112" height="112">
     <p class="ld-text">{t("ld.label")}</p>
   </div>
   <script is:inline>
@@ -154,7 +156,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   <a class="skip" href="#main">{t("skip")}</a>
   {DEMO_MODE && <aside class="demo" aria-label="Demo">{t("demo")} <code>site.config.mjs</code>.</aside>}
   <header class="top"><div class="top-in">
-    <a class="logo" href={u(lp(lang, "/"))} translate="no"><img class="logo-mark" src={u("/logo.svg")} alt="" width="50" height="50">{CONFIG.siteName}<small>fan site</small><span class="sr-only"> – {t("nav.home")}</span></a>
+    <a class="logo" href={u(lp(lang, "/"))} translate="no"><img class="logo-mark" src={u("/logo-italia.webp")} alt="" width="50" height="50">{CONFIG.siteName}<small>fan site</small><span class="sr-only"> – {t("nav.home")}</span></a>
     <!-- §26 R-MENU-3: su PC tutto il menu è visibile qui -->
     <nav class="mainnav" aria-label={t("nav.label")}>
       <ul>
@@ -174,9 +176,12 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </nav>
     <div class="top-tools">
       {!noAlternate && (
-        <a class="lang-switch" href={u(lp(other, path))} hreflang={other} lang={other} data-lang-switch={other}>
-          <span class={lang === "it" ? "on" : ""}>IT</span><span class={lang === "en" ? "on" : ""}>EN</span><span class="sr-only"> – {t("lang.switch")}</span>
-        </a>
+        <div class="lang-dd">
+          <button type="button" class="lang-btn" aria-expanded="false" aria-controls="dd-lang" data-sub="dd-lang" aria-label={`${t("lang.menu")}: ${LANG_NAME[lang]}`}><Fragment set:html={flag(lang)} />{lang.toUpperCase()}<Fragment set:html={ico("caret", "ico caret")} /></button>
+          <div class="sub dd-menu" id="dd-lang" hidden>
+            {["it", "en"].map((l) => <a href={u(lp(l, path))} hreflang={l} lang={l} data-lang-switch={l} aria-current={l === lang ? "true" : undefined}><Fragment set:html={flag(l)} />{LANG_NAME[l]}</a>)}
+          </div>
+        </div>
       )}
     </div>
   </div></header>

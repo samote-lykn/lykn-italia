@@ -1,28 +1,16 @@
 ---
-// Mascotte che spunta dal biglietto (R-DIA-8). data-umore: "sveglio" | "canta" | "dorme".
+// LYKYOU che spunta dal biglietto (R-DIA-8, R-DOO-6). data-umore: "sveglio" | "canta" | "dorme".
+// Disegno a strati (src/styles/doodle.css), così ciglia, sguardo e orecchie si muovono da soli.
 import { T, langOf } from "../lib/i18n.js";
 interface Props { umore: string }
 const t = T(langOf(Astro));
 const { umore } = Astro.props;
 ---
 <button class="lupo" type="button" aria-label={t("h.wave")} data-umore={umore}>
-  <svg viewBox="4 8 192 152" aria-hidden="true">
-    <defs><clipPath id="bordo"><path d="M-40-40H240V146H-40Z" /></clipPath></defs>
-    <g clip-path="url(#bordo)"><g class="testa-lupo" stroke-linejoin="round" stroke-linecap="round">
-      <g fill="#fff" stroke="#17305c" stroke-width="5.5">
-        <g class="or s"><path d="M44 90Q47 44 62 17Q75 32 88 64Z" /><path d="M62 38Q55 54 55 72Q64 64 75 61Q69 47 62 38Z" fill="#ffb3ba" stroke="none" /></g>
-        <g class="or d"><path d="M156 90Q153 44 138 17Q125 32 112 64Z" /><path d="M138 38Q145 54 145 72Q136 64 125 61Q131 47 138 38Z" fill="#ffb3ba" stroke="none" /></g>
-        <path d="M100 56C74 56 53 66 44 82Q32 102 11 114Q21 120 31 119Q28 132 19 143Q34 145 45 140Q65 167 100 167Q135 167 155 140Q166 145 181 143Q172 132 169 119Q179 120 189 114Q168 102 156 82C147 66 126 56 100 56Z" />
-      </g>
-      <g class="svegli">
-        <g class="occhi"><circle cx="67" cy="103" r="19" fill="#ffce2e" stroke="#17305c" stroke-width="4" /><g class="pup" fill="#17305c"><path transform="translate(67 104) scale(1.1)" d="M0-10L3-3.3 10-2.8 4.6 1.9 6.3 9 0 5.2-6.3 9-4.6 1.9-10-2.8-3-3.3Z" /></g></g>
-        <g class="occhi"><circle cx="133" cy="103" r="19" fill="#6fc3ff" stroke="#17305c" stroke-width="4" /><g class="pup" fill="#17305c"><path transform="translate(133 104) scale(1.1)" d="M0 9C-13 0-10-8-5-8-2-8 0-5.5 0-4 0-5.5 2-8 5-8 10-8 13 0 0 9Z" /></g></g>
-      </g>
-      <path class="dorme" fill="none" stroke="#17305c" stroke-width="5" d="M50 104Q67 116 84 104M116 104Q133 116 150 104" />
-      <path fill="#17305c" d="M91 120Q100 115 109 120Q108 129 100 131Q92 129 91 120Z" />
-      <path class="bocca" fill="none" stroke="#17305c" stroke-width="4.5" d="M100 130Q98 143 86 143M100 130Q102 143 111 143L118 137L124 144" />
-      <path class="bocca-aperta" fill="#e8434f" stroke="#17305c" stroke-width="4.5" d="M82 136Q100 142 118 136Q116 158 100 158Q84 158 82 136Z" />
-    </g></g>
-    <g fill="#fff" stroke="#17305c" stroke-width="5" stroke-linecap="round"><path d="M46 146Q46 132 60 132Q74 132 74 146V152Q74 162 60 162Q46 162 46 152Z" /><path d="M126 146Q126 132 140 132Q154 132 154 146V152Q154 162 140 162Q126 162 126 152Z" /><path d="M56 153V160M64 153V160M136 153V160M144 153V160" stroke-width="4" /></g>
-  </svg>
+  <span class="taglio"><span class="testa-lupo">
+    <span class="viso"></span><span class="or s"></span><span class="or d"></span>
+    <span class="occhi"><span class="iride"></span><span class="pup"></span><span class="luci"></span></span>
+    <span class="dorme"></span>
+  </span></span>
+  <span class="zampe"></span>
 </button>

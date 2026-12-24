@@ -131,10 +131,10 @@ export function excerpt(s = "", n = 155) {
 export const fmtDateShort = (d, lang = "it", tz = ROME) => fmtIn(d, lang, "short", tz);
 
 // colore della carta di ogni membro, scelto nel pannello (D15), nei toni chiari del §42
-export const TINTS = { oro: "#FF9D5C", blu: "#5A9BF0", rosso: "#F27A9B", viola: "#A98BE8", verde: "#4BB98A", default: "#5A9BF0" };
+export const TINTS = { oro: "#F2B90F", blu: "#5A9BF0", rosso: "#E5535A", rosa: "#F48DB6", viola: "#A98BE8", verde: "#4BB98A", default: "#5A9BF0" };
 
 // colori di partenza, usati quando la sezione Bio è spenta e le pagine dei membri non ci sono
-const BASE_COLORS = { nut: "oro", hong: "blu", tui: "rosso", william: "viola", lego: "verde" };
+export const BASE_COLORS = { nut: "rosso", hong: "verde", tui: "oro", william: "blu", lego: "rosa" };
 
 /** Colore del pallino di ogni persona nel calendario (R-CAL-2): il colore della carta del membro (pagina Bio con lo stesso slug). */
 export function personColors(people = [], pages = []) {

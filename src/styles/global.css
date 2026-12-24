@@ -47,10 +47,6 @@ h3 a:hover, h2 a:hover { text-decoration: underline; }
 .logo .logo-mark { width: 50px; height: 50px; flex: none; }
 .logo small { font: 300 .9rem var(--body); color: var(--muto); }
 .top-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.lang-switch { display: inline-flex; font-weight: 400; text-decoration: none; }
-.lang-switch span:not(.sr-only) { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
-.lang-switch span.on { background: var(--carta); }
-.lang-switch:hover span:not(.on, .sr-only) { background: var(--cielo2); }
 
 main { position: relative; width: min(1160px, 100% - 40px); margin: 0 auto; padding: 28px 0 60px; }
 main:focus { outline: none; }
@@ -72,7 +68,6 @@ main > h1 + p { max-width: 65ch; }
 /* ---------- Biglietto della home (R-DIA-7, R-DIA-8) ---------- */
 .oggi { position: relative; margin: 0 0 72px; padding-top: 134px; }
 .lupo { position: absolute; z-index: 2; right: 372px; top: -14px; width: 210px; padding: 0; border: 0; background: none; cursor: pointer; }
-.lupo svg { display: block; width: 100%; overflow: visible; }
 .voce { position: absolute; right: 604px; top: 30px; max-width: 330px; margin: 0; font: 700 1.35rem/1.25 var(--display); text-align: right; }
 .biglietto { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
 .pezzo { position: relative; background: var(--sole); border: 3px solid var(--blu); padding: 36px 40px; }
@@ -96,17 +91,11 @@ main > h1 + p { max-width: 65ch; }
 .solo .corpo { border-right: 3px solid var(--blu); border-radius: 22px; }
 .solo .tacca { display: none; }
 /* umore: sveglio con un evento, bocca aperta per un concerto, addormentato quando non c'è nulla */
-.lupo .dorme, .lupo .bocca-aperta { display: none; }
-.lupo[data-umore="dorme"] .svegli { display: none; } .lupo[data-umore="dorme"] .dorme { display: inline; }
-.lupo[data-umore="canta"] .bocca { display: none; } .lupo[data-umore="canta"] .bocca-aperta { display: inline; }
 /* mascotte: batte le ciglia, segue il puntatore, saluta con le orecchie */
-.occhi { transform-box: fill-box; transform-origin: center; animation: batti 5.5s infinite; }
+.occhi { animation: batti 5.5s infinite; }
 @keyframes batti { 0%, 95%, 100% { transform: scaleY(1) } 97.5% { transform: scaleY(.08) } }
-.testa-lupo { transform-box: fill-box; transform-origin: 50% 100%; animation: spunta .8s var(--ease) both .15s; }
 @keyframes spunta { from { transform: translateY(75%) } }
-.or { transform-box: fill-box; transform-origin: 50% 100%; }
-.lupo.ciao .or.s { animation: orecchio .5s 2; } .lupo.ciao .or.d { animation: orecchio .5s .12s 2 reverse; }
-@keyframes orecchio { 50% { transform: rotate(-7deg) } }
+
 .pup { transition: transform .25s ease-out; }
 /* cambio di testo, da transitions.dev (MIT, vedi src/vendor/LICENZE.md) */
 .t-text-swap { display: inline-block; transition: transform .15s ease-out, opacity .15s ease-out; }
@@ -467,8 +456,6 @@ body.has-ck .scroll-help, body.has-ck .demo { visibility: hidden; }
 .x-fade { --fl: 0px; --fr: 0px;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
-/* figure di Hairline (MIT, vedi src/vendor/LICENZE.md) */
-.figura { display: block; width: min(280px, 70vw); margin: 0 auto; --hairline-plate: #fff; --hairline-hi: #17305c; --hairline-edge: #17305c; --hairline-mid: #6f86ab; --hairline-lo: #b4cfe6; }
 .vuoto { padding: 30px 20px; text-align: center; background: var(--carta); border-radius: var(--r); }
 .vuoto p { margin: 10px 0 0; }
 
@@ -1135,7 +1122,6 @@ dialog.f-modal { padding: 0; border: 1px solid var(--riga); border-radius: var(-
 .awd.won { background: var(--sole2); }
 .nf { margin-top: 0; }
 .nf-num { margin: 0; font: 700 clamp(5rem, 20vw, 9rem)/1 var(--display); }
-.nf .nf-num + .figura { margin-top: -10px; }
 .nf-go a:hover { background: var(--sole2); }
 .mem-back::after { content: ""; width: 46%; aspect-ratio: 1; background: var(--stella) center/contain no-repeat; }
 .mem-back { opacity: 1; background: var(--cielo2); }
@@ -1280,7 +1266,7 @@ body:has(.tb th.open) :is(.publish, .scroll-help) { visibility: hidden; } /* il 
   .tb-bar .btn.wi { padding: 8px 12px 8px 9px; }
   .tb { display: block; margin-top: 12px; border: 0; background: none; } .tb thead, .tb .tb-extra { display: none; } .tb tbody { display: grid; gap: 10px; }
   .tb tbody tr { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 12px 14px; border: 1px solid var(--riga); border-radius: 14px; background: var(--carta); }
-  .tb td, .tb tbody tr:hover td { display: block; padding: 0; border: 0; background: none; } .tb .tb-sel { width: auto; padding: 0; }
+  .tb td { display: block; padding: 0; border: 0; background: none; } .tb tbody tr:hover td { background: none; } .tb .tb-sel { width: auto; padding: 0; }
   .tb .tb-act { grid-column: 1 / -1; width: auto; padding: 8px 0 0; } .tb .tb-none { display: block; }
   .tb-sub { display: block; } .tb-sub > *, .tb-sub > :not(.s-wide) { display: inline; } .tb-sub > * + *::before { content: " · "; }
   .tb .tb-act .btn.icon { width: 44px; height: 44px; }
@@ -1288,3 +1274,8 @@ body:has(.tb th.open) :is(.publish, .scroll-help) { visibility: hidden; } /* il 
 /* "Azzera filtri" sul rosso (nota del 24 dicembre 2026) */
 .btn.ghost:is([data-reset], [data-freset], [data-unf-in]) { background: var(--concerto); border-color: var(--no); color: var(--no); }
 .btn.ghost:is([data-reset], [data-freset], [data-unf-in]):hover { background: var(--no); color: #fff; }
+/* LYKYOU cancellato a metà nella 404 (§45) */
+.nf-lykyou { display: block; width: min(320px, 72vw); height: auto; margin: 0 auto; }
+
+/* pulsanti dei film su due righe: vicini, non distribuiti in altezza */
+.sc-watch { align-content: flex-end; }

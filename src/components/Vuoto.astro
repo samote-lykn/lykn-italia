@@ -1,0 +1,6 @@
+---
+// Pagina senza contenuti: LYKYOU a matita che dorme (R-DOO-8). Il testo arriva dalla pagina.
+import { u } from "../lib/seo.js";
+interface Props { text: string }
+---
+<div class="vuoto" data-none><img src={u("/img/doodle/vuoto.webp")} alt="" width="560" height="404" decoding="async"><p>{Astro.props.text}</p></div>

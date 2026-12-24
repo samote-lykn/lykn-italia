@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Vuoto from "../components/Vuoto.astro";
 import EventCard from "../components/EventCard.astro";
 import TzPicker from "../components/TzPicker.astro";
 import { CONFIG } from "../../site.config.mjs";
@@ -63,7 +64,7 @@ const band = CONFIG.bandName;
   </form>
 
   <div data-group>
-    {up.length ? up.map((ev) => <EventCard ev={ev} headingLevel="h2" />) : <div class="vuoto" data-none><div class="figura" data-figura="drawer" aria-hidden="true"></div><p>{t("events.none")}</p></div>}
+    {up.length ? up.map((ev) => <EventCard ev={ev} headingLevel="h2" />) : <Vuoto text={t("events.none")} />}
   </div>
   {past.length > 0 && (
     <section class="past" data-group>
