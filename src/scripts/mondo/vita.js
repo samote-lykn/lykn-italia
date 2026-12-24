@@ -19,7 +19,7 @@ export function vita({lupo,moto,palla,farf,ogg,part,terra,cam,suona,dire,notte,p
     const a=Math.atan2(dx,dz);gira(a,dt,8);const dritto=Math.max(0,Math.cos(corto(a-lupo.giro.x)));v+=(vel*dritto*Math.min(1,.35+d*.7)-v)*(1-Math.exp(-dt*5));const q=Math.hypot(p.x,p.z);const g=lupo.giro.x;p.x+=Math.sin(g)*v*dt;p.z+=Math.cos(g)*v*dt;bloccato=v<.12?bloccato+dt:0;return d}
   const ferma=dt=>{v*=Math.exp(-dt*9)}
   const PASSO=.95, CORSA=calmo?1.25:3.1
-  const inizia=(n,o={})=>{if(dentro&&!INTERNI[n]){o={poi:n==='ozio'?null:[n,o],letto:p.y>.3||(c.n==='temporale'&&c.fase>4)};n='esce'}ogg.posa();aqui.lascia();raffica=0;F.forEach(f=>{if(f.modo!=='vola'){f.modo='vola';f.t=0}});c={n,t:0,fase:0,...o};bloccato=0;moto.strabico=0;if(n!==ultimo&&n!=='ozio'){ultimo=n;dire(n)}}
+  const inizia=(n,o={})=>{{const f=c.fine||c.poi?.[1]?.fine;if(c.n==='balla')lupo.fermaBallo();if(f&&f!==o.fine)f()}if(dentro&&!INTERNI[n]){o={poi:n==='ozio'?null:[n,o],letto:p.y>.3||(c.n==='temporale'&&c.fase>4)};n='esce'}ogg.posa();aqui.lascia();raffica=0;F.forEach(f=>{if(f.modo!=='vola'){f.modo='vola';f.t=0}});c={n,t:0,fase:0,...o};bloccato=0;moto.strabico=0;if(n!==ultimo&&n!=='ozio'){ultimo=n;dire(n)}}
   const F=farf.F, ozio=(t=caso(1.5,4))=>{ultimo='';inizia('ozio',{t})}
   // il posto fiorito più vicino, cercando a cerchi sempre più larghi
   function fiorito(x,z,r0=0){for(let r=r0;r<46;r+=1.2)for(let i=0,n=8+r*2,s=caso(0,6);i<n;i++){const a=s+i/n*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(fioritura(X,Z)>FIORITO+.22&&ostacoli().every(([a,b,q])=>Math.hypot(X-a,Z-b)>q+.4))return[X,Z]}return libero(x+5,z+5)}
@@ -93,6 +93,8 @@ export function vita({lupo,moto,palla,farf,ogg,part,terra,cam,suona,dire,notte,p
         // raffica: su, con le zampe che pedalano, e giù piano
         if(c.fase===3){const f=clamp(c.t/.9,0,1)*clamp((4.2-c.t)/1.1,0,1);raffica=f;alto=1.0*f*f*(3-2*f)*(1+.12*Math.sin(c.t*4));moto.vola=f>.15?.5:0;moto.piega=-.16*f;moto.testa[0]=-.1*f;if(!c.dato){c.dato=1;suona('uooo');parola('uooo');dire('vola')}if(c.t>4.25){alto=0;c.dato=0;suona('tonfo');part.polline(p,4,.6);va(4)}}
         if(c.fase===4&&c.t>5){aqui.lascia();ozio(2)}}},
+    // la coreografia: si volta verso chi guarda e balla; quando finisce, o qualcosa lo interrompe, si ferma anche la musica
+    balla(dt){c.t+=dt;ferma(dt);if(!c.fase){gira(versoCam(),dt,8);if(c.t>.6&&lupo.libero()){lupo.balla(c.orologio);if(lupo.inBallo()){c.fase=1;c.pronto?.()}}if(c.t>8)ozio()}else if(!lupo.inBallo())ozio(3)},
     // il temporale: si spaventa, scappa in baita e si infila sotto le coperte finché qualcuno non lo calma
     temporale(dt){c.t+=dt;const va=f=>{c.fase=f;c.t=0};moto.orecchie=1;const passa=!burrasca()
       if(c.fase===0){ferma(dt);gira(versoCam(),dt,6);moto.braccia=[[1.0,1.0],[1.0,1.0]];mira.set(p.x+Math.sin(versoCam())*2,p.y+3,p.z+Math.cos(versoCam())*2);moto.mira=mira;moto.muso=[0,0,0,.72,1.15];if(!c.dato){c.dato=1;if(!calmo)lupo.salta(true);suona('aiuto');parola('aiuto')}if(passa)return ozio(2);if(c.t>.65){suona('porta');va(2)}}
@@ -132,6 +134,7 @@ export function vita({lupo,moto,palla,farf,ogg,part,terra,cam,suona,dire,notte,p
     tuono(){if(c.n!=='temporale')orecchie()},
     coccola(k){if(c.n==='temporale'&&c.fase===5)c.calma=Math.min(1,c.calma+k)},
     aquilone(){if(!ascolta())return false;inizia('aquilone',{chiesto:1});return true},
+    balla(o={}){if(!ascolta())return false;inizia('balla',{...o,chiesto:1});if(!dentro&&c.n==='balla')occhiata(versoCam(),.08);return true},
     te(){if(!ascolta())return false;inizia('te',{chiesto:1});return true},
     sassi(x,z){if(!ascolta())return false;inizia('sassi',x!==undefined?{mx:x,mz:z}:{chiesto:1});return true},
     luna(){if(!ascolta())return false;inizia('luna',{chiesto:1});return true},
@@ -141,9 +144,9 @@ export function vita({lupo,moto,palla,farf,ogg,part,terra,cam,suona,dire,notte,p
     pallone(){if(!ascolta())return false;if(!palla.preso&&(palla.p.distanceTo(p)>13||Math.hypot(palla.p.x-LAGO.x,palla.p.z-LAGO.z)<7)){const a=versoCam()+.6,[x,z]=libero(p.x+Math.sin(a)*1.9,p.z+Math.cos(a)*1.9);palla.vicino(x,z)}inizia('pallone',{calci:4});return true},
     casa(){if(!ascolta())return false;if(dentro)ozio();else inizia('casa',{chiesto:1});return true},
     fermo(){if(dentro)return;if(c.n!=='ozio'||c.t<2)ozio(3.5);c.guarda=1},
-    passo(dt,ora){t=ora;moto.seduto=false;moto.testa[0]=moto.testa[1]=moto.testa[2]=0;moto.mira=moto.braccia=moto.muso=null;moto.piega=moto.palpebre=moto.orecchie=moto.vola=0;alto=c.n==='aquilone'?alto:0;if(burrasca()&&c.n!=='temporale')lupo.basta();if(burrasca()&&c.n!=='temporale'&&lupo.libero())inizia('temporale',dentro?{fase:4}:{});if(c.n!=='pallone')moto.calcio=0
+    passo(dt,ora){t=ora;moto.seduto=false;moto.testa[0]=moto.testa[1]=moto.testa[2]=0;moto.mira=moto.braccia=moto.muso=null;moto.piega=moto.palpebre=moto.orecchie=moto.vola=0;alto=c.n==='aquilone'?alto:0;if(burrasca()&&c.n!=='temporale'){lupo.basta();if(c.n==='balla')lupo.fermaBallo()}if(burrasca()&&c.n!=='temporale'&&lupo.libero())inizia('temporale',dentro?{fase:4}:{});if(c.n!=='pallone')moto.calcio=0
       sosta=c.n==='ozio'?sosta+dt:0;lontano=['ozio','passeggia','annusa','siedi'].includes(c.n)?lontano+dt:0
-      if(lupo.toccato()&&c.n!=='temporale'){ferma(dt);if(c.n!=='ozio'&&!dentro)ozio(3)}else if(lupo.libero()||lupo.inAria()||(c.n==='farfalle'&&c.fase>0)||c.n==='ciao'||c.n==='te'&&c.fase===5||c.n==='temporale'||c.n==='esce')FA[c.n](dt);else ferma(dt)
+      if(lupo.toccato()&&c.n!=='temporale'){ferma(dt);if(c.n!=='ozio'&&!dentro)ozio(3)}else if(lupo.libero()||lupo.inAria()||(c.n==='farfalle'&&c.fase>0)||c.n==='ciao'||c.n==='balla'||c.n==='te'&&c.fase===5||c.n==='temporale'||c.n==='esce')FA[c.n](dt);else ferma(dt)
       for(const[a,b,r]of ostacoli()){const dx=p.x-a,dz=p.z-b,d=Math.hypot(dx,dz);if(d<r&&d>0){p.x=a+dx/d*r;p.z=b+dz/d*r}}
       if(dentro){if(c.n==='dentro')p.y=0;moto.passo=v<.04?0:v;moto.corsa=clamp((v-1.2)/1.1,0,1);return}
       const h=quota()+alto;p.y+=(h-p.y)*(1-Math.exp(-dt*18));moto.passo=moto.vola||(v<.04?0:v);moto.corsa=clamp((v-1.2)/1.1,0,1)

@@ -1,5 +1,7 @@
 // LYKYOU in 3D (spec §50): guarda il puntatore, si fa grattare, si lascia prendere la coda, saluta, salta, starnutisce e cade.
 // Il modello nasce da design/lykyou-3d/ (lykyou.py crea la scena in Blender, esporta.py la scrive in lykyou.dat, compresso con gzip).
+import {ballo as leggi} from './balli/ballo.js'
+import {CHARM} from './balli/charm.js'
 import * as T from 'three'
 import {materiali,rumore} from './stile.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t
@@ -20,7 +22,7 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
   const attr={normal:new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr,4),3,0,true),position:new T.BufferAttribute(P,3),nrm4:new T.BufferAttribute(nr,4,true),osso:new T.BufferAttribute(os,4)}
   const geo=i=>{const g=new T.BufferGeometry();for(const k in attr)g.setAttribute(k,attr[k]);g.setIndex(new T.BufferAttribute(i,1));return g}
   const c=[];for(let i=0;i<ix.length;i+=3){const[a,b,d]=[ix[i],ix[i+1],ix[i+2]];if(nr[a*4+3]||nr[b*4+3]||nr[d*4+3])c.push(a,b,d)}
-  const B=Array.from({length:17},()=>new T.Matrix4()), u={uB:{value:B},tN:{value:rumore()},uPup:{value:new T.Vector4(0,0,1,0)},uOcchi:{value:new T.Vector4()},uRosso:{value:0},uTinta:{value:new T.Color(1,1,1)},uZ:{value:1},uStra:{value:0}}
+  const B=Array.from({length:27},()=>new T.Matrix4()), u={uB:{value:B},tN:{value:rumore()},uPup:{value:new T.Vector4(0,0,1,0)},uOcchi:{value:new T.Vector4()},uRosso:{value:0},uTinta:{value:new T.Color(1,1,1)},uZ:{value:1},uStra:{value:0},uAmm:{value:0},uAsc:{value:0},uBra:{value:0}}
   const M=materiali(u), scena=mondo?mondo.scena:new T.Scene(), radice=new T.Group(), corpo=new T.Group(), pelle=new T.Mesh(geo(ix),M.pelle), bordo=new T.Mesh(geo(new Uint16Array(c)),M.contorno)
   pelle.castShadow=pelle.receiveShadow=true; pelle.customDepthMaterial=M.ombra; pelle.frustumCulled=bordo.frustumCulled=false; corpo.add(pelle,bordo); radice.scale.setScalar(K); radice.add(corpo); scena.add(radice)
   const terra=new T.Mesh(new T.PlaneGeometry(80,60),M.terra); terra.rotation.x=-Math.PI/2; terra.position.y=-.13; terra.receiveShadow=true; if(!mondo)scena.add(terra)
@@ -36,11 +38,11 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
   const RX=new Molla(0,260,26),RY=new Molla(0,260,26),RZ=new Molla(0,260,26),ROT=[RX,RY,RZ],qr=new T.Quaternion(),ax=V(),t3=V(); const SM=[0,0,0,1,1].map(x=>new Molla(x,190,17)); const coda=NODI.map(p=>({p:p.clone(),v:V()})), mira={x:0,y:0,quando:-9,ultimo:-9}
   let vis=true, tempo=0, saltoY=0, saltoV=0, fase='', faseT=0, saluto=-1, carezza=0, piacere=0, cuore=0, mano=[0,0], daSolo=0, spin=0, piro=0, giri=0, giroPrima=-.28, cad='', cadT=0, tilt=0, tiltV=0, scossa=0, etciu=-1, sbam=false, verso=0, blink=2.5, presa=null, rigida=0, vaga=[0,0,0]
   // casa = verso dove guarda da fermo; quieto = secondi senza che nessuno lo tocchi; rientro = si è accorto di dare le spalle e torna
-  let fronte=0, siedeM=0, corre=0, avD=0, avS=0, piega=0; let casa=-.28, quieto=0, rientro='', rT=0, da=0, base=0, ballo=-1, battito=-1, passi=0, ampio=0, salti=0, ultimoSalto=-99, stanco=-1, siede=0, noT=0, sbuffo=0, indietro=0, atterra=false, avanti=false; const via=[0,0], GIRO=2*Math.PI, BATTUTA=.45, ETCIU=2.0
+  let fronte=0, siedeM=0, corre=0, avD=0, avS=0, piega=0; let casa=-.28, quieto=0, rientro='', rT=0, da=0, base=0, ballo=-1, sfuma=0, danza=null, musica=null, D=null, battito=-1, passi=0, ampio=0, salti=0, ultimoSalto=-99, stanco=-1, siede=0, noT=0, sbuffo=0, indietro=0, atterra=false, avanti=false; const via=[0,0], GIRO=2*Math.PI, ETCIU=2.0
   const avvolgi=a=>Math.atan2(Math.sin(a),Math.cos(a)), dolce=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}, sullaTesta=()=>{t3.set(0,9.2,0).applyMatrix4(B[1]).applyMatrix4(corpo.matrixWorld).project(cam);return[(t3.x+1)/2,(1-t3.y)/2]}
   const tocca=()=>{quieto=0;rientro='';ballo=-1;pupilla.m=1}
   // ---- zone sensibili: elissoidi legati alle ossa
-  const ZONE=[['orecchio',2,[1.43,9.3,.05],[.75,1.6,.6]],['orecchio',3,[-1.43,9.3,.05],[.75,1.6,.6]],['naso',1,[0,5.93,2.65],[.72,.58,.72]],['testa',1,[0,6.45,.1],[3.7,2.35,2.6]],['zampa',4,[2.6,2.85,.13],[.95,.85,.8]],['zampa',5,[-2.6,2.85,.13],[.95,.85,.8]],['corpo',0,[0,2.4,0],[1.95,2.5,1.6]],...NODI.slice(2).map((p,i)=>['coda',8+i,[p.x,p.y,p.z],[.95,.95,.95],i+2])]
+  const ZONE=[['orecchio',2,[1.43,9.3,.05],[.75,1.6,.6]],['orecchio',3,[-1.43,9.3,.05],[.75,1.6,.6]],['naso',1,[0,5.93,2.65],[.72,.58,.72]],['testa',1,[0,6.45,.1],[3.7,2.35,2.6]],['zampa',21,[2.6,2.85,.13],[.95,.85,.8]],['zampa',26,[-2.6,2.85,.13],[.95,.85,.8]],['corpo',0,[0,2.4,0],[1.95,2.5,1.6]],...NODI.slice(2).map((p,i)=>['coda',8+i,[p.x,p.y,p.z],[.95,.95,.95],i+2])]
   const raggio=new T.Raycaster(), nd=new T.Vector2(), inv=new T.Matrix4(), q=V(), dd=V()
   const ndc=(x,y)=>{const b=canvas.getBoundingClientRect();return nd.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2)}
   function colpo(x,y){raggio.setFromCamera(ndc(x,y),cam);let best=null;for(const z of ZONE){inv.multiplyMatrices(corpo.matrixWorld,B[z[1]]).invert();q.copy(raggio.ray.origin).applyMatrix4(inv);dd.copy(raggio.ray.direction).transformDirection(inv);const R=V(...z[3]);q.sub(V(...z[2])).divide(R);dd.divide(R);const a=dd.dot(dd),b=q.dot(dd),e=q.dot(q)-1,k=b*b-a*e;if(k<0)continue;const t=(-b-Math.sqrt(k))/a;if(!best||t<best.t)best={t,zona:z[0],nodo:z[4],osso:z[1]}}return best}
@@ -55,7 +57,8 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
     // il tasto Gira: accelera da solo finché arriva il capogiro (con "riduci animazioni" solo le stelline)
     piroetta(){if(rifiuta())return;if(occupato()||giu)return;tocca();if(calmo)return az.stordisci();daSolo=spin=0;piro=.001},
     gira(d){if(rifiuta())return;if(cad||giu||piro)return;tocca();giro.m+=d*1.05},
-    balla(){if(rifiuta())return;if(occupato()||giu||ballo>=0)return;tocca();daSolo=spin=0;saluto=-1;piacere=carezza=0;ballo=0;battito=-1;casa=0;base=mondo?mondo.fronte(giro.m):GIRO*Math.round(giro.m/GIRO)},
+    // orologio: a che secondo della coreografia è la musica (null quando finisce); senza, il tempo lo tiene lui
+    balla(orologio){if(rifiuta())return;if(occupato()||giu||ballo>=0)return;tocca();danza=leggi(CHARM,calmo);musica=typeof orologio==='function'?orologio:null;daSolo=spin=0;saluto=-1;piacere=carezza=0;ballo=0;battito=-1;casa=0;base=mondo?mondo.fronte(giro.m):GIRO*Math.round(giro.m/GIRO)},
     starnuta(){if(rifiuta())return;if(occupato())return;tocca();etciu=0;sbam=atterra=false;daSolo=0;piacere=carezza=0;suEvento('solletico')},
     stordisci(){if(cad)return;tocca();etciu=-1;cad='barcolla';cadT=0;if(mondo)fronte=mondo.fronte(giro.m);giu=presa=null;spin=piro=giri=daSolo=0;saluto=-1;piacere=carezza=0;suEvento('barcolla')},
     orecchio(i){(i===2?orD:orS).v+=i===2?-5:5;pupilla.v+=2}}
@@ -81,6 +84,28 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
   const m1=new T.Matrix4(),m2=new T.Matrix4(),qt=new T.Quaternion(),eu=new T.Euler(),riposo=NODI.map(()=>V()),t1=V(),t2=V()
   const perno=(out,base,p,x,y,z)=>{m1.makeTranslation(p.x,p.y,p.z);m2.makeRotationFromEuler(eu.set(x,y,z,'YXZ'));out.copy(base).multiply(m1).multiply(m2).multiply(m1.makeTranslation(-p.x,-p.y,-p.z))}
   const COLLO=V(0,4.35,0),ORD=V(1.43,8.5,0),ORS=V(-1.43,8.5,0),SPD=V(1.45,3.62,0),SPS=V(-1.45,3.62,0),MUSO=V(0,5.5,2.2),ANCAD=V(.78,1.25,0),ANCAS=V(-.78,1.25,0)
+  // braccio piegato. MANI: dove va la zampa rispetto al corpo (x verso il suo lato, y, z avanti) e da che parte punta il gomito (su +, giù -)
+  const MANI=Array.from({length:8},()=>new Molla(0,300,27)), SULB=[.2,.65,1.05,1.45,1.8], ASSE=V(1.15,-.77,.13).normalize(), bz=Array.from({length:5},()=>V()), as=V(), at=V(), bu=V(), bm=V(), go=V(), qb=new T.Quaternion(), qg=new T.Quaternion()
+  const NODO=1.05/1.8, CICCIA=[.06,.14,.2,.2,.14], TUBO=[.12,.02,-.05,-.03,.03]; let mani=0
+  // niente braccia dentro la pancia o la testa: un punto che ci finisce viene spinto fuori
+  const fuori=(p,y,rx,ry,rz)=>{const a=p.x/rx,b=(p.y-y)/ry,c=p.z/rz,d=Math.hypot(a,b,c);if(d<1){const f=Math.sqrt(Math.max(0,1-a*a-b*b));p.z=Math.max(p.z,rz*f)}}
+  function braccio(da,primo,lato,spalla,o){
+    if(mani<=.004){for(let i=0;i<5;i++)B[primo+i].copy(B[da]);return}
+    bm.set(MANI[o].x*lato,MANI[o+1].x,MANI[o+2].x);fuori(bm,2.4,2.2,2.6,2.1);fuori(bm,6.45,3.9,2.4,2.75)
+    // gomito: a metà strada, spostato in fuori quanto basta perché il braccio non sia mai teso del tutto
+    at.copy(bm).sub(spalla);const d=at.length(),L=Math.max(3.3-.1*(D?.netto||0),d*1.12);at.divideScalar(d||1);go.set(lato,MANI[o+3].x,.15);go.addScaledVector(at,-go.dot(at)).normalize().multiplyScalar(Math.sqrt(L*L-d*d)/2).add(t1.copy(spalla).add(bm).multiplyScalar(.5))
+    for(let i=0;i<5;i++){const t=SULB[i]/1.8,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,e=t*t*t;const F=.92 // curva con il gomito ben segnato
+      bz[i].set(0,0,0).addScaledVector(spalla,a+(b)*(1-F)).addScaledVector(go,(b+c)*F).addScaledVector(bm,e+c*(1-F))}
+    // gomito netto: la curva si avvicina a due segmenti dritti (non del tutto: lo spigolo vivo fa una punta di pelle)
+    const n=D?.netto||0;if(n)for(let i=0;i<5;i++){const t=SULB[i]/1.8;at.copy(t<NODO?spalla:go).lerp(t<NODO?go:bm,t<NODO?t/NODO:(t-NODO)/(1-NODO));bz[i].lerp(at,n*.35)}
+    as.copy(ASSE);as.x*=lato
+    for(let i=0;i<5;i++){at.copy(i<4?bz[i+1]:bm);if(i<4)at.sub(i?bz[i-1]:spalla);else at.sub(bz[3]);at.normalize()
+      if(i===0){bu.copy(as);qb.identity()} qg.setFromUnitVectors(bu,at);qb.premultiply(qg);bu.copy(at)
+      m1.makeRotationFromQuaternion(qb);m1.setPosition(bz[i]);t1.copy(spalla).addScaledVector(as,SULB[i]);// quando balla il braccio si allunga: lo ingrosso, altrimenti sembra tirato. Piegato (netto) resta di spessore pari, altrimenti riempie la piega e diventa un triangolo
+      {const r=1+CICCIA[i]+(TUBO[i]-CICCIA[i])*n,q=1-r,{x,y,z}=as;m2.set(r+q*x*x,q*x*y,q*x*z,0,q*x*y,r+q*y*y,q*y*z,0,q*x*z,q*y*z,r+q*z*z,0,0,0,0,1);m1.multiply(m2)}
+      m2.makeTranslation(-t1.x,-t1.y,-t1.z);m1.multiply(m2).premultiply(B[0])
+      const E=B[primo+i].elements,A=B[da].elements,Z=m1.elements;for(let k=0;k<16;k++)E[k]=A[k]+(Z[k]-A[k])*mani}
+  }
   function passo(dt){
     tempo+=dt; const vivo=calmo?0:1, resp=Math.sin(tempo*2.1)*vivo
     if(fase){faseT+=dt
@@ -106,16 +131,13 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
         cammino[0]=Math.sign(da)*R*(Math.cos(g)-Math.cos(d)-e*(1-Math.cos(d)));cammino[1]=R*(Math.sin(d)-Math.sin(g)-e*Math.sin(d))
         voltata=-Math.sign(da)*Math.min(.6,g*.6)
         if(rT>=T){rientro='';schiaccia.v-=1.5;saluto=0;suEvento('saluto')}}}
-    if(ballo>=0){ballo+=dt;const b=ballo/BATTUTA,q=Math.floor(b),sb=Math.sin(Math.PI*b),fine=calmo?8:16
-      if(q!==battito&&b<fine-1){battito=q;const[x,y]=sullaTesta();suEvento('nota',x+(q%2?.17:-.17),y+.08,q)}
-      let gira=b>=10?GIRO:0
-      if(calmo){roll=.05*Math.sin(Math.PI*b/2);posa=[.5,.5];gioia=1}
-      else if(b<4||(b>=10&&b<14)){const f=b<4?1:1.35;cammino[0]=.55*f*Math.sin(Math.PI*b/2);bob=.22*f*Math.abs(sb);roll=-.09*f*sb;posa=[.75+.65*sb,.75-.65*sb]}
-      else if(b<8){posa=[1.25+.28*Math.sin(2*Math.PI*b),1.25-.28*Math.sin(2*Math.PI*b)];gira=.38*sb;bob=.20*Math.abs(Math.sin(Math.PI*b));roll=.07*sb;gioia=1}
-      else if(b<10){gira=GIRO*dolce((b-8)/2);bob=.35*Math.sin(Math.PI*(b-8)/2);posa=[1,1]}
-      else if(b<16){const k=b-14;bob=.7*Math.sin(Math.PI*clamp(k/.8,0,1));posa=[1.5,.35];roll=-.10*dolce(k);gioia=1}
-      giro.m=base+gira;if(mondo){const[x,z]=cammino;cammino[0]=x*Math.cos(base)+z*Math.sin(base);cammino[1]=z*Math.cos(base)-x*Math.sin(base)}
-      if(b>=fine)ballo=-1}
+    const Dp=D; D=null
+    if(ballo>=0){const ora=musica?musica():ballo+dt;ballo=ora===null||ora>=danza.durata?-1:Math.max(0,ora)}
+    if(ballo>=0){const{mD,mS}=danza.posa(ballo+(musica?.anticipo??.08));[...mD,...mS].forEach((v,i)=>MANI[i].m=v);if(mani<.02)MANI.forEach(m=>{m.x=m.m;m.v=0}); /* le zampe hanno una molla: partono un attimo prima */ D=danza.posa(ballo); const q=Math.floor(ballo/danza.battito)
+      if(q!==battito&&ballo>0&&ballo<danza.durata-1){battito=q;const[x,y]=sullaTesta();suEvento('nota',x+(q%2?.17:-.17),y+.08,q)}
+      posa=[.1,.1];gioia=D.felice>.5?1:0;roll=D.storto;bob=D.salto-D.giu;giro.m=base+D.gira;sfuma=1}
+    // interrotto a metà: la posa si scioglie in un attimo invece di sparire
+    else if(Dp&&(sfuma*=Math.exp(-dt*15))>.02){const k=Math.exp(-dt*15);D=Dp;for(const v in D)if(v!=='mD'&&v!=='mS')D[v]*=k;roll=D.storto;bob=D.salto-D.giu}
     // starnuto: il naso prude e si scuote, inspira, etciù con un saltello all'indietro, poi torna avanti a passi
     if(etciu>=0){etciu+=dt;const e=etciu;if(e<ETCIU)verso=giro.x
       if(e<ETCIU){const k=dolce((e-1.2)/.7);posa=[.05+.75*k,.05+.75*k]}
@@ -126,13 +148,13 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
       if(e>ETCIU+(calmo?1.1:2.9)){etciu=-1;indietro=0;avanti=false}
       cammino[0]=-Math.sin(verso)*indietro;cammino[1]=-Math.cos(verso)*indietro}else{indietro=0;avanti=false}
     // passi: una gamba si alza mentre l'altra spinge
-    const inPasso=!calmo&&(rientro==='cammina'||avanti||(ballo>=0&&(ballo/BATTUTA<4||(ballo/BATTUTA>=8&&ballo/BATTUTA<14))))
-    if(!mo?.passo)ampio=lerp(ampio,inPasso?1:0,1-Math.exp(-dt*9)); if(rientro==='cammina'||avanti)passi+=dt*9.5; else if(ballo>=0)passi=Math.PI*ballo/BATTUTA
+    const inPasso=!calmo&&(rientro==='cammina'||avanti)
+    if(!mo?.passo)ampio=lerp(ampio,inPasso?1:0,1-Math.exp(-dt*9)); if(rientro==='cammina'||avanti)passi+=dt*9.5;
     // nel mondo i passi seguono la velocità: di corsa si inclina in avanti e rimbalza
     if(mo){const p=ballo>=0||etciu>=0||cad?0:clamp(mo.passo*2.2,0,1);corre=lerp(corre,p?mo.corsa:0,1-Math.exp(-dt*6));if(p){ampio=lerp(ampio,p*(1+.9*corre),1-Math.exp(-dt*9));passi+=dt*lerp(8.5,17,corre)*(.5+.5*p);const s=Math.sin(passi),a=Math.min(1,ampio);bob=a*lerp(.12,.95,corre)*Math.abs(s);roll=a*lerp(.065,.075,corre)*s;posa=[lerp(.12,.85,corre)+lerp(.22,.4,corre)*s,lerp(.12,.85,corre)-lerp(.22,.4,corre)*s]}
       siedeM=lerp(siedeM,mo.seduto&&!fase&&!cad&&etciu<0&&ballo<0?1:0,1-Math.exp(-dt*7));if(siedeM>.3&&saluto<0)posa=[.05,.05]}
     if(rientro==='cammina'||avanti){bob=.10*Math.abs(Math.sin(passi))*ampio;roll=.065*Math.sin(passi)*ampio;posa=[.12+.22*Math.sin(passi),.12-.22*Math.sin(passi)]}
-    if(rientro==='cammina'||ballo>=0||etciu>=0){via[0]=cammino[0];via[1]=cammino[1]}else{const k=Math.exp(-dt*7);via[0]*=k;via[1]*=k}
+    if(rientro==='cammina'||etciu>=0){via[0]=cammino[0];via[1]=cammino[1]}else{const k=Math.exp(-dt*7);via[0]*=k;via[1]*=k}
     // più di quattro salti: sbuffa, si siede e per un po' non vuole saperne
     if(stanco>=0){stanco+=dt;noT=Math.max(0,noT-dt);sbuffo-=dt;posa=[.10-.06*siede,.10-.06*siede]
       if(sbuffo<0&&stanco<RIPOSO-1.5){t1.set(0,5.35,3.1).applyMatrix4(B[1]).applyMatrix4(corpo.matrixWorld);t2.set(0,5.0,6).applyMatrix4(B[1]).applyMatrix4(corpo.matrixWorld);t1.project(cam);t2.project(cam);if(Math.abs(avvolgi(giro.x))<1.5)suEvento('sbuffo',(t1.x+1)/2,(1-t1.y)/2,(t2.x-t1.x)/2,(t1.y-t2.y)/2,stanco<1);schiaccia.v-=1.1;testaX.v+=1.6;sbuffo=stanco<2?1.5:3.4+Math.random()*1.5}
@@ -142,7 +164,7 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
     const stord=cad==='cade'||cad==='terra'; scossa*=Math.exp(-dt*7)
     const aria=fase==='su'?clamp(saltoY/1.2,0,1):0
     // braccia e saluto
-    const vola=piro?Math.min(.8,piro*.6):0; let bd=.05*resp+.95*aria+vola, bs=.05*resp+.95*aria+vola, tz=0; if(posa){[bd,bs]=posa} if(mo){const b=!cad&&etciu<0&&ballo<0&&saluto<0?mo.braccia:null,e=1-Math.exp(-dt*11);avD=lerp(avD,b?.[0]?b[0][0]:0,e);avS=lerp(avS,b?.[1]?b[1][0]:0,e);if(b?.[0])bd=b[0][1];if(b?.[1])bs=b[1][1];piega=lerp(piega,mo.piega,e)} if(saluto>=0){saluto+=dt;const e=Math.min(1,saluto/.25)*Math.min(1,Math.max(0,(2.3-saluto)/.3));bd=e*(1.16+.30*Math.sin(saluto*13));tz=-.10*e;if(saluto>2.3)saluto=-1}
+    const vola=piro?Math.min(.8,piro*.6):0; let bd=.05*resp+.95*aria+vola, bs=.05*resp+.95*aria+vola, tz=0; if(posa){[bd,bs]=posa} if(mo){const b=!cad&&etciu<0&&ballo<0&&saluto<0?mo.braccia:null,e=1-Math.exp(-dt*11);avD=lerp(avD,b?.[0]?b[0][0]:0,e);avS=lerp(avS,b?.[1]?b[1][0]:0,e);if(b?.[0])bd=b[0][1];if(b?.[1])bs=b[1][1];piega=lerp(piega,mo.piega,e)} {const e=1-Math.exp(-dt*14);if(D||!mo){avD=lerp(avD,0,e);avS=lerp(avS,0,e);piega=lerp(piega,D?D.china:0,e)}} if(saluto>=0){saluto+=dt;const e=Math.min(1,saluto/.25)*Math.min(1,Math.max(0,(2.3-saluto)/.3));bd=e*(1.16+.30*Math.sin(saluto*13));tz=-.10*e;if(saluto>2.3)saluto=-1}
     if(cad==='barcolla'||cad==='cade'){bd=1.05+.35*Math.sin(tempo*19);bs=1.05+.35*Math.cos(tempo*17)}else if(cad==='terra'){bd=1.0;bs=.35+.05*resp} brD.m=bd;brS.m=bs;brD.passo(dt);brS.passo(dt)
     // carezza
     if(daSolo>0){daSolo-=dt;const b=canvas.getBoundingClientRect(),p=V(Math.sin(tempo*9)*.8,8.3,1).applyMatrix4(B[1]).applyMatrix4(corpo.matrixWorld).project(cam);gratta(b.left+(p.x+1)/2*b.width,b.top+(1-p.y)/2*b.height,(mondo?mondo.larghezza():b.width)*dt*1.3)}
@@ -156,7 +178,7 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
     if(mondo&&!presa){if(mo.mira){t1.copy(mo.mira).sub(radice.position);yw=Math.atan2(t1.x,t1.z);pt=Math.atan2(t1.y/K-6.5,Math.hypot(t1.x,t1.z)/K)}else{yw=giro.x+vaga[0]*.8;pt=vaga[1]*.3}}
     let rel=yw-giro.x; rel=Math.atan2(Math.sin(rel),Math.cos(rel)); if(Math.abs(rel)>1.9)rel=0
     testaY.m=clamp(rel*.55,-.62,.62)*(calmo?.4:1);testaX.m=clamp(-pt*.38,-.20,.26)+.02*resp-.10*fel*-1;testaZ.m=tz; if(cad){testaY.m=stord?.10:0;testaX.m=stord?-.04:0;testaZ.m=cad==='terra'?.05*Math.sin(tempo*2.6):cad==='barcolla'?.16*vivo*Math.sin(tempo*8.5+1):0}
-    if(voltata!==null)testaY.m=voltata;if(mo&&!cad&&etciu<0){testaX.m+=mo.testa[0]-.26*corre;testaY.m+=mo.testa[1];testaZ.m+=mo.testa[2];if(corre>.3){orD.m=-.34*corre;orS.m=.34*corre}}if(ballo>=0){testaY.m*=.35;testaZ.m=tz+.9*roll}
+    if(voltata!==null)testaY.m=voltata;if(mo&&!cad&&etciu<0){testaX.m+=mo.testa[0]-.26*corre;testaY.m+=mo.testa[1];testaZ.m+=mo.testa[2];if(corre>.3){orD.m=-.34*corre;orS.m=.34*corre}}if(D){testaX.m=D.tX+.02*resp;testaY.m=D.tY;testaZ.m=D.tZ}
     if(stanco>=0){testaY.m=noT>0?.34*Math.sin(noT*20):testaY.m*.35;testaX.m=(noT>0?.02:.15)+.03*affanno;testaZ.m=noT>0?0:.05*siede;orD.m=-.16;orS.m=.16}
     if(mo?.orecchie){orD.m=lerp(orD.m,-.95,mo.orecchie);orS.m=lerp(orS.m,.95,mo.orecchie)}
     let palp=mo?.palpebre||0; if(stanco>=0)palp=noT>0?1:.46+.05*affanno
@@ -172,13 +194,20 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
     giro.passo(dt);schiaccia.passo(dt);inclina.m=presa?clamp((presa.m.x-NODI[presa.k].x)*-.03,-.10,.10):0;inclina.passo(dt)
     // palpebre
     blink-=dt; const b=blink<.18?Math.sin(clamp((.18-blink)/.18,0,1)*Math.PI):0; if(blink<0)blink=1.8+Math.random()*3.5
-    u.uOcchi.value.set(felice.x>.05?0:clamp(Math.max(b*vivo,palp),0,1),clamp(felice.x,0,1),stord?1:0,(tempo*.55)%1);u.uRosso.value=clamp(rosso.x,0,1);if(mo)u.uStra.value=lerp(u.uStra.value,mo.strabico,1-Math.exp(-dt*10));u.uPup.value.set(occX.x,occY.x,clamp(pupilla.x,.6,1.25),0)
+    u.uOcchi.value.set(felice.x>.05?0:clamp(Math.max(b*vivo,palp),0,1),clamp(felice.x,0,1),stord?1:0,(tempo*.55)%1);u.uRosso.value=clamp(rosso.x,0,1);u.uAmm.value=D?D.ammicca:0;if(mo)u.uStra.value=lerp(u.uStra.value,mo.strabico,1-Math.exp(-dt*10));u.uPup.value.set(occX.x,occY.x,clamp(pupilla.x,.6,1.25),0)
     // ossa
-    const s=schiaccia.x*(1+.006*resp+.018*affanno),l=1/Math.sqrt(s); m1.makeRotationZ(inclina.x+roll);if(corre>.01||mo?.calcio>0||piega>.005)m1.multiply(m2.makeRotationX(piega+.36*corre-.16*Math.sin(Math.PI*clamp(mo.calcio,0,1))));m2.makeScale(l,s,l);B[0].makeTranslation(0,saltoY+bob-.46*siede,0).multiply(m1).multiply(m2)
+    const s=schiaccia.x*(1+.006*resp+.018*affanno),l=1/Math.sqrt(s); m1.makeRotationZ(inclina.x+roll);if(corre>.01||mo?.calcio>0||piega>.005)m1.multiply(m2.makeRotationX(piega+.36*corre-.16*Math.sin(Math.PI*clamp(mo?.calcio||0,0,1))));m2.makeScale(l,s,l);B[0].makeTranslation(D?D.lato:0,saltoY+bob-.46*siede,0).multiply(m1).multiply(m2)
+    // i fianchi vanno per conto loro: il corpo gira attorno al collo e la testa resta dov'è
+    if(D)B[0].multiply(m1.makeTranslation(0,4.2,0)).multiply(m1.makeRotationZ(Math.atan2(D.fianchi,3))).multiply(m1.makeRotationX(Math.atan2(D.bacino,3))).multiply(m1.makeTranslation(0,-4.2,0))
     t1.copy(COLLO).applyMatrix4(B[0]).sub(COLLO); const sq=lerp(1,s,.45),sl=1/Math.sqrt(sq); m1.makeTranslation(t1.x,t1.y,t1.z);m2.makeTranslation(0,COLLO.y,0).multiply(new T.Matrix4().makeScale(sl,sq,sl)).multiply(new T.Matrix4().makeTranslation(0,-COLLO.y,0));const H=new T.Matrix4().multiplyMatrices(m1,m2)
     perno(B[1],H,COLLO,testaX.x,testaY.x,testaZ.x+inclina.x+roll*.4);perno(B[16],B[1],MUSO,0,SM[0].x*.35,SM[2].x);B[16].multiply(m1.makeTranslation(MUSO.x+SM[0].x,MUSO.y+SM[1].x,MUSO.z)).multiply(m2.makeScale(SM[3].x,SM[4].x,1)).multiply(m1.makeTranslation(-MUSO.x,-MUSO.y,-MUSO.z)); perno(B[2],B[1],ORD,0,0,orD.x);perno(B[3],B[1],ORS,0,0,orS.x);perno(B[4],B[0],SPD,0,-avD,brD.x);perno(B[5],B[0],SPS,0,avS,-brS.x)
-    {const p=Math.sin(passi),q=Math.cos(passi),lato=ballo>=0?.25:1;perno(B[14],B[0],ANCAD,-p*.42*ampio*lato-1.34*siede-(mo?.calcio>0?1.5*Math.sin(Math.PI*mo.calcio)-.7*Math.sin(Math.PI*2*Math.min(.5,mo.calcio)):0),.26*siede,0);perno(B[15],B[0],ANCAS,p*.42*ampio*lato-1.34*siede,-.26*siede,0)
-      const su=(ballo>=0?p*.62:q*.42)*ampio;B[14].multiply(m1.makeTranslation(0,Math.max(0,su),0));B[15].multiply(m1.makeTranslation(0,Math.max(0,-su),0))
+    // nel ballo le braccia si piegano: da spalla a zampa c'è una catena di cinque ossa (17-21 destra, 22-26 sinistra)
+    mani=lerp(mani,ballo>=0?1:0,1-Math.exp(-dt*12)); if(mani>.004)MANI.forEach(m=>m.passo(dt))
+    u.uBra.value=mani>.004?mani:0;u.uAsc.value=u.uBra.value;braccio(4,17,1,SPD,0);braccio(5,22,-1,SPS,4)
+    {const p=Math.sin(passi),q=Math.cos(passi);perno(B[14],B[0],ANCAD,-p*.42*ampio-1.34*siede-(mo?.calcio>0?1.5*Math.sin(Math.PI*mo.calcio)-.7*Math.sin(Math.PI*2*Math.min(.5,mo.calcio)):0),.26*siede,0);perno(B[15],B[0],ANCAS,p*.42*ampio-1.34*siede,-.26*siede,0)
+      const su=q*.42*ampio;B[14].multiply(m1.makeTranslation(0,Math.max(0,su),0));B[15].multiply(m1.makeTranslation(0,Math.max(0,-su),0))
+      // nel ballo i piedi restano a terra: la gamba si inclina e si accorcia per arrivarci
+      if(D){[[14,ANCAD,D.pD,D.gD,D.alzaD],[15,ANCAS,-D.pS,D.gS,D.alzaS]].forEach(([i,a,fuori,gin,alza])=>{t1.copy(a).applyMatrix4(B[0]);const dx=a.x+fuori-t1.x,h=Math.max(.5,t1.y-D.salto-saltoY-alza);B[i].makeTranslation(t1.x,t1.y+.3*gin,t1.z).multiply(m1.makeRotationZ(Math.atan2(dx,h)*(1-gin))).multiply(m1.makeRotationX(-1.3*gin)).multiply(m1.makeScale(1,lerp(clamp(Math.hypot(dx,h)/a.y,.45,1.5),1,gin),1)).multiply(m1.makeTranslation(-a.x,-a.y,-a.z))})}
       u.uPup.value.w=siede
       if(siede){const k=1-.16*siede;[[14,ANCAD],[15,ANCAS]].forEach(([i,a])=>B[i].premultiply(m1.makeTranslation(-.2*Math.sign(a.x)*siede,0,0)).multiply(m1.makeTranslation(a.x,a.y,a.z)).multiply(m2.makeScale(k,k,k)).multiply(m1.makeTranslation(-a.x,-a.y,-a.z)))}}
     // coda: catena di punti con molle
@@ -201,7 +230,7 @@ export function lykyou(canvas,dati,{calmo=false,suEvento=()=>{},mondo=null}={}){
     if(!mondo)cam.position.y=8.4+Math.sin(tempo*62)*.22*scossa*vivo}
   if(mondo)return {...az,radice,u,K,giro,passo,colpo,premi,muovi,lascia,
     basta(){saluto=-1}, libero:()=>!(cad||fase||piro||etciu>=0||ballo>=0||stanco>=0||saluto>=0||giu), inAria:()=>!!fase, toccato:()=>!!giu||daSolo>0||piacere>.3,
-    punto:(b,p,out=V())=>out.set(...p).applyMatrix4(B[b]).applyMatrix4(corpo.matrixWorld), stato:()=>({cad,fase,piro,etciu,ballo,stanco,saluto,siede,corre,ampio,giro:giro.x})}
+    punto:(b,p,out=V())=>out.set(...p).applyMatrix4(B[b]).applyMatrix4(corpo.matrixWorld), fermaBallo(){ballo=-1}, inBallo:()=>ballo>=0, stato:()=>({cad,fase,piro,etciu,ballo,stanco,saluto,siede,corre,ampio,giro:giro.x})}
   let nitido=1;function misura(){const b=canvas.getBoundingClientRect(),w=Math.max(1,b.width),hh=Math.max(1,b.height);r.setPixelRatio(Math.max(.75,Math.min(devicePixelRatio||1,2)*nitido));r.setSize(w,hh,false);cam.aspect=w/hh;cam.fov=w<hh?2*Math.atan(Math.tan(13.3*Math.PI/180)*hh/w)*180/Math.PI:26.6;cam.updateProjectionMatrix()}
   new ResizeObserver(misura).observe(canvas);misura()
   let lenti=0,conta=0;const misuraRitmo=ms=>{if(ms>250)return;conta++;if(ms>27)lenti++;if(conta<45)return;if(lenti>25&&nitido>.4){nitido*=.75;misura()}conta=lenti=0}

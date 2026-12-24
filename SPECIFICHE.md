@@ -1945,3 +1945,62 @@ Rischio principale: la fluidità sul telefono, perché LYKYOU, erba e ombre insi
 - **Codice** in `src/scripts/mondo/`: `stanza.js` (interno e coperta), `tempo.js` (temporale), `aquilone.js`.
 - **Misure**: 60 immagini al secondo sul Mac; circa 1,4 MB compressi; 28 minuti di vita simulata e 390 azioni interrotte a caso senza blocchi.
 - **Da fare**: prova della tappa 3 sul Samsung vero.
+
+## 52. LYKYOU balla le coreografie dei LYKN (24 dicembre 2026) - APPROVATA E COSTRUITA
+
+Richiesta: LYKYOU impara le coreografie dei LYKN dalle "Dance practice" ufficiali. Si comincia da ฉ่ำ (CHARM), solo il ritornello.
+
+### 52.1 Cosa si vede
+- **R-BAL-1** LYKYOU balla il ritornello di Charm: 32 battiti a 112 al minuto (17 secondi, da 1:49,5 a 2:06,6), più un salto e la posa finale. In tutto circa 19 secondi. La seconda metà non ripete la prima. È una versione adattata al suo corpo: zampe corte e testa grande.
+- **R-BAL-2** I passi, letti dal video da 1:49,5:
+
+| Battiti | I LYKN | LYKYOU |
+|---|---|---|
+| 0-5 | Una mano accanto al viso; l'altra passa bassa davanti ai fianchi, si apre di lato e sale. Tre volte | Uguale: una zampa alla guancia, l'altra attraversa la pancia, si apre e sale, con passo largo e fianchi. Tre volte |
+| 6 | Ginocchio su, le braccia passano davanti al petto | Alza una zampa, le braccia si incrociano davanti |
+| 6,5-7,5 | Una mano al viso con il gomito piegato, l'altra tesa di lato, poi su tutte e due | Uguale |
+| 8-9,5 | Mani sulla pancia, piedi che si aprono e si chiudono | Zampe sulla pancia, fianchi a destra e a sinistra |
+| 10-13,5 (da 1:55) | Braccia in alto, si spostano di lato passo dopo passo | Cammina: quattro passi a destra e quattro a sinistra, girandosi verso dove va, con le zampe che vanno su e giù a turno |
+| 14-15,5 | Si girano di lato | Si gira a sinistra fino a mettersi di profilo, le zampe si alternano davanti tra petto e pancia, muove il bacino e fa l'occhiolino |
+| 16-19,5 (da 1:58) | Calcio di lato con un braccio sopra la testa, poi giù a piedi incrociati, molleggiando da una parte all'altra | Uguale, con la zampa vicino all'orecchio |
+| 19,5-23,5 | Una mano alla testa, si girano, saltello a braccia alte, poi braccia conserte su e giù | Uguale |
+| 24-28 | Spalancano le braccia, poi mani sulla testa e fianchi | Uguale: zampe sulla testa, fianchi a destra e a sinistra |
+| 28-32 | Giù le mani e cambiano posto camminando | Cammina a destra e torna, una zampa gira in alto |
+
+- **R-BAL-11** (chiesto da Marta) I fianchi si muovono separati dalla testa. Nei passi laterali il piede si stacca da terra e la gamba si inclina e si allunga per arrivarci.
+- **R-BAL-12** (chiesto da Marta) Le braccia si piegano al gomito, passano davanti al corpo e vanno su e giù. Non entrano mai nella pancia o nella testa. Dove il passo lo chiede il gomito è più segnato (da 1:58,7 a 2:00,8, avambracci in giù), con il braccio di spessore pari dalla spalla alla zampa: tra braccio e corpo si deve vedere il vuoto, mai un triangolo di pelle. Mentre balla le braccia sono cicciotte, di un grigio caldo uniforme e senza il tratteggio del pelo (allungandosi, i disegni si stirerebbero); finito il ballo tornano come nel modello.
+- **R-BAL-13** (chiesto da Marta) Da 1:55 LYKYOU cammina davvero a destra e a sinistra, non balla sul posto. Resta sempre dentro l'inquadratura.
+
+### 52.2 Dove
+- **R-BAL-3** Nella home il pulsante "Balla" fa il ritornello di Charm al posto del balletto di oggi, senza musica.
+- **R-BAL-4** Nel mondo, il menu "Gioca" ha una nuova voce "Balla", con la musica (52.3). Quando le canzoni saranno più di una, si potrà scegliere.
+
+### 52.3 Musica
+- **R-BAL-5** La canzone non viene copiata nel sito: suona dal video ufficiale su YouTube, in una fascia fuori dalla scena, sempre visibile (almeno 200 x 200, come chiede YouTube). LYKYOU segue il tempo del video, anche se si ferma o si riparte.
+- **R-BAL-6** Il video si carica solo dopo il consenso, come gli altri video del sito (R-PRIV-2). Senza consenso o senza rete LYKYOU balla lo stesso, in silenzio.
+- **R-BAL-7** Accanto al video ci sono il titolo della canzone e il link alla dance practice originale.
+
+- **R-BAL-14** (chiesto da Marta) Mentre suona, il video sta fuori dalla scena di gioco, in una fascia sua: sotto con lo schermo in verticale (telefono, iPad), di lato in orizzontale (computer). La scena si restringe solo per la durata del ballo. "Gioca" e i pulsanti del cielo non si spostano mai. Sul telefono il video è 200 x 200, il minimo ammesso da YouTube, e l'inquadratura si avvicina perché LYKYOU resti grande come prima. Nasconderlo del tutto non si può: le regole di YouTube vogliono il video visibile finché suona.
+
+### 52.4 Regole
+- **R-BAL-8** Con "riduci animazioni" i movimenti sono piccoli e senza salti. Ogni altro gioco interrompe il ballo. Per gli screen reader c'è una frase breve.
+- **R-BAL-9** Ogni coreografia è un elenco di pose con i tempi, separato dal resto: per aggiungerne un'altra si scrive un nuovo elenco.
+- **R-BAL-10** Costo zero, almeno 30 immagini al secondo su un telefono medio, prova sul Samsung vero prima di pubblicare.
+
+### 52.5 Decisioni proposte
+| N. | Domanda | Proposta |
+|---|---|---|
+| D134 | Quanto è lunga? | **Solo il ritornello** (deciso il 24 dicembre) |
+| D135 | Da dove viene la musica? | **Dal video ufficiale di YouTube**, nel mondo; in home senza musica |
+| D136 | Il balletto di oggi in home? | **Lo sostituisce Charm** |
+| D137 | E le altre 13 canzoni? | **Una alla volta**, dopo che Charm ti piace |
+
+### 52.6 Come è fatto
+- `src/scripts/lykyou/balli/charm.js` (le pose), `balli/ballo.js` (le legge), `src/scripts/mondo/musica.js` (video e orologio). Il motore riceve l'orologio del video: `balla(orologio)`; senza, tiene il tempo da solo.
+- Ogni braccio ha cinque ossa in fila (17-21 e 22-26), usate solo nel ballo: la coreografia dice dove va la zampa e da che parte punta il gomito, il motore piega il braccio.
+- Il menu "Gioca" ha 9 voci, in 3 colonne. Mentre si sceglie se mettere la musica LYKYOU si sposta nello spazio libero; quando il video parte, `data-musica` restringe la scena e apre la fascia.
+- Se YouTube non risponde entro 9 secondi, dà errore o manca la rete, il riquadro si chiude e LYKYOU balla in silenzio. Se il telefono blocca la partenza automatica, compare "Tocca play sul video per cominciare".
+- Chiudere il riquadro, toccare LYKYOU, scegliere un altro gioco o far arrivare il temporale ferma ballo e musica.
+- I suoni del mondo tacciono finché c'è la musica.
+- **Coreografia corretta da Marta** passo per passo il 24 dicembre 2026, in una pagina di lavoro locale fuori dal sito (`~/Desktop/tools/coreo-lykyou`), e riportata in `charm.js`: 69 passi, di cui uno aggiunto da Marta. La stessa pagina serve per le prossime canzoni.
+- **Provato sul Samsung vero** il 24 dicembre 2026: tutto bene.

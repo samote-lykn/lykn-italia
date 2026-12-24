@@ -26,12 +26,14 @@ if (box) {
   };
   // quando LYKYOU è nella baita, "A casa" diventa "Esci"
   new MutationObserver(() => { aCasa.textContent = "dentro" in box.dataset ? box.dataset.esci : box.dataset.casa; }).observe(box, { attributeFilter: ["data-dentro"] });
+  let ballo;
   const parti = () => (partito ??= (async () => {
     const fuoco = document.activeElement === avvia;
     stato("attesa");
     try {
       const { crea } = await import("./mondo/mondo.js");
-      mondo = await crea(box, { calmo, dire, cambio, burrasca, quadri: JSON.parse(box.dataset.quadri), perso: () => { mondo = null; stato("fermo"); } });
+      mondo = await crea(box, { calmo, dire, cambio, burrasca, quadri: JSON.parse(box.dataset.quadri), perso: () => { ballo?.via(); mondo = null; stato("fermo"); } });
+      ballo = (await import("./mondo/musica.js")).musica(box, { mondo: () => mondo, calmo, menu });
       stato("vivo");
       if (fuoco) menu.focus();
       if (import.meta.env.DEV) box.mondo = mondo; // solo in sviluppo, per le prove
@@ -52,7 +54,7 @@ if (box) {
   menu.addEventListener("click", () => apri(giochi.hidden));
   giochi.addEventListener("click", (e) => {
     const fa = e.target.closest("[data-fa]")?.dataset.fa;
-    if (fa) { apri(false); mondo?.[fa](); giocato(); }
+    if (fa) { apri(false); if (fa === "balla") ballo?.chiedi(); else { ballo?.via(); mondo?.[fa](); } giocato(); }
   });
   document.addEventListener("pointerdown", (e) => { if (!giochi.contains(e.target) && !menu.contains(e.target)) apri(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") apri(false); });

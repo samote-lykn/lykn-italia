@@ -40,7 +40,7 @@ export async function crea(box,{calmo,perso,dire,cambio,burrasca,quadri}){
   const occhiata=(g,a=.03)=>{giroM=giro+Math.atan2(Math.sin(g-giro),Math.cos(g-giro));alzaM=a;zoomM=clamp(zoomM,.8,1.15)}
   const viv=vita({lupo,moto,palla,farf,ogg,part,terra,cam,suona,dire,notte:cie.notte,parola,occhiata,calmo,aqui,stan,burrasca:()=>tem.on,attraversa:{dentro:()=>velo(true),fuori:()=>velo(false),sereno:()=>tem.finisci()}}),p=viv.p; p.y=alt(p.x,p.z)
   // ---- inquadratura: gira attorno a LYKYOU
-  let giro=quadro.clientWidth<quadro.clientHeight?.2:-.16,alza=.17,distanza=6,zoom=1,giroM=giro,alzaM=alza,zoomM=zoom,libera=6,insu=0; const occhio=V(p.x,p.y+.62,p.z),q=V(),w=V()
+  let coperta=0,sale=0; let giro=quadro.clientWidth<quadro.clientHeight?.2:-.16,alza=.17,distanza=6,zoom=1,giroM=giro,alzaM=alza,zoomM=zoom,libera=6,insu=0; const occhio=V(p.x,p.y+.62,p.z),q=V(),w=V()
   const coperto=(x,y,z)=>(Math.abs(x)<2.9&&z>-2.4&&z<2.3&&y<4.6-Math.abs(x)*.6)||y<alt(x,z)+.22||terra.tronchi().some(([a,b,s])=>y>alt(a,b)+1.1&&Math.hypot(x-a,z-b)<1.25*(s-.3)/.28)
   // passaggio dalla porta: lo schermo si copre un attimo, si cambia scena e si riapre
   let dentro=false,verso=null,velT=0,prima3=null; const mirino=V(),mirinoM=V()
@@ -53,8 +53,12 @@ export async function crea(box,{calmo,perso,dire,cambio,burrasca,quadri}){
     const stretto=cam.aspect<.8,basso=quadro.clientHeight<480,k=stretto?1:.45,D=(stretto?4.7:basso?4.3:5.3)*zoom,ca=Math.cos(alza);viv.aLetto||viv.cosa==='temporale'?mirinoM.set(LETTO[0]*k,basso?1.02:1.22,-1):mirinoM.set(clamp(p.x,-1.2,1.5)*k,stretto?1.15:1.22,-1)
     mirino.lerp(mirinoM,1-Math.exp(-dt*2.6));cam.position.set(mirino.x+Math.sin(giro)*ca*D,Math.max(.25,mirino.y+Math.sin(alza)*D),mirino.z+Math.cos(giro)*ca*D);if(insu){insu=0;misura()}cam.lookAt(mirino);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
     distanza=cam.position.distanceTo(p);lupo.u.uZ.value=2*FAR*NEAR/(FAR-NEAR)/Math.max(.5,distanza)**2*K/.0215}
-  function inquadra(dt){if(dentro)return inquadraDentro(dt);const e=calmo?1-Math.exp(-dt*6):1-Math.exp(-dt*9);giro+=(giroM-giro)*e;alza+=(alzaM-alza)*e;zoom+=(zoomM-zoom)*e
-    occhio.lerp(q.set(p.x,p.y+.62,p.z),1-Math.exp(-dt*4.5));const base=cam.aspect<.8?6.6:6.8,D=base*zoom,ca=Math.cos(alza),dx=Math.sin(giro)*ca,dy=Math.sin(alza),dz=Math.cos(giro)*ca
+  // con il riquadro per scegliere la musica aperto, LYKYOU si sposta nello spazio libero: in alto sul telefono, a destra sugli altri schermi
+  function scosta(dt){sale+=(coperta-sale)*(1-Math.exp(-dt*3));if(sale<.004){if(cam.view?.enabled)cam.clearViewOffset();return}
+    const W=quadro.clientWidth,H=quadro.clientHeight,s=W<560&&W<H;cam.setViewOffset(W,H,s?0:-sale*clamp(Math.max(20,(W-1160)/2)+264+W*.11-W/2,0,190),s?sale*H*(H<560?.25:.15):0,W,H)}
+  let vicino=1 // sul telefono, con il video sotto, la scena è più bassa: ci si avvicina perché LYKYOU resti grande uguale
+  function inquadra(dt){scosta(dt);if(dentro)return inquadraDentro(dt);const e=calmo?1-Math.exp(-dt*6):1-Math.exp(-dt*9);giro+=(giroM-giro)*e;alza+=(alzaM-alza)*e;zoom+=(zoomM-zoom)*e
+    occhio.lerp(q.set(p.x,p.y+.62,p.z),1-Math.exp(-dt*4.5));vicino+=(('musica' in box.dataset&&quadro.clientWidth<=760&&quadro.clientWidth===box.clientWidth?.74:1)-vicino)*(1-Math.exp(-dt*3));const base=(cam.aspect<.8?6.6:6.8)*vicino,D=base*zoom,ca=Math.cos(alza),dx=Math.sin(giro)*ca,dy=Math.sin(alza),dz=Math.cos(giro)*ca
     let l=D;for(let i=3;i<=14;i++){const s=D*i/14;if(coperto(occhio.x+dx*s,occhio.y+dy*s,occhio.z+dz*s)){l=Math.max(1.7,s-D/14);break}}
     libera+=(l-libera)*(1-Math.exp(-dt*(l<libera?14:2.5)));distanza=libera;cam.position.set(occhio.x+dx*libera,occhio.y+dy*libera,occhio.z+dz*libera);const min=alt(cam.position.x,cam.position.z)+.25;if(cam.position.y<min)cam.position.y=min
     const i0=insu;insu+=((viv.cieloInVista?(viv.cosa==='aquilone'?.62:1)*(quadro.clientHeight<480?.75:cam.aspect<.8?.8:1.2):0)-insu)*(1-Math.exp(-dt*1.8));if(Math.abs(insu-i0)>1e-4){cam.fov=(cam.aspect<.8?46:38)+insu*(quadro.clientHeight<480?20:5);cam.updateProjectionMatrix()}cam.lookAt(occhio.x,occhio.y+.16*zoom+insu*zoom,occhio.z);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
@@ -113,7 +117,7 @@ export async function crea(box,{calmo,perso,dire,cambio,burrasca,quadri}){
   setTimeout(()=>{r.compileAsync(stan.scena,cam).catch(()=>{})},1500)
   // chiedere un gioco durante il temporale fa tornare il sereno
   const gioco=f=>(...a)=>{tem.finisci();return f(...a)}
-  return {fiori:gioco(()=>viv.fiori()),farfalle:gioco(()=>viv.farfalle()),pallone:gioco(()=>viv.pallone()),casa:gioco(()=>viv.casa()),te:gioco(()=>viv.te()),sassi:gioco(()=>viv.sassi()),aquilone:gioco(()=>viv.aquilone()),
+  return {fiori:gioco(()=>viv.fiori()),farfalle:gioco(()=>viv.farfalle()),pallone:gioco(()=>viv.pallone()),casa:gioco(()=>viv.casa()),te:gioco(()=>viv.te()),sassi:gioco(()=>viv.sassi()),aquilone:gioco(()=>viv.aquilone()),balla:gioco(o=>viv.balla(o)),silenzio:v=>su.pausa(v),spazio:v=>{coperta=v?1:0;if(v)zoomM=Math.min(zoomM,.74)},
     luna:gioco(()=>{if(viv.luna()&&cie.annotta()){cambio('notte');suona('magia')}}),
     temporale(){if(tem.on)tem.finisci();else tem.inizia();solo=360},
     cielo(){const o=cie.cambia();cambio(o);suona('magia');dire(o==='notte'?'notte':'giorno')},suoni:()=>su.commuta(),ora:cie.ora,
