@@ -1200,3 +1200,91 @@ html, body { overflow-x: clip; }
 
 /* avviso dell'anteprima del pannello: in fila con il resto, non sopra ai pulsanti */
 .demo.admin-demo { position: static; width: auto; max-width: min(1000px, calc(100% - 32px)); margin: 12px auto 0; }
+
+/* Import: eventi forse già presenti (§43) */
+.import-table tr.ask td:nth-child(2) { font-weight: 500; }
+.imp-asks { margin: 0 0 18px; } .imp-asks > p { margin: 4px 0 12px; } .imp-asks > .actions { margin: 0 0 12px; }
+.imp-ask { min-width: 0; margin: 0 0 14px; padding: 12px 16px 16px; border: 2px solid var(--blu); border-radius: 14px; background: var(--carta); }
+.imp-ask legend { padding: 0 6px; font: 700 1.05rem var(--display); }
+.imp-ask p { margin: 0 0 10px; } .imp-ask select { width: 100%; }
+.imp-diff { margin: 10px 0 14px; } .imp-diff > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--riga); }
+.imp-diff dt { color: var(--muto); font-size: .9rem; } .imp-diff dd { margin: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.imp-diff del { color: var(--muto); } .imp-diff ins { justify-self: start; padding: 0 6px; border-radius: 6px; background: var(--sole2); text-decoration: none; }
+@media (max-width: 699.98px) { .imp-diff > div { grid-template-columns: 1fr; } }
+.ed-body { position: relative; grid-template-columns: minmax(0, 1fr); } /* niente scorrimento laterale; i testi nascosti restano dentro il riquadro */
+
+/* Menu del pannello: stessi margini a ogni larghezza, niente fuori dalla riga (nota del 24 dicembre 2026) */
+@media (min-width: 1000px) {
+  .admin .top-in { gap: 16px; }
+  .admin .top .logo small { display: none; }
+  .admin .mainnav a, .admin .mainnav button { padding: 0 11px; white-space: nowrap; }
+}
+@media (min-width: 1000px) and (max-width: 1240px) {
+  .admin .top-in { gap: 10px; }
+  .admin .mainnav ul { gap: 0; }
+  .admin .mainnav a, .admin .mainnav button { padding: 0 9px; gap: 5px; font-size: .95rem; }
+  .adm-top .top-tools { gap: 6px; } .adm-top .top-tools .btn.wi { padding: 8px 10px 8px 8px; font-size: .8rem; gap: 6px; }
+}
+
+/* ---------- Tabelle del pannello (§44) ---------- */
+.admin main, .admin-demo { max-width: 1160px; }
+.tb-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; margin: 0 0 8px; }
+.tb-info .fcount { margin: 0 6px 0 0; }
+.tb-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; padding: 6px 12px; border: 2px solid var(--blu); border-radius: 12px; background: var(--sole2); color: var(--testo); font: 400 .92rem var(--body); text-align: left; cursor: pointer; }
+.tb-chip:hover { background: var(--sole); } .tb-chip .ico { width: 16px; height: 16px; flex: none; }
+.tb-tools:not(.is-cal) [data-tfilters] { display: none; }
+[data-tfilters].on { background: var(--sole); }
+.tb { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--carta); border: 2px solid var(--blu); border-radius: 0 0 16px 16px; }
+.tb th { position: sticky; top: var(--top-h, 68px); z-index: 5; padding: 0 3px 0 10px; text-align: left; background: var(--cielo2); border-bottom: 2px solid var(--blu); font-weight: 400; }
+.tb th.open { z-index: 7; }
+.tb td { padding: 10px; vertical-align: middle; border-bottom: 1px solid var(--riga); overflow-wrap: anywhere; font-size: .94rem; }
+.tb tbody tr:last-child td { border-bottom: 0; } .tb tbody tr:hover td { background: var(--tenue); }
+.tb tbody tr:last-child td:first-child { border-bottom-left-radius: 14px; } .tb tbody tr:last-child td:last-child { border-bottom-right-radius: 14px; }
+.tb td small { display: block; color: var(--muto); font-size: .82rem; }
+.tb .tb-sel { width: 48px; padding: 0 0 0 14px; } .tb .tb-sel .sel-box { margin: -10px; }
+.tb .tb-act .btn.icon { width: 40px; height: 40px; }
+.tb .tb-act { width: 142px; padding: 6px 8px 6px 0; } .tb .tb-act .row-actions { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
+.tb-h { display: flex; align-items: center; justify-content: space-between; }
+.tb-sort { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--testo); font: 500 .92rem var(--body); text-align: left; cursor: pointer; }
+.tb-sort:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.tb-arrow { width: 14px; height: 14px; flex: none; visibility: hidden; transition: rotate .15s; }
+.tb-sort:hover .tb-arrow { visibility: visible; opacity: .5; }
+.tb th[aria-sort] .tb-arrow { visibility: visible; opacity: 1; stroke-width: 3; } .tb th[aria-sort="descending"] .tb-arrow { rotate: 180deg; }
+.tb-filter { display: inline-grid; place-items: center; flex: none; width: 30px; height: 36px; padding: 0; border: 2px solid transparent; border-radius: 9px; background: none; color: var(--testo); cursor: pointer; }
+.tb-filter .ico { width: 16px; height: 16px; } .tb-filter:hover, .tb-filter[aria-expanded="true"] { background: var(--carta); }
+.tb-filter.on { background: var(--sole); border-color: var(--blu); }
+.tb-pop { position: absolute; top: calc(100% + 6px); left: 0; width: 270px; padding: 14px; border: 2px solid var(--blu); border-radius: 14px; background: var(--carta); }
+.tb-pop.right { left: auto; right: 0; }
+.tb-pop label, .tb-all label { display: grid; gap: 4px; font-size: .9rem; color: var(--muto); }
+.tb-pop fieldset, .tb-all fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } .tb-pop legend, .tb-all legend { padding: 0 0 4px; font-size: .9rem; color: var(--muto); }
+.tb-opts { max-height: min(290px, calc(100dvh - 330px)); overflow: auto; margin: 0 -5px; padding: 0 5px; }
+body:has(.tb th.open) :is(.publish, .scroll-help) { visibility: hidden; } /* il filtro aperto non finisce sotto la barra */
+.tb-pop .tb-opt, .tb-all .tb-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--testo); font-size: 1rem; cursor: pointer; }
+.tb-opt input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--blu); }
+.tb-range { display: grid; gap: 10px; }
+.tb-pop-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.tb-all { display: grid; gap: 20px; } .tb-all .tb-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: none; } .tb-all .tb-range { grid-template-columns: 1fr 1fr; }
+.tb-miss { padding: 2px 8px; border-radius: 7px; background: var(--concerto); } .tb-ok { color: var(--si); }
+.tb-photo { display: flex; align-items: center; gap: 12px; } .tb .rel-links { margin: 0 0 0 -5px; }
+.tb-sub, .tb-bar { display: none; }
+.tb-sub { flex-wrap: wrap; gap: 0 14px; color: var(--muto); font-size: .86rem; }
+.tb-info + .form-msg { margin: 0; } .tb-info + .form-msg:not(:empty) { margin-bottom: 10px; }
+@media (max-width: 1179.98px) {
+  .tb .wide { display: none; } .tb-sub { display: flex; } .tb-sub > :not(.s-wide) { display: none; }
+  .tb-tools:not(.is-cal) [data-tfilters] { display: inline-flex; }
+}
+@media (max-width: 699.98px) {
+  .tb-tools:not(.is-cal) [data-tfilters] { display: none; }
+  .tb-bar { position: sticky; top: var(--top-h, 60px); z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 8px 16px; background: var(--cielo); border-bottom: 2px solid var(--blu); }
+  .tb-order { flex: 1; min-width: 0; } .tb-order select { width: 100%; min-height: 44px; padding-block: 6px; text-overflow: ellipsis; }
+  .tb-bar .btn.wi { padding: 8px 12px 8px 9px; }
+  .tb { display: block; margin-top: 12px; border: 0; background: none; } .tb thead, .tb .tb-extra { display: none; } .tb tbody { display: grid; gap: 10px; }
+  .tb tbody tr { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 12px 14px; border: 1px solid var(--riga); border-radius: 14px; background: var(--carta); }
+  .tb td, .tb tbody tr:hover td { display: block; padding: 0; border: 0; background: none; } .tb .tb-sel { width: auto; padding: 0; }
+  .tb .tb-act { grid-column: 1 / -1; width: auto; padding: 8px 0 0; } .tb .tb-none { display: block; }
+  .tb-sub { display: block; } .tb-sub > *, .tb-sub > :not(.s-wide) { display: inline; } .tb-sub > * + *::before { content: " · "; }
+  .tb .tb-act .btn.icon { width: 44px; height: 44px; }
+}
+/* "Azzera filtri" sul rosso (nota del 24 dicembre 2026) */
+.btn.ghost:is([data-reset], [data-freset], [data-unf-in]) { background: var(--concerto); border-color: var(--no); color: var(--no); }
+.btn.ghost:is([data-reset], [data-freset], [data-unf-in]):hover { background: var(--no); color: #fff; }

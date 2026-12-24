@@ -1503,3 +1503,94 @@ Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html]
 | D92 | Quale logo? | **Decisa**: C, Stella e cuore, poi ricolorato in verde, bianco e rosso su richiesta |
 | D93 | La bozza della home va bene? | **Decisa**: sì |
 | D94 | Pubblicazione | **Decisa**: tutto insieme alla fine, dopo il controllo in locale |
+
+---
+
+## 43. [approvata il 24 dicembre 2026 · realizzata] Import eventi che aggiorna quelli già presenti, e visite con GoatCounter
+
+Richiesta diretta (24 dicembre 2026): se l'import trova un evento nello stesso giorno, con le stesse persone e un titolo simile (o ancora "da annunciare"), chiede se sovrascrivere le informazioni. In più, attivare GoatCounter. Sostituisce D42 e R-IMP-8 per gli eventi.
+
+### 43.1 Quando l'import riconosce un evento
+- **R-AGG-1** Una riga del file corrisponde a un evento del pannello se **giorno** e **persone** sono uguali e in più vale una di queste:
+  - il titolo è **uguale o simile**: non contano maiuscole, accenti, punteggiatura e ordine delle parole (es. "Seoul Society Clinic" e "Seoul Society Clinic – Grand Opening");
+  - il vecchio titolo è un **segnaposto**: contiene "da annunciare", "da definire", "TBA", "TBD" o "to be announced" (es. "Evento da annunciare – Lego e Tui").
+- **R-AGG-2** Il giorno è quello nel fuso dell'evento. "LYKN" e i cinque membri elencati uno per uno sono la stessa cosa. Se il vecchio evento non ha persone indicate, bastano giorno e titolo.
+- **R-AGG-3** Con lo stesso titolo nello stesso giorno (oggi saltato): se il file non porta niente di nuovo la riga resta "Già presente", altrimenti si propone l'aggiornamento anche se le persone sono cambiate.
+- **R-AGG-4** Un titolo vero non viene mai sostituito da un segnaposto: la riga è segnalata e di partenza saltata.
+
+### 43.2 La domanda
+- **R-AGG-5** Nella tabella di controllo la riga ha l'esito **"Da confermare"** e mostra il confronto, solo per i campi che cambiano: valore di adesso → valore del file.
+- **R-AGG-6** Per ogni riga si sceglie: **Sovrascrivi**, **Aggiungi come nuovo** o **Salta**. Sopra la tabella, "Sovrascrivi tutti" e "Salta tutti". Se gli eventi possibili sono più di uno, si sceglie quale. Un evento può essere sovrascritto da una riga sola.
+- **R-AGG-7** "Importa" resta spento finché c'è una riga senza scelta. Prima di salvare, il pannello riassume: "3 nuovi, 2 sovrascritti, 1 saltato".
+
+### 43.3 Cosa succede sovrascrivendo
+- **R-AGG-8** Le celle **vuote** del file non cancellano niente: restano le informazioni di prima. Lo stesso vale per l'orario: se il file non lo ha, resta quello già scritto. Anche lo stato, se la cella è vuota, non cambia.
+- **R-AGG-9** L'evento resta lo stesso: commenti, indirizzo della pagina e posto nel calendario di chi lo segue non si perdono. L'indirizzo può quindi contenere ancora il vecchio nome.
+- **R-AGG-10** Quando un segnaposto diventa un evento vero, dall'import o modificandolo a mano, chi torna sul sito lo vede con la **stella delle novità** (§42 R-DIA-10).
+
+### 43.4 GoatCounter [realizzata]
+- **R-GOAT-1** Con il codice del sito creato dalla fanpage si attiva il conteggio in `site.config.mjs`. Il codice è pubblico, non è una password. Nessun cookie; le visite dal computer locale e al pannello non si contano.
+- **R-GOAT-2** La card "Visite al sito" della dashboard mostra i numeri. Se manca l'opzione pubblica in GoatCounter spiega come attivarla.
+- **R-GOAT-3** La pagina Privacy, in italiano e inglese, nomina GoatCounter.
+
+### 43.5 Controlli
+- **R-AGG-11** Le prove si fanno solo con dati di esempio, mai sul database vero: titolo simile, segnaposto, persone diverse, celle vuote, due eventi possibili, file con righe doppie.
+
+| N. | Decisione | Scelta approvata |
+|---|---|---|
+| D95 | Celle vuote nel file: tengono o cancellano le informazioni di prima? | **Tengono** |
+| D96 | L'indirizzo della pagina cambia con il nuovo titolo? | **No**, così link e commenti restano validi |
+| D97 | Stella delle novità quando un "da annunciare" diventa un evento vero? | **Sì** |
+| D98 | Vale solo per gli Eventi o anche per le altre liste importate? | **Solo Eventi** |
+| D99 | Codice del sito su GoatCounter | **Decisa**: `lyknitalia`, creato dalla fanpage il 24 dicembre 2026 |
+
+---
+
+## 44. [approvata il 24 dicembre 2026 · realizzata] Tabelle del pannello con intestazioni, ordinamento e filtri
+
+Richiesta diretta (nota del 24 dicembre 2026): "Mi serve che le tabelle siano strutturate, con header e sort. Negli header, abilita anche i filtri. Gli header sono fissi quando scrollo". Le liste del pannello sono tabelle e la barra dei filtri di R-ADM-4 sta nelle intestazioni.
+
+### 44.1 Dove
+- **R-TAB-1** Diventano tabelle tutte le liste a righe: Eventi (vista Lista), Discografia, News, Biografia, Timeline, Premi, Cinema, Photocard e i tre Giochi. **Video** e **Messaggi** restano a card, con la barra dei filtri di oggi.
+- **R-TAB-2** Le colonne. La prima è sempre la casella di selezione, con "Seleziona tutti" nell'intestazione; l'ultima ha i pulsanti della riga.
+
+| Sezione | Colonne |
+|---|---|
+| Eventi | Data e ora · Titolo · Persone · Luogo · Tipologia · Stato · Inglese |
+| Discografia | Uscita · Titolo · Artista · Tipologia · Link mancanti · Inglese |
+| News | Data · Titolo · Inglese |
+| Biografia | Ordine · Nome · Tipo |
+| Timeline | Data · Titolo · Persone |
+| Premi | Anno · Premio · Categoria · Esito · Persone |
+| Cinema | Uscita · Titolo · Tipo · Membri · Inglese |
+| Photocard | Anno · Titolo · Luogo · Tipo |
+| Memory | Foto · Membro |
+| Quiz e Che membro sei? | Domanda · Risposte · Inglese |
+
+### 44.2 Ordinamento
+- **R-TAB-3** Un clic sul nome della colonna ordina dalla A alla Z o dal più vecchio, un altro clic inverte. Una freccia mostra colonna e verso. All'apertura l'ordine è quello di oggi.
+- **R-TAB-4** Il pannello ricorda l'ordine scelto in ogni sezione. Le righe senza valore vanno sempre in fondo. L'ordine riguarda solo il pannello, non il sito.
+
+### 44.3 Filtri nelle intestazioni
+- **R-TAB-5** Accanto al nome della colonna c'è l'icona del filtro. Apre un piccolo riquadro con il campo adatto: ricerca per i testi, scelta multipla per persone, tipologia e stato, intervallo **dal / al** per le date, "Manca / C'è" per l'inglese e per i link.
+- **R-TAB-6** I risultati cambiano subito. L'icona di un filtro attivo è gialla, e sopra la tabella restano il conteggio ("12 di 41"), un'etichetta per ogni filtro attivo con la × per toglierlo e "Azzera filtri".
+- **R-TAB-7** Su computer la barra dei filtri di oggi sparisce da queste sezioni. I filtri di prima ci sono tutti. Nella vista Calendario degli Eventi, che non ha intestazioni, i filtri si aprono dal pulsante "Filtri".
+
+### 44.4 Intestazioni fisse
+- **R-TAB-8** Scorrendo la pagina la riga delle intestazioni resta visibile subito sotto il menu del pannello. Mentre un filtro è aperto la barra "Pubblicazione" si nasconde, così non copre i suoi pulsanti.
+- **R-TAB-9** Su computer la tabella può usare tutta la larghezza del menu (1160 px invece di 1000), senza scorrimento laterale. I testi lunghi vanno a capo.
+
+### 44.5 iPad e telefono
+- **R-TAB-10** Su iPad (sotto i 1180 px) restano le colonne principali; le altre informazioni vanno in piccolo sotto il titolo. Il pulsante "Filtri" apre ordine e filtri di tutte le colonne, comprese quelle nascoste.
+- **R-TAB-11** Su telefono una tabella non è leggibile: ogni riga diventa una scheda compatta. Al posto delle intestazioni resta fissa una barra con "Seleziona tutti", **Ordina** e **Filtri**, che apre gli stessi filtri a tutto schermo.
+
+### 44.6 Accessibilità e controlli
+- **R-TAB-12** È una vera tabella, con ordinamento e filtri annunciati dagli screen reader e usabili da tastiera (Esc chiude il riquadro e torna sull'icona).
+- **R-TAB-13** Selezione, modifica in blocco, eliminazione, import e scorciatoie della dashboard ("solo senza inglese") continuano a funzionare. Le prove si fanno con i dati di esempio, a 375, 768, 1024 e 1440 px.
+
+| N. | Decisione | Scelta approvata |
+|---|---|---|
+| D100 | Video e Messaggi restano a card? | **Sì**: lì servono anteprima e testo intero |
+| D101 | Su telefono schede compatte o tabella che scorre di lato? | **Schede**, con Ordina e Filtri fissi in alto |
+| D102 | Il pannello ricorda anche i filtri dopo la chiusura? | **No**, solo l'ordine: un filtro dimenticato farebbe sembrare spariti degli eventi |
+| D103 | Gli eventi passati nella lista | **Restano**, si tolgono con il filtro della data |

@@ -1,10 +1,12 @@
-// Import massivo degli eventi da Excel (spec §22): modello scaricabile, controllo riga per riga, salvataggio a gruppi.
+// Import massivo degli eventi da Excel (spec §22 e §43): modello scaricabile, controllo riga per riga,
+// domanda per gli eventi già presenti (sovrascrivi, aggiungi, salta), salvataggio a gruppi.
 // Tutto nel browser: il file non va su nessun server (R-IMP-10). ExcelJS si scarica solo quando si apre l'import.
 import { CONFIG } from "../../site.config.mjs";
 import { esc, slugify, eventSlug } from "../lib/util.js";
 import { countries } from "../lib/i18n.js";
-import { ROME, BANGKOK, zonedToDate, dayKeyIn, evTz, isTz, tzName } from "../lib/tz.js";
+import { ROME, BANGKOK, zonedToDate, evTz, isTz, tzName } from "../lib/tz.js";
 import { bt } from "./admin-icons.js";
+import { findMatches, patchFor, isPlaceholder } from "../lib/match-event.js";
 
 const MAX_ROWS = 500; // R-IMP-9
 const KINDS = [["Concerto", "concert"], ["Evento ufficiale", "official"], ["Evento fanpage", "fanclub"]];
@@ -68,7 +70,7 @@ async function downloadTemplate() {
   [
     "Una riga = un evento. Cancella o sovrascrivi la riga di esempio (se resta uguale viene ignorata).",
     "Al massimo 500 righe per file. Le righe vuote vengono ignorate.",
-    "Un evento con lo stesso titolo nello stesso giorno di uno già presente non viene importato di nuovo.",
+    "Se nel pannello c'è già un evento nello stesso giorno, con le stesse persone e un titolo simile (o ancora \"da annunciare\"), prima di salvare ti viene chiesto se sovrascriverlo. Le celle vuote non cancellano le informazioni già presenti.",
     "Prima di salvare, il pannello mostra il controllo di ogni riga: niente viene salvato finché non premi \"Importa\".",
   ].forEach((t) => info.addRow(["", "", t]));
   info.getColumn(3).alignment = { wrapText: true, vertical: "top" };
@@ -177,7 +179,7 @@ function checkRows(raw, existing) {
     countryCodes.set(norm(name.replace(/^\S+\s/, "")), code); // nome senza bandiera
     countryCodes.set(norm(name), code);
   }
-  const seen = new Set(existing.map((e) => norm(e.title) + "|" + dayKeyIn(e.date, evTz(e))));
+  const seen = new Set(); // righe ripetute nel file
   const out = [];
   raw.forEach((r, i) => {
     const line = i + 2; // riga nel foglio (1 = intestazione)
@@ -218,13 +220,20 @@ function checkRows(raw, existing) {
       ticketUrl: s("ticketUrl"), description: s("description"), imageUrl: s("imageUrl"), imageAlt: s("imageAlt"),
       titleEn: s("titleEn"), descriptionEn: s("descriptionEn"), tz, noTime,
     };
-    let state = errors.length ? "error" : "ok";
+    let state = errors.length ? "error" : "ok", options = [], twice = false;
     if (!errors.length) {
       ev.date = zonedToDate(day, time, tz);
       const key = norm(title) + "|" + day;
-      if (seen.has(key)) state = "dup"; else seen.add(key);
+      twice = seen.has(key);
+      seen.add(key);
+      // §43: eventi del pannello a cui la riga può corrispondere, con i soli campi che cambierebbero
+      options = findMatches(ev, day, existing).map((old) => ({ old, patch: patchFor(old, ev, { statusGiven: Boolean(s("status")) }) }));
+      if (twice || (options[0] && !Object.keys(options[0].patch).length)) state = "dup";
+      else if (options.length) state = "ask";
     }
-    out.push({ line, ev, errors, state, day, time });
+    // un titolo vero non si sostituisce con un segnaposto (R-AGG-4): la riga parte da "Salta"
+    const onlyHolder = state === "ask" && isPlaceholder(title) && !isPlaceholder(options[0].old.title);
+    out.push({ line, ev, errors, state, day, time, options, twice, onlyHolder, choice: onlyHolder ? "skip" : "", target: 0 });
   });
   return out;
 }
@@ -269,41 +278,135 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
       result.innerHTML = `<p class="err">${esc(err.message)}</p>`;
       return;
     }
-    const ok = rows.filter((r) => r.state === "ok");
-    const n = (st) => rows.filter((r) => r.state === st).length;
-    const label = { ok: "✓ Pronta", dup: "⚠ Già presente", error: "✕ Errore" };
-    result.innerHTML = rows.length ? `
-      <p class="import-sum"><strong>${ok.length} pronte</strong> · ${n("dup")} già presenti · ${n("error")} con errori</p>
-      <div class="import-table"><table><thead><tr><th scope="col">Riga</th><th scope="col">Esito</th><th scope="col">Titolo</th><th scope="col">Quando</th><th scope="col">Dettagli</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr class="${r.state}"><td>${r.line}</td><td>${label[r.state]}</td><td>${esc(r.ev.title || "—")}</td>
-        <td>${r.day && r.time ? `${r.day.split("-").reverse().join("/")} ${r.ev.noTime ? "orario da definire" : r.time}${r.ev.tz ? ` (${esc(tzName(r.ev.tz))})` : ""}` : "—"}</td>
-        <td>${r.errors.length ? esc(r.errors.join(" · ")) : r.state === "dup" ? "Stesso titolo nello stesso giorno: non verrà importato di nuovo." : esc([r.ev.city, r.ev.venue].filter(Boolean).join(", "))}</td></tr>`).join("")}
-      </tbody></table></div>
-      <div class="actions">${bt("upload", `Importa ${ok.length} ${ok.length === 1 ? "evento" : "eventi"}`, `data-go ${ok.length ? "" : "disabled"}`, "")}
-      <span class="muted"><strong>${ok.length} da importare.</strong> Le righe con errori o già presenti non vengono importate: correggi il file e ricaricalo.</span></div>`
-      : `<p class="err">Nel file non ci sono eventi da importare.</p>`;
-    const go = result.querySelector("[data-go]");
-    if (go) go.onclick = async () => { if (await ask(`Importare ${ok.length} ${ok.length === 1 ? "evento" : "eventi"}? Andranno sul sito alla prossima pubblicazione.`, "Importa", "upload")) save(ok, rows, go); };
+    draw(rows);
   }
 
-  async function save(ok, rows, btn) {
+  const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const KIND = Object.fromEntries(KINDS.map(([l, v]) => [v, l])), STATUS = Object.fromEntries(STATUSES.map(([l, v]) => [v, l]));
+  const personName = (id) => (CONFIG.people || []).find(([p]) => p === id)?.[1] || id;
+  const when = (e) => {
+    const tz = evTz(e), d = new Intl.DateTimeFormat("it", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz }).format(e.date);
+    return e.noTime ? `${d.split(",")[0]}, orario da definire` : `${d} (${tzName(tz)})`;
+  };
+  const show = (k, e) => (k === "date" ? when(e) : k === "people" ? (e.people || []).map(personName).join(", ") : k === "kind" ? KIND[e.kind] : k === "status" ? STATUS[e.status || "scheduled"] : String(e[k] ?? "").trim());
+  const LABEL = { date: "Quando", ...Object.fromEntries(COLS.map(([h, k]) => [k, h])) };
+
+  /** Confronto dei campi che cambiano (R-AGG-5). */
+  function diffHtml({ old, patch }) {
+    const next = { ...old, ...patch };
+    const keys = ["title", "date", "kind", "people", "status", ...Object.keys(patch)].filter((k, i, a) => k in patch && a.indexOf(k) === i && k !== "tz" && k !== "noTime");
+    return `<dl class="imp-diff">${keys.map((k) => `<div><dt>${esc(LABEL[k] || k)}</dt><dd><del>${esc(show(k, old)) || "vuoto"}</del><span class="sr-only"> diventa </span><ins>${esc(show(k, next)) || "vuoto"}</ins></dd></div>`).join("")}</dl>`;
+  }
+  function askHtml(r, i) {
+    const many = r.options.length > 1;
+    const radio = (v, l) => `<label class="chip"><input type="radio" name="imp-${i}" value="${v}" ${r.choice === v ? "checked" : ""}><span>${l}</span></label>`;
+    return `<fieldset class="imp-ask" data-ask="${i}">
+      <legend>Riga ${r.line}: ${esc(r.ev.title)}</legend>
+      ${many ? `<label>Eventi già presenti quel giorno<select data-target>${r.options.map((o, n) => `<option value="${n}" ${n === r.target ? "selected" : ""}>${esc(o.old.title)}, ${esc(when(o.old))}</option>`).join("")}</select></label>`
+        : `<p>C'è già: <strong>${esc(r.options[0].old.title)}</strong>, ${esc(when(r.options[0].old))}</p>`}
+      <div data-diff ${r.onlyHolder ? "hidden" : ""}>${diffHtml(r.options[r.target])}</div>
+      ${r.onlyHolder ? `<p class="muted">Nel file il titolo è ancora da annunciare, nel pannello c'è già quello vero.</p>` : ""}
+      <div class="chips">${r.onlyHolder ? "" : radio("over", "Sovrascrivi")}${radio("new", "Aggiungi come nuovo")}${radio("skip", "Salta")}</div>
+      <p class="err" data-clash hidden>Un'altra riga sovrascrive già questo evento: scegli diversamente per una delle due.</p>
+    </fieldset>`;
+  }
+
+  function draw(rows) {
+    const n = (st) => rows.filter((r) => r.state === st).length;
+    const asks = rows.map((r, i) => [r, i]).filter(([r]) => r.state === "ask");
+    const label = { ok: "✓ Nuovo", ask: "? Da confermare", dup: "⚠ Già presente", error: "✕ Errore" };
+    const row = (r) => `<tr class="${r.state}"><td>${r.line}</td><td>${label[r.state]}</td><td>${esc(r.ev.title || "—")}</td>
+        <td>${r.day && r.time ? `${r.day.split("-").reverse().join("/")} ${r.ev.noTime ? "orario da definire" : r.time}${r.ev.tz ? ` (${esc(tzName(r.ev.tz))})` : ""}` : "—"}</td>
+        <td>${r.errors.length ? esc(r.errors.join(" · ")) : r.state === "dup" ? r.twice ? "Riga ripetuta nel file: non viene importata due volte." : "Niente di nuovo rispetto a quello che c'è già: non viene importata." : r.state === "ask" ? "Scegli qui sopra cosa fare." : esc([r.ev.city, r.ev.venue].filter(Boolean).join(", "))}</td></tr>`;
+    if (!rows.length) { result.innerHTML = `<p class="err">Nel file non ci sono eventi da importare.</p>`; return; }
+    result.innerHTML = `
+      <p class="import-sum"><strong>${plural(n("ok"), "nuovo", "nuovi")}</strong> · <strong>${n("ask")} da confermare</strong> · ${n("dup")} già presenti · ${n("error")} con errori</p>
+      ${asks.length ? `<section class="imp-asks" aria-labelledby="imp-asks-t"><h3 id="imp-asks-t">Questi eventi forse ci sono già</h3>
+        <p class="muted">Sovrascrivendo cambia solo quello che vedi nel confronto. Commenti e indirizzo della pagina restano.</p>
+        ${asks.length > 1 ? `<div class="actions">${bt("check", "Sovrascrivi tutti", 'data-all="over"', "ghost")}${bt("close", "Salta tutti", 'data-all="skip"', "ghost")}</div>` : ""}
+        ${asks.map(([r, i]) => askHtml(r, i)).join("")}</section>` : ""}
+      <div class="import-table" tabindex="0" role="region" aria-label="Controllo delle righe"><table><thead><tr><th scope="col">Riga</th><th scope="col">Esito</th><th scope="col">Titolo</th><th scope="col">Quando</th><th scope="col">Dettagli</th></tr></thead><tbody>
+      ${rows.map(row).join("")}
+      </tbody></table></div>
+      <div class="actions">${bt("upload", "Importa", "data-go", "")}<span class="muted" data-plan role="status"></span></div>`;
+    const go = result.querySelector("[data-go]");
+    const box = (i) => result.querySelector(`[data-ask="${i}"]`);
+    const plan = () => ({
+      add: rows.filter((r) => r.state === "ok" || (r.state === "ask" && r.choice === "new")),
+      over: rows.filter((r) => r.state === "ask" && r.choice === "over"),
+      skip: rows.filter((r) => r.state === "ask" && r.choice === "skip"),
+      todo: asks.filter(([r]) => !r.choice).length,
+    });
+    const summary = ({ add, over, skip }) => [plural(add.length, "nuovo", "nuovi"), plural(over.length, "sovrascritto", "sovrascritti"), plural(skip.length, "saltato", "saltati")].join(", ");
+    /** Aggiorna riepilogo, doppioni e pulsante (R-AGG-6/7). */
+    function sync() {
+      const p = plan();
+      const ids = p.over.map((r) => r.options[r.target].old.id);
+      let clash = 0;
+      for (const [r, i] of asks) {
+        const bad = r.choice === "over" && ids.filter((id) => id === r.options[r.target].old.id).length > 1;
+        if (bad) clash++;
+        box(i).querySelector("[data-clash]").hidden = !bad;
+      }
+      go.disabled = Boolean(p.todo || clash || !(p.add.length + p.over.length));
+      result.querySelector("[data-plan]").textContent = p.todo ? `Prima scegli cosa fare: ${plural(p.todo, "riga manca", "righe mancano")}.` : clash ? "Due righe sovrascrivono lo stesso evento." : `${summary(p)}. Le righe con errori non vengono importate.`;
+    }
+    for (const [r, i] of asks) {
+      box(i).addEventListener("change", (e) => {
+        if (e.target.matches("[data-target]")) { r.target = Number(e.target.value); box(i).querySelector("[data-diff]").innerHTML = diffHtml(r.options[r.target]); }
+        else r.choice = e.target.value;
+        sync();
+      });
+    }
+    result.querySelectorAll("[data-all]").forEach((b) => (b.onclick = () => {
+      const used = new Set();
+      for (const [r, i] of asks) {
+        if (b.dataset.all === "skip" || r.onlyHolder) r.choice = "skip";
+        else { // ogni evento a una riga sola: se il primo è già preso si prova il successivo
+          const free = r.options.findIndex((o) => !used.has(o.old.id));
+          if (free >= 0) { r.target = free; used.add(r.options[free].old.id); }
+          r.choice = free >= 0 ? "over" : "";
+        }
+        const f = box(i);
+        f.querySelectorAll('[type="radio"]').forEach((x) => (x.checked = x.value === r.choice));
+        const sel = f.querySelector("[data-target]");
+        if (sel) sel.value = r.target;
+        f.querySelector("[data-diff]").innerHTML = diffHtml(r.options[r.target]);
+      }
+      sync();
+    }));
+    go.onclick = async () => {
+      const p = plan();
+      if (await ask(`Importare? ${summary(p)}. Vanno sul sito alla prossima pubblicazione.`, "Importa", "upload")) save(p, `${summary(p)}, ${n("dup")} già presenti, ${n("error")} con errori.`, go);
+    };
+    sync();
+  }
+
+  async function save({ add, over }, message, btn) {
     btn.disabled = true;
     btn.setAttribute("aria-busy", "true");
     const { fs, db } = fb;
     try {
-      const taken = [];
-      for (let i = 0; i < ok.length; i += 400) { // a gruppi (R-IMP-11)
+      const taken = [], ops = [];
+      for (const { ev } of add) {
+        const slug = uniqueSlug(eventSlug(ev), null, taken);
+        taken.push(slug);
+        ops.push((b) => b.set(fs.doc(fs.collection(db, "events")), { ...ev, date: fs.Timestamp.fromDate(ev.date), slug, updatedAt: fs.serverTimestamp() }));
+      }
+      for (const r of over) { // stesso documento e stesso indirizzo (R-AGG-9)
+        const { old, patch } = r.options[r.target];
+        const data = { ...patch, updatedAt: fs.serverTimestamp() };
+        if (patch.date) data.date = fs.Timestamp.fromDate(patch.date);
+        if (patch.title && isPlaceholder(old.title) && !isPlaceholder(patch.title)) data.createdAt = fs.serverTimestamp(); // stella delle novità (R-AGG-10)
+        ops.push((b) => b.update(fs.doc(db, "events", old.id), data));
+      }
+      for (let i = 0; i < ops.length; i += 400) { // a gruppi (R-IMP-11)
         const batch = fs.writeBatch(db);
-        for (const { ev } of ok.slice(i, i + 400)) {
-          const slug = uniqueSlug(eventSlug(ev), null, taken);
-          taken.push(slug);
-          batch.set(fs.doc(fs.collection(db, "events")), { ...ev, date: fs.Timestamp.fromDate(ev.date), slug, updatedAt: fs.serverTimestamp() });
-        }
+        ops.slice(i, i + 400).forEach((op) => op(batch));
         await batch.commit();
       }
       await touchMeta();
-      const n = (st) => rows.filter((r) => r.state === st).length;
-      done(`${ok.length} ${ok.length === 1 ? "evento importato" : "eventi importati"}, ${n("dup")} già presenti, ${n("error")} con errori.`);
+      done(`Import finito: ${message}`);
     } catch (err) {
       console.error(err);
       btn.disabled = false;

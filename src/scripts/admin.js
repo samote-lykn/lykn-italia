@@ -7,10 +7,14 @@ import { ROME, BANGKOK, QUICK_TZ, evTz, zonedToDate, toZonedInput, tzName, allTz
 import { defaultRecipients, recipientsDoc, RECIPIENTS_DOC, GROUP } from "../lib/recipients.js";
 import { ib, il, ico, bt, lt } from "./admin-icons.js";
 import { SITE_SECTIONS, isOn } from "../lib/sections.js";
+import { isPlaceholder } from "../lib/match-event.js";
+import { tableDefs, mountTable } from "./admin-table.js";
 
 const $main = document.getElementById("main-in");
 const $sec = document.getElementById("sec");
 const $tools = document.getElementById("top-tools");
+// §44 R-TAB-8: le intestazioni delle tabelle si fermano subito sotto il menu, qualunque sia la sua altezza
+new ResizeObserver(([e]) => document.documentElement.style.setProperty("--top-h", `${Math.round(e.target.getBoundingClientRect().height)}px`)).observe(document.querySelector("header.top"));
 const BASE = import.meta.env.BASE_URL;
 
 const SEO_FIELDS = [
@@ -58,7 +62,6 @@ const relLinks = (d) => {
 const SECTIONS = {
   events: {
     label: "Eventi", one: "evento", nuovo: "Nuovo evento", orderBy: ["date", "desc"], slug: eventSlug, path: "eventi",
-    row: (d) => `${fmtDate(d.date, "it", evTz(d))}, ${d.noTime ? "orario da definire" : fmtIn(d.date, "it", "time", evTz(d))} <span class="muted">(${tzName(evTz(d))})</span> — <strong>${esc(d.title)}</strong> <span class="muted">${esc(d.city || "")}${(d.people || []).length ? " · " + esc(d.people.map(personName).join(", ")) : ""}${d.status && d.status !== "scheduled" ? " · " + esc(d.status) : ""}</span>`,
     fields: [
       ["title", "Titolo", "text", true], ["date", "Data e ora (come te la passano)", "datetime-tz", true],
       ["kind", "Tipologia", "select:concert=Concerto|official=Evento ufficiale (fan meeting, dirette, TV…)|fanclub=Evento fanpage", true],
@@ -71,12 +74,6 @@ const SECTIONS = {
       ...SEO_FIELDS,
       ["titleEn", EN("Titolo")], ["descriptionEn", EN("Descrizione"), "textarea"], ["imageAltEn", EN("Descrizione della locandina")],
       ...SEO_EN,
-    ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(`${d.title} ${d.city} ${d.venue}`, v) },
-      { k: "person", type: "people", label: "Persone", test: (d, v) => (d.people || []).includes(v) },
-      { k: "day", type: "date", label: "Giorno", test: (d, v) => fmtIn(d.date, "it", "key", evTz(d)) === v },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("events", d) },
     ],
   },
   videos: {
@@ -97,7 +94,6 @@ const SECTIONS = {
   },
   releases: {
     label: "Discografia", one: "uscita", nuovo: "Nuova uscita", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "musica",
-    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong>${d.titleTh ? ` <span lang="th">${esc(d.titleTh)}</span>` : ""} <span class="muted">${esc({ album: "Album", ep: "EP", single: "Singolo" }[d.type] || d.type || "")}${d.artist && d.artist !== "lykn" ? ` · ${esc(PEOPLE.find(([id]) => id === d.artist)?.[1] || d.artist)}` : ""}</span>${relLinks(d)}`,
     fields: [
       ["title", "Titolo (inglese ufficiale, es. You Shine I Choose)", "text", true],
       ["titleTh", "Titolo thai (es. ล็อกมง; vuoto se il titolo è solo inglese)"],
@@ -116,19 +112,9 @@ const SECTIONS = {
       ["descriptionEn", EN("Descrizione"), "textarea"], ["imageAltEn", EN("Descrizione della copertina")],
       ...SEO_EN,
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(d.title, v) || has(d.titleTh, v) },
-      { k: "year", type: "select", label: "Anno di uscita", options: (docs) => [...new Set(docs.map((d) => d.date?.getFullYear()).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.date?.getFullYear()) === v },
-      { k: "type", type: "select", label: "Tipologia", options: () => [["album", "Album"], ["ep", "EP"], ["single", "Singolo"]], test: (d, v) => d.type === v },
-      { k: "artist", type: "select", label: "Artista", options: () => PEOPLE.map(([id, n]) => [id, n]), test: (d, v) => (d.artist || "lykn") === v },
-      { k: "links", type: "select", label: "Link mancanti", options: () => [["spotify", "Senza Spotify"], ["youtube", "Senza YouTube"], ["both", "Senza Spotify né YouTube"], ["any", "Senza almeno uno dei due"]],
-        test: (d, v) => ({ spotify: !d.spotifyUrl, youtube: !d.youtubeUrl, both: !d.spotifyUrl && !d.youtubeUrl, any: !d.spotifyUrl || !d.youtubeUrl })[v] },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("releases", d) },
-    ],
   },
   posts: {
     label: "News", one: "news", nuovo: "Nuova news", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "news",
-    row: (d) => `${fmtDate(d.date)} — <strong>${esc(d.title)}</strong>`,
     fields: [
       ["title", "Titolo", "text", true], ["date", "Data", "datetime", true],
       ["imageUrl", "Immagine (URL)", "url"], ["imageAlt", "Descrizione dell'immagine (testo alternativo)"],
@@ -137,15 +123,9 @@ const SECTIONS = {
       ["titleEn", EN("Titolo")], ["bodyEn", EN("Testo"), "textarea"], ["imageAltEn", EN("Descrizione dell'immagine")],
       ...SEO_EN,
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(d.title, v) },
-      { k: "month", type: "month", label: "Mese", test: (d, v) => d.date && fmtIn(d.date, "it", "key", ROME).slice(0, 7) === v },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("posts", d) },
-    ],
   },
   pages: {
     label: "Biografia", one: "pagina", nuovo: "Nuova pagina", orderBy: ["order", "asc"], slug: (d) => slugify(d.title), path: "bio",
-    row: (d) => `#${d.order} — <strong>${esc(d.title)}</strong> <span class="muted">${d.type === "member" ? "membro · " + esc(d.role || "") : "pagina band"}</span>`,
     fields: [
       ["title", "Titolo / Nome", "text", true],
       ["type", "Tipo", "select:band=Pagina band|member=Membro", true],
@@ -162,15 +142,10 @@ const SECTIONS = {
       ["imageAltEn", EN("Descrizione della foto")], ["personaTextEn", EN("Descrizione del risultato \"Che membro sei?\""), "textarea-short"],
       ...SEO_EN,
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(d.title, v) },
-      { k: "type", type: "select", label: "Tipo", options: () => [["band", "Pagina band"], ["member", "Membro"]], test: (d, v) => d.type === v },
-    ],
   },
   // Timeline dell'evoluzione dei LYKN (spec §25.3, R-EVO-2)
   timeline: {
     label: "Timeline", one: "tappa", nuovo: "Nuova tappa", orderBy: ["date", "asc"],
-    row: (d) => `${dateLabel(d)} — <strong>${esc(d.title)}</strong>${d.url ? ' <span class="muted">· link</span>' : ""}`,
     fields: [
       ["title", "Titolo della tappa", "text", true],
       ["date", "Data (se sai solo l'anno metti il 1° gennaio)", "date", true],
@@ -181,15 +156,10 @@ const SECTIONS = {
       ["people", "Persone coinvolte (facoltativo)", "people"],
       ["titleEn", EN("Titolo")], ["descriptionEn", EN("Testo breve"), "textarea-short"], ["imageAltEn", EN("Descrizione dell'immagine")],
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(`${d.title} ${d.description}`, v) },
-      { k: "year", type: "select", label: "Anno", options: (docs) => [...new Set(docs.map((d) => d.date?.getFullYear()).filter(Boolean))].sort().map((y) => [String(y), String(y)]), test: (d, v) => String(d.date?.getFullYear()) === v },
-    ],
   },
   // Premi e nomination (spec §25.4, R-AWD-3)
   awards: {
     label: "Premi", one: "premio", nuovo: "Nuovo premio", orderBy: ["year", "desc"],
-    row: (d) => `${esc(d.year)} — <strong>${esc(d.title)}</strong> <span class="muted">${esc(d.category || "")} · ${d.result === "won" ? "🏆 Vinto" : "Nomination"}${(d.people || []).length ? " · " + esc(d.people.map(personName).join(", ")) : ""}</span>`,
     fields: [
       ["title", "Nome del premio (es. \"Nome del premio 2025\")", "text", true],
       ["category", "Categoria (es. Miglior gruppo)"],
@@ -199,17 +169,10 @@ const SECTIONS = {
       ["url", "Fonte (link all'annuncio ufficiale)", "url"],
       ["titleEn", EN("Nome del premio")], ["categoryEn", EN("Categoria")],
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(`${d.title} ${d.category}`, v) },
-      { k: "year", type: "select", label: "Anno", options: (docs) => [...new Set(docs.map((d) => d.year).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.year) === v },
-      { k: "result", type: "select", label: "Esito", options: () => [["won", "Vinti"], ["nominated", "Nomination"]], test: (d, v) => (d.result === "won" ? "won" : "nominated") === v },
-      { k: "person", type: "people", label: "Persone", test: (d, v) => (d.people || []).includes(v) },
-    ],
   },
   // Cinema (spec §27.1, R-CIN-1/2)
   screen: {
     label: "Cinema", one: "titolo", nuovo: "Nuovo titolo", orderBy: ["date", "desc"],
-    row: (d) => `${d.date ? d.date.getFullYear() : ""} — <strong>${esc(d.title)}</strong> <span class="muted">${d.kind === "film" ? "Film" : "Serie"}${(d.cast || []).length ? " · " + esc(d.cast.map((c) => personName(c.person)).join(", ")) : ""}</span>`,
     fields: [
       ["kind", "Tipo", "select:series=Serie|film=Film", true],
       ["title", "Titolo", "text", true],
@@ -221,17 +184,10 @@ const SECTIONS = {
       ["titleEn", EN("Titolo")], ["descriptionEn", EN("Trama breve"), "textarea-short"], ["imageAltEn", EN("Descrizione della locandina")],
     ],
     validate: (v) => (v.cast.length ? "" : "Segna almeno un membro presente nel cast."),
-    filters: [
-      { k: "q", type: "text", label: "Titolo", test: (d, v) => has(d.title, v) },
-      { k: "kind", type: "select", label: "Tipo", options: () => [["series", "Serie"], ["film", "Film"]], test: (d, v) => (d.kind || "series") === v },
-      { k: "person", type: "people", label: "Membro", test: (d, v) => (d.cast || []).some((c) => c.person === v) },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => missingEn("screen", d) },
-    ],
   },
   // Photocard (spec §27.2, R-PC-1/2)
   photocards: {
     label: "Photocard", one: "edizione", nuovo: "Nuova edizione", orderBy: ["year", "desc"],
-    row: (d) => `${esc(d.year || "")} — <strong>${esc(d.title)}</strong> <span class="muted">${esc([d.city, d.country].filter(Boolean).join(", "))} · ${d.scope === "gmmtv" ? "GMMTV" : "Solo LYKN"} · ${pcTotal(d)} card</span>`,
     fields: [
       ["title", "Nome dell'edizione", "text", true],
       ["year", "Anno di uscita", "number", true],
@@ -244,27 +200,17 @@ const SECTIONS = {
       ["templates", "Template da scaricare", "rows:label=Etichetta (es. Fronte)|url=File (URL, es. PDF o PNG):url|labelEn=🇬🇧 Etichetta in inglese"],
       ["titleEn", EN("Nome dell'edizione")], ["descriptionEn", EN("Descrizione breve"), "textarea-short"],
     ],
-    filters: [
-      { k: "q", type: "text", label: "Nome", test: (d, v) => has(`${d.title} ${d.city}`, v) },
-      { k: "year", type: "select", label: "Anno", options: (docs) => [...new Set(docs.map((d) => d.year).filter(Boolean))].sort((a, b) => b - a).map((y) => [String(y), String(y)]), test: (d, v) => String(d.year) === v },
-      { k: "scope", type: "select", label: "Tipo", options: () => [["lykn", "Solo LYKN"], ["gmmtv", "GMMTV"]], test: (d, v) => (d.scope || "lykn") === v },
-    ],
   },
   memory: {
     label: "Giochi: Memory", one: "foto", nuovo: "Nuova foto", orderBy: ["person", "asc"],
-    row: (d) => `${d.imageUrl ? `<img class="adm-thumb" src="${esc(d.imageUrl)}" alt="" loading="lazy">` : ""} <strong>${esc(personName(d.person))}</strong> <span class="muted">${esc(d.imageAlt || "")}</span>`,
     fields: [
       ["imageUrl", "Foto (URL; meglio quadrata, si vede bene il viso)", "url", true],
       ["person", "Membro", `select:${MEMBERS.map(([id, n]) => `${id}=${n}`).join("|")}`, true],
       ["imageAlt", "Descrizione della foto (testo alternativo)", "text", true], ["imageAltEn", EN("Descrizione della foto")],
     ],
-    filters: [
-      { k: "person", type: "select", label: "Membro", options: () => MEMBERS, test: (d, v) => d.person === v },
-    ],
   },
   quiz: {
     label: "Giochi: Quiz", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"],
-    row: (d) => `<strong>${esc(d.question)}</strong> <span class="muted">→ ${esc(d["a" + (d.correct || 1)] || "")}</span>`,
     fields: [
       ["question", "Domanda", "text", true],
       ["a1", "Risposta 1", "text", true], ["a1En", EN("Risposta 1")],
@@ -275,14 +221,9 @@ const SECTIONS = {
       ["explanation", "Spiegazione (facoltativa, compare dopo la risposta)", "textarea-short"],
       ["questionEn", EN("Domanda")], ["explanationEn", EN("Spiegazione"), "textarea-short"],
     ],
-    filters: [
-      { k: "q", type: "text", label: "Testo", test: (d, v) => has(`${d.question} ${d.a1} ${d.a2} ${d.a3} ${d.a4}`, v) },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => !d.questionEn },
-    ],
   },
   persona: {
     label: "Giochi: Che membro sei?", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"], sort: (a, b) => (a.order ?? 99) - (b.order ?? 99),
-    row: (d) => `#${d.order ?? ""} — <strong>${esc(d.question)}</strong> <span class="muted">${[1, 2, 3, 4].filter((i) => d["a" + i]).length} risposte</span>`,
     fields: [
       ["order", "Ordine", "number"],
       ["question", "Domanda", "text", true],
@@ -291,10 +232,6 @@ const SECTIONS = {
       ["a3", "Risposta 3", "text", false], ["a3En", EN("Risposta 3")], ["w3", "Risposta 3: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
       ["a4", "Risposta 4", "text", false], ["a4En", EN("Risposta 4")], ["w4", "Risposta 4: a chi dà punti (un membro = 2 punti, più membri = 1 punto ciascuno)", "people"],
       ["questionEn", EN("Domanda")],
-    ],
-    filters: [
-      { k: "q", type: "text", label: "Testo", test: (d, v) => has(`${d.question} ${d.a1} ${d.a2} ${d.a3} ${d.a4}`, v) },
-      { k: "noEn", type: "check", label: "Solo senza inglese", test: (d) => !d.questionEn },
     ],
   },
   comments: {
@@ -598,8 +535,7 @@ function bindFilters(panel, col, draw) {
     }
     draw();
   };
-  form.addEventListener("input", update);
-  form.addEventListener("change", update);
+  form.addEventListener("input", update); // non anche "change": ridisegnerebbe la lista mentre si clicca, perdendo il clic
   form.addEventListener("submit", (e) => e.preventDefault());
   form.querySelector("[data-reset]").onclick = () => {
     fstate[col] = Object.fromEntries(SECTIONS[col].filters.map((f) => [f.k, f.type === "check" ? false : ""]));
@@ -639,38 +575,50 @@ async function renderSection(panel, col) {
   docsCache = await load(col);
   fstate[col] ||= defaults(col);
   if (col === "events" || col === "videos") colorsCache = personColors(PEOPLE, (await memberPages()));
-  const isEv = col === "events";
+  const isEv = col === "events", table = TABLES[col];
   const tools = [
+    table ? bt("filter", "Filtri", "data-tfilters") : "",
     isEv ? `<span class="seg" role="group" aria-label="Vista">${bt("list", "Lista", `data-view="list" aria-pressed="${eventsView === "list"}"`, "ghost", "button", "Vista a lista")}${bt("calendar", "Calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`, "ghost", "button", "Vista a calendario")}</span>` : "",
     col !== "comments" ? bt("upload", "Importa da Excel", "data-import") : "", // §37 R-MASS-9
     col === "comments" ? bt("refresh", "Ricalcola cartina", "data-recount", "ghost", "button", "Ricalcola la cartina dei fan (solo se i numeri sembrano sbagliati)") : "",
     col !== "comments" ? bt("plus", s.nuovo, "data-new", "") : "",
   ].join("");
-  panel.innerHTML = `<div class="toolbar">
-      <button type="button" class="btn wi ghost fbar-toggle" data-fbar-open aria-expanded="false" aria-controls="fbar">${ico("filter")}<span>Filtri</span></button>
-      <p class="fcount" id="fcount" role="status" aria-live="polite"></p>
+  panel.innerHTML = `<div class="toolbar ${table ? "tb-tools" : ""}">
+      ${table ? "" : `<button type="button" class="btn wi ghost fbar-toggle" data-fbar-open aria-expanded="false" aria-controls="fbar">${ico("filter")}<span>Filtri</span></button>
+      <p class="fcount" id="fcount" role="status" aria-live="polite"></p>`}
       <span class="row-actions">${tools}</span></div>
-    ${filterHtml(col, docsCache)}
+    ${table ? `<div class="tb-info" id="tb-info"></div>` : filterHtml(col, docsCache)}
     <p class="muted form-msg" id="list-msg" role="status" aria-live="polite"></p>
     ${GAME_COLS.includes(col) ? `<div class="game-status scheda" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
     <div id="results"></div>
     ${col === "comments" ? `<p class="muted">I messaggi compaiono sul sito subito dopo l'approvazione: non serve pubblicare. "Nascondi" li toglie dal sito e dalla lista da approvare, senza cancellarli.</p>` : ""}`;
   const results = panel.querySelector("#results");
   if (GAME_COLS.includes(col)) gamesStatus(panel.querySelector("#game-status")).catch(() => {});
-  const draw = () => {
+  const drawCards = () => {
     const list = filtered(col, docsCache);
-    selShown = isEv && eventsView === "cal" ? [] : list; // §37 R-MASS-1/3: selezione in ogni lista, non nel calendario
+    selShown = list;
     selReset(); // R-SEL-5: cambiando filtri o vista la selezione si azzera
     const active = Object.entries(fstate[col]).filter(([, v]) => v).length;
     panel.querySelector("#fcount").textContent = `${list.length} di ${docsCache.length}${active ? ` · ${active} ${active === 1 ? "filtro attivo" : "filtri attivi"}` : ""}`;
     panel.querySelector("[data-fbar-open]").classList.toggle("on", !!active);
-    results.innerHTML = col === "comments" ? commentsHtml(list)
-      : col === "videos" ? videosHtml(list)
-      : isEv && eventsView === "cal" ? calendarHtml(list)
-      : listHtml(col, list);
-    bindResults(results, col, draw);
+    results.innerHTML = col === "comments" ? commentsHtml(list) : videosHtml(list);
+    bindSelAll(results);
+    bindResults(results, col, drawCards);
   };
-  bindFilters(panel, col, draw);
+  const live = table && mountTable(results, {
+    col, def: table, st: fstate[col], docs: docsCache, info: panel.querySelector("#tb-info"), openDialog,
+    selBox: (d) => selBox(d, `"${rowName(d)}"`), actions: (d) => rowActions(col, d), nameOf: rowName, emptyMsg: () => empty(noneMsg()),
+    onList: (list) => { selShown = list; selReset(); syncSelAll(); }, // R-SEL-5; nel calendario non c'è selezione (R-MASS-3)
+    onRows: (body) => { bindResults(body, col, () => live.draw()); syncSelAll(); },
+  });
+  const showView = () => {
+    const cal = isEv && eventsView === "cal";
+    panel.querySelector(".toolbar").classList.toggle("is-cal", cal);
+    live.setCalendar(cal ? (list) => { results.innerHTML = calendarHtml(list); bindResults(results, col, () => live.draw()); } : null);
+    if (!cal) bindSelAll(results);
+  };
+  if (live) panel.querySelector(".toolbar [data-tfilters]").onclick = live.allFilters;
+  else bindFilters(panel, col, drawCards);
   panel.querySelector("[data-new]")?.addEventListener("click", () => openEditor(col, null));
   panel.querySelector("[data-import]")?.addEventListener("click", openImportDialog);
   panel.querySelector("[data-recount]")?.addEventListener("click", async (e) => { const b = e.currentTarget; if (!(await ask("Ricalcolare da zero i numeri della cartina dei fan?", "Ricalcola", "refresh"))) return; b.disabled = true; await recountCountries(); renderPanel(); });
@@ -678,9 +626,9 @@ async function renderSection(panel, col) {
     eventsView = b.dataset.view;
     try { localStorage.setItem("adminEventsView", eventsView); } catch {}
     panel.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    draw();
+    showView();
   }));
-  draw();
+  live ? showView() : drawCards();
 }
 
 const empty = (txt) => `<p class="muted empty">${txt}</p>`;
@@ -699,11 +647,14 @@ const selBox = (d, name) => `<label class="sel-box"><input type="checkbox" data-
 const selHead = (list) => (list.length ? `<label class="sel-all sel-head"><input type="checkbox" data-sel-all> Seleziona tutti <span class="muted">(${list.length})</span></label>` : "");
 const editDel = (d, name) => `${ib("edit", `Modifica ${name}`, `data-edit="${d.id}"`)}${ib("trash", `Elimina ${name}`, `data-del="${d.id}"`)}`;
 
-function listHtml(col, list) {
+// §44: le liste a righe sono tabelle (colonne in admin-table.js); video e messaggi restano a card
+const TABLES = tableDefs({ PEOPLE, MEMBERS, personName, missingEn, relLinks, pcTotal: (d) => pcTotal(d), dateLabel });
+Object.keys(TABLES).forEach((col) => (TABLES[col].label = SECTIONS[col].label));
+const rowName = (d) => d.title || d.question || (d.person ? `la foto di ${personName(d.person)}` : "");
+function rowActions(col, d) {
   const s = SECTIONS[col];
-  const link = (d) => (s.path && d.slug ? il("external", `Vedi "${d.title}" sul sito`, `${BASE}${s.path}/${d.slug}/`, 'target="_blank" rel="noopener"') : "");
-  const nm = (d) => d.title || d.question || (d.person ? `la foto di ${personName(d.person)}` : "");
-  return list.length ? `${selHead(list)}<ul class="list selectable">${list.map((d) => `<li>${selBox(d, `"${nm(d)}"`)}<span>${s.row(d)}</span><span class="row-actions">${link(d)}${editDel(d, `"${esc(nm(d))}"`)}</span></li>`).join("")}</ul>` : empty(noneMsg());
+  const link = s.path && d.slug ? il("external", `Vedi "${d.title}" sul sito`, `${BASE}${s.path}/${d.slug}/`, 'target="_blank" rel="noopener"') : "";
+  return `${link}${editDel(d, `"${rowName(d)}"`)}`;
 }
 
 const dots = (people = []) => (people.length ? people : [""]).map((p) =>
@@ -788,12 +739,9 @@ function selectAllShown() {
   renderSelbar();
 }
 function syncSelAll() {
-  const all = document.querySelector("[data-sel-all]");
-  if (!all) return;
   const boxes = [...document.querySelectorAll("#results [data-sel]")];
   const n = boxes.filter((c) => c.checked).length;
-  all.checked = !!boxes.length && n === boxes.length;
-  all.indeterminate = n > 0 && n < boxes.length;
+  document.querySelectorAll("[data-sel-all]").forEach((all) => { all.checked = !!boxes.length && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; });
 }
 function selReset() { sel.clear(); renderSelbar(); }
 function renderSelbar() {
@@ -965,12 +913,16 @@ function openBulkEdit() {
   };
 }
 
-function bindResults(box, col, draw) {
-  box.querySelector("[data-sel-all]")?.addEventListener("change", (e) => {
+function bindSelAll(box) {
+  box.querySelectorAll("[data-sel-all]").forEach((all) => all.addEventListener("change", (e) => {
     selShown.forEach((d) => (e.target.checked ? sel.add(d.id) : sel.delete(d.id)));
     box.querySelectorAll("[data-sel]").forEach((c) => (c.checked = sel.has(c.dataset.sel)));
+    syncSelAll();
     renderSelbar();
-  });
+  }));
+}
+
+function bindResults(box, col, draw) {
   box.querySelectorAll("[data-sel]").forEach((c) => (c.onchange = () => { c.checked ? sel.add(c.dataset.sel) : sel.delete(c.dataset.sel); syncSelAll(); renderSelbar(); }));
   box.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => openEditor(col, docsCache.find((d) => d.id === b.dataset.edit))));
   box.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
@@ -1228,6 +1180,8 @@ function openEditor(col, doc, preset = {}) {
         val.slug = uniqueSlug(s.slug(plain), doc?.id);
       }
       val.updatedAt = fs.serverTimestamp();
+      // §43 R-AGG-10: un "da annunciare" che diventa un evento vero torna tra le novità
+      if (col === "events" && doc && isPlaceholder(doc.title) && !isPlaceholder(val.title)) val.createdAt = fs.serverTimestamp();
       if (doc) await fs.updateDoc(fs.doc(db, col, doc.id), val);
       else await fs.addDoc(fs.collection(db, col), val);
       await touchMeta();
@@ -1377,7 +1331,7 @@ async function renderDashboard(panel) {
   panel.querySelector("[data-d-new]")?.addEventListener("click", async () => { await go("events"); openEditor("events", null); });
   panel.querySelector("[data-d-import]")?.addEventListener("click", openImportDialog);
   panel.querySelectorAll("[data-d-go]").forEach((b) => (b.onclick = () => go(b.dataset.dGo, { state: "pending" })));
-  panel.querySelectorAll("[data-d-noen]").forEach((b) => (b.onclick = () => go(b.dataset.dNoen, { noEn: true })));
+  panel.querySelectorAll("[data-d-noen]").forEach((b) => (b.onclick = () => go(b.dataset.dNoen, { en: "no" })));
   panel.querySelector("[data-d-edit]")?.addEventListener("click", async (e) => { const id = e.currentTarget.dataset.dEdit; await go("events"); openEditor("events", docsCache.find((d) => d.id === id)); });
   const byId = Object.fromEntries(comments.map((c) => [c.id, c]));
   panel.querySelectorAll("[data-d-ok], [data-d-hide]").forEach((b) => (b.onclick = async () => {

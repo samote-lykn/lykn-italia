@@ -83,7 +83,7 @@ export const CONFIG = {
 
   // Statistiche visite (gratis, senza cookie → niente banner GDPR).
   // provider: "goatcounter" | "cloudflare" | null
-  analytics: { provider: null, id: "" },
+  analytics: { provider: "goatcounter", id: "lyknitalia" },
 
 };
 
