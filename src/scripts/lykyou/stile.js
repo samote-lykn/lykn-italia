@@ -12,14 +12,14 @@ export function rumore(n=64,per=8){ // rumore di Perlin ripetibile, tre ottave
   let i=0;for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){let o=0,a=1,t=0;for(let k=1;k<=4;k*=2){const m=per*k;o+=a*pn(x/n*m,y/n*m,z/n*m,m);t+=a;a*=.55}d[i++]=Math.max(0,Math.min(255,(.5+o/t*.95)*255))}
   const x=new T.Data3DTexture(d,n,n,n);x.format=T.RedFormat;x.minFilter=x.magFilter=T.LinearFilter;x.wrapS=x.wrapT=x.wrapR=T.RepeatWrapping;x.unpackAlignment=1;x.needsUpdate=true;return x}
 const VERT=`
-attribute vec4 nrm4; attribute vec4 osso; uniform mat4 uB[17]; uniform vec4 uPup; varying vec3 vP; varying float vM;
+attribute vec4 nrm4; attribute vec4 osso; uniform mat4 uB[17]; uniform vec4 uPup; uniform float uZ, uStra; varying vec3 vP; varying float vM;
 mat4 bm(){ float w=osso.z/255.; return uB[int(osso.x+.5)]*(1.-w)+uB[int(osso.y+.5)]*w; }
-vec3 legato(){ vec3 p=position; if(osso.w>12.5&&osso.w<14.5){ float k=osso.w<13.5?1.:.35; p.xy+=uPup.xy*k; if(osso.w<13.5){ vec2 c=vec2(sign(position.x)*1.5,6.65); p.xy=c+uPup.xy+(position.xy-c)*uPup.z; } p.z+=.05*abs(uPup.x)*sign(-uPup.x*position.x)+.012; } return p; }
+vec3 legato(){ vec3 p=position; if(osso.w>12.5&&osso.w<14.5){ p.x-=sign(position.x)*uStra; float k=osso.w<13.5?1.:.35; p.xy+=uPup.xy*k; if(osso.w<13.5){ vec2 c=vec2(sign(position.x)*1.5,6.65); p.xy=c+uPup.xy+(position.xy-c)*uPup.z; p.x-=sign(position.x)*uStra; } p.z+=.05*abs(uPup.x)*sign(-uPup.x*position.x)+.012; } return p; }
 `
 // da seduto la pelle si piega dove le gambe entrano nel corpo: li' il contorno passa dietro, altrimenti spunta a righette (uPup.w = quanto e' seduto)
-const PIEGA='\nif(osso.x<.5&&(osso.y<5.5||(osso.y>13.5&&osso.y<15.5))){float d=smoothstep(-.2,.3,position.z)*(1.-smoothstep(1.,1.35,abs(position.x)));gl_Position.z+=mix(.014,.03,d)*uPup.w*smoothstep(.15,.5,position.y)*(1.-smoothstep(1.3+.6*d,1.95+.65*d,position.y))*gl_Position.w;}'
+const PIEGA='\nif(osso.x<.5&&(osso.y<5.5||(osso.y>13.5&&osso.y<15.5))){float d=smoothstep(-.2,.3,position.z)*(1.-smoothstep(1.,1.35,abs(position.x)));gl_Position.z+=uZ*mix(.014,.03,d)*uPup.w*smoothstep(.15,.5,position.y)*(1.-smoothstep(1.3+.6*d,1.95+.65*d,position.y))*gl_Position.w;}'
 const PITTURA=`
-varying vec3 vP; varying float vM; uniform sampler3D tN; uniform vec4 uOcchi; uniform float uRosso;
+varying vec3 vP; varying float vM; uniform sampler3D tN; uniform vec4 uOcchi; uniform float uRosso; uniform vec3 uTinta;
 float ns(vec3 p,float s){ return texture(tN,p*s/8.).r; }
 float ss(float v,float a,float b){ float t=clamp((v-a)/(b-a),0.,1.); return t*t*(3.-2.*t); }
 float macchia(vec3 p,vec2 c,vec2 r,float w){ vec2 q=(p.xz-c)/r; return length(q)+w*.18; }
@@ -63,14 +63,14 @@ const BW='float bw=dot(reflectedLight.directDiffuse,vec3(.2126,.7152,.0722))+.19
 const cambia=(m,u,v,f)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);if(v)s.vertexShader=v(s.vertexShader);if(f)s.fragmentShader=f(s.fragmentShader)};return m}
 export function materiali(u){
   const vert=(hull,ombra)=>s=>s.replace('#include <common>','#include <common>\n'+VERT)
-    .replace('#include <project_vertex>','#include <project_vertex>\nif(osso.w>12.5&&osso.w<14.5)gl_Position.z-=.006*gl_Position.w;'+(hull?PIEGA:''))
+    .replace('#include <project_vertex>','#include <project_vertex>\nif(osso.w>12.5&&osso.w<14.5)gl_Position.z-=uZ*.006*gl_Position.w;'+(hull?PIEGA:''))
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mat3(bm())*nrm4.xyz);')
     .replace('#include <begin_vertex>',`mat4 M=bm(); vP=position; vM=osso.w; vec3 transformed=(M*vec4(legato(),1.)).xyz;${hull?'transformed+=normalize(mat3(M)*nrm4.xyz)*nrm4.w*.2;':''}${ombra?'if((osso.w>6.5&&osso.w<8.5)||osso.w>9.5)transformed=vec3(0.,1.5,0.);':''}`)
   const pelle=cambia(new T.MeshLambertMaterial({side:T.DoubleSide}),u,vert(false),s=>s.replace('#include <common>','#include <common>\n'+PITTURA)
     .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
-    .replace('#include <opaque_fragment>',BW+'gl_FragColor=vec4(colora(bw),1.);'))
-  const contorno=cambia(new T.MeshBasicMaterial({side:T.BackSide}),u,vert(true),s=>s.replace('#include <common>','#include <common>\nvarying vec3 vP; varying float vM; uniform sampler3D tN;')
-    .replace('#include <opaque_fragment>',`gl_FragColor=vec4(mix(${INK},${c('#75637a')},smoothstep(.56,.72,texture(tN,vP*3.).r)),1.);`))
+    .replace('#include <opaque_fragment>',BW+'gl_FragColor=vec4(colora(bw)*uTinta,1.);'))
+  const contorno=cambia(new T.MeshBasicMaterial({side:T.BackSide}),u,vert(true),s=>s.replace('#include <common>','#include <common>\nvarying vec3 vP; varying float vM; uniform sampler3D tN; uniform vec3 uTinta;')
+    .replace('#include <opaque_fragment>',`gl_FragColor=vec4(mix(${INK},${c('#75637a')},smoothstep(.56,.72,texture(tN,vP*3.).r))*uTinta,1.);`))
   const ombra=cambia(new T.MeshDepthMaterial({side:T.DoubleSide}),u,vert(false,true))
   const terra=cambia(new T.MeshLambertMaterial({transparent:true,depthWrite:false}),u,s=>s.replace('#include <common>','#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;').replace('#include <common>','#include <common>\nuniform vec4 uPup;').replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z+=.04*uPup.w*gl_Position.w;'),
     s=>s.replace('#include <common>','#include <common>\nvarying vec3 vP; uniform sampler3D tN;').replace('#include <opaque_fragment>',BW+`gl_FragColor=vec4(${c('#a9d2ef')},1.-smoothstep(.34,.56,bw+(texture(tN,vP*.12).r-.5)*.5));`))

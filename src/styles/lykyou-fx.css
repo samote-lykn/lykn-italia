@@ -1,0 +1,17 @@
+/* Cuori, nuvolette e versi di LYKYOU in 3D: li usano il blocco della home (§50) e il suo mondo (§51). */
+.tred-fx { position: absolute; pointer-events: none; }
+.tred-fx svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tred-cuore { animation: tred-su 1.5s ease-out both; }
+.tred-sbuffo { animation: tred-sbuffo .8s ease-out both; }
+.tred-lento { animation-duration: 1.5s; }
+.tred-verso { font: 700 clamp(1.4rem, 4vw, 2rem) var(--display); animation: tred-verso 1.05s ease-out both; }
+.tred-lungo { font-size: clamp(1.8rem, 5vw, 2.8rem); animation-duration: 2.6s; }
+.tred-ehi { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; margin-left: -.15em; }
+@keyframes tred-su { 0% { opacity: 0; transform: translate(-50%, 0) scale(.4) rotate(var(--r)); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) scale(1) rotate(var(--r)); } }
+@keyframes tred-sbuffo { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.15); } }
+@keyframes tred-verso { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 18% { opacity: 1; transform: scale(1.12) rotate(7deg); } 75% { opacity: 1; transform: rotate(5deg); } 100% { opacity: 0; transform: translateY(-14px) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  /* cuori e scritte compaiono e spariscono sul posto */
+  .tred-cuore, .tred-sbuffo, .tred-verso { animation-name: tred-calmo; }
+  @keyframes tred-calmo { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+}

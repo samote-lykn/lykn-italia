@@ -1,9 +1,13 @@
 ---
 // LYKYOU in 3D (spec §50). All'inizio c'è solo l'immagine ferma: il 3D arriva quando il blocco sta per entrare nello schermo.
 // data-stato: "" (senza JavaScript) | "attesa" | "tocco" (si avvia a richiesta) | "vivo" | "fermo" (il 3D non è disponibile)
-import { T, langOf } from "../lib/i18n.js";
+import { T, langOf, lp } from "../lib/i18n.js";
+import { u } from "../lib/seo.js";
+import { ico } from "../lib/icons.js";
+import "../styles/lykyou-fx.css";
 import ferma from "../assets/lykyou/ferma.webp";
-const t = T(langOf(Astro));
+const lang = langOf(Astro), t = T(lang);
+const { mondo = false } = Astro.props; // link al suo mondo (spec §51), se la sezione è accesa
 ---
 <section class="home-block tred" aria-labelledby="tred-titolo" data-lykyou data-stato="" data-etciu={t("l3.achoo")} data-uff={t("l3.phew")} data-attesa={t("l3.wait")}>
   <h2 id="tred-titolo">{t("l3.title")}</h2>
@@ -11,6 +15,7 @@ const t = T(langOf(Astro));
     <img src={ferma.src} width={ferma.width} height={ferma.height} alt="" loading="lazy" decoding="async" />
     <canvas></canvas>
   </div>
+  {mondo && <p class="tred-mondo"><a class="btn" href={u(lp(lang, "/mondo/"))} aria-label={t("mo.go")} title={t("mo.go")}><Fragment set:html={ico("entra")} /></a></p>}
   <div class="tred-sotto">
     <p class="tred-come">{t("l3.how")}</p>
     <div class="tred-tasti">
@@ -43,19 +48,14 @@ const t = T(langOf(Astro));
   .tred[data-stato="tocco"] [data-avvia] { visibility: visible; }
   .tred-frecce { position: absolute; margin: 12px 0 0; font-size: .95rem; color: var(--muto); opacity: 0; }
   .tred-tasti:has([data-fa]:focus-visible) + .tred-frecce { opacity: 1; }
-  .tred-fx { position: absolute; pointer-events: none; }
-  .tred-fx svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .tred-cuore { animation: tred-su 1.5s ease-out both; }
-  .tred-sbuffo { animation: tred-sbuffo .8s ease-out both; }
-  .tred-lento { animation-duration: 1.5s; }
-  .tred-verso { font: 700 clamp(1.4rem, 4vw, 2rem) var(--display); animation: tred-verso 1.05s ease-out both; }
-  .tred-ehi { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; margin-left: -.15em; }
-  @keyframes tred-su { 0% { opacity: 0; transform: translate(-50%, 0) scale(.4) rotate(var(--r)); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) scale(1) rotate(var(--r)); } }
-  @keyframes tred-sbuffo { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.15); } }
-  @keyframes tred-verso { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 18% { opacity: 1; transform: scale(1.12) rotate(7deg); } 75% { opacity: 1; transform: rotate(5deg); } 100% { opacity: 0; transform: translateY(-14px) rotate(5deg); } }
+  /* la porta del suo mondo: una piccola icona ai piedi di LYKYOU, in basso a destra; si vede anche se il 3D non parte */
+  .tred-mondo { grid-area: scena; align-self: start; display: grid; place-content: end; position: relative; z-index: 1; aspect-ratio: 1; margin: -50px 0 -36px; padding: 0 0 10%; pointer-events: none; }
+  .tred .tred-mondo .btn { visibility: visible; pointer-events: auto; display: inline-grid; place-items: center; width: 52px; height: 52px; min-height: 0; padding: 0; }
+  .tred-mondo svg { width: 28px; height: 28px; }
   @media (max-width: 760px) {
     .tred { grid-template: "titolo" auto "scena" auto "sotto" auto / minmax(0, 1fr); text-align: center; }
     .tred h2 { margin: 0; }
+    .tred-mondo { width: min(100%, 520px); margin: -28px auto -14px; }
     .tred-scena { width: min(100%, 520px); margin: -28px auto -14px; }
     .tred-come { margin: 0 auto 18px; }
     .tred-tasti { justify-content: center; }
@@ -67,11 +67,6 @@ const t = T(langOf(Astro));
     .tred-tasti { max-width: 348px; } .tred-tasti [data-fa] { flex: 0 0 calc((100% - 24px) / 3); padding-inline: 6px; }
   }
   @media (max-width: 760px) { .tred-tasti { margin-inline: auto; } }
-  @media (prefers-reduced-motion: reduce) {
-    /* cuori e scritte compaiono e spariscono sul posto */
-    .tred-cuore, .tred-sbuffo, .tred-verso { animation-name: tred-calmo; }
-    @keyframes tred-calmo { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
-  }
 </style>
 
 <script>

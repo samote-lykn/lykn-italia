@@ -1836,3 +1836,112 @@ Realizzazione:
 - Le istruzioni per le frecce compaiono sotto i pulsanti quando si arriva lì con la tastiera.
 - `design/lykyou-3d/` contiene i due script: `lykyou.py` crea la scena in Blender, `esporta.py` la esporta. Il file `.blend` (13 MB) resta fuori, per non appesantire il progetto pubblico.
 - Da fare: prova su un telefono Samsung vero (R-3D-17).
+
+---
+
+## 51. Il mondo di LYKYOU – APPROVATO il 24 dicembre 2026, tappe 1, 2 e 3 REALIZZATE (la 3 in prova)
+
+Richiesta diretta (24 dicembre 2026): "un mondo fantasy dove far pascolare LYKYOU": correre tra i fiori alzando il polline, fare il tè e rovesciarlo in giro, rincorrere farfalle, ululare alla luna con una cioccolata calda, giocare a pallone, tirare sassi nell'acqua, giocare con l'aquilone, avere paura dei tuoni e nascondersi sotto le coperte. Vive in una baita in mezzo a un'infinita distesa verde.
+
+Già scelto: una **pagina del sito**; LYKYOU **vive da solo e chi guarda interagisce**; **ora vera più pulsanti** per notte e temporale; si costruisce **a tappe**, partendo da prato, baita e tre giochi.
+
+### 51.1 Dove
+- **R-MON-1** Nuova pagina "Il mondo di LYKYOU" (`/mondo/`) e "LYKYOU's World" (`/en/mondo/`). Il mondo occupa tutto lo schermo sotto il menu.
+- **R-MON-2** Ci si arriva dalla pagina Giochi, da "Altro" nel menu e dal blocco "Gioca con LYKYOU" della home, con un piccolo pulsante giallo con la sola icona "entra" (freccia che va dentro una porta), in basso a destra di LYKYOU, sul bordo del riquadro (richiesta del 24 dicembre); il nome "Entra nel suo mondo" lo leggono gli screen reader e compare fermandosi con il mouse. Compare solo se la sezione è accesa; per il resto il blocco resta com'è.
+- **R-MON-3** Nel pannello, in Impostazioni → Sezioni, un interruttore "Il mondo di LYKYOU". Resta spento finché la prima tappa non è approvata: la si prova in locale.
+
+### 51.2 Il mondo
+- **R-MON-4** Un prato verde con colline morbide, erba e fiori mossi dal vento, alberi sparsi e montagne lontane. Non ha bordi: camminando, il prato continua sempre.
+- **R-MON-5** La baita di legno sta al centro: tetto rosso, camino che fuma, finestre, un portico con il tavolino. Accanto, un laghetto con i sassi sulla riva.
+- **R-MON-6** Stesso stile del modello di LYKYOU: acquerello, contorno a matita, colori chiari. Anche la notte è blu e morbida, mai nera, e le scritte e i pulsanti restano chiari come nel resto del sito.
+- **R-MON-7** Tocco fantasy leggero: lucciole di notte, qualche isoletta che galleggia lontano, fiori che si illuminano al suo passaggio dopo il tramonto.
+- **R-MON-8** La luce segue l'ora di chi guarda: alba, giorno, tramonto, notte.
+
+### 51.3 Come si gioca
+- **R-MON-9** LYKYOU vive da solo: gironzola, annusa i fiori, guarda le farfalle, si siede, torna verso la baita. Da solo non si allontana troppo; se lo si porta lontano, dopo un po' torna a casa.
+- **R-MON-10** Si tocca il prato e ci va, di corsa se è lontano. Si tocca un oggetto e lo usa. Si tocca LYKYOU e reagisce come nella home (testa, naso, pancia, coda).
+- **R-MON-11** L'inquadratura lo segue. Trascinando si gira intorno a lui; con due dita o la rotella ci si avvicina o allontana.
+- **R-MON-12** Un pulsante giallo "Gioca", in basso a destra, apre un menu con disegno e nome (richiesta del 24 dicembre 2026: la fila sempre visibile copriva troppo spazio). Il menu si chiude dopo la scelta, toccando fuori o con Esc, e fa le stesse cose senza cercare gli oggetti, anche da tastiera. I pulsanti non si spostano mai. "A casa" riporta alla baita.
+
+| Cosa | Cosa succede | Tappa |
+|---|---|---|
+| **Fiori** | Corre nel prato: l'erba si piega, i petali volano e si alzano nuvolette di polline giallo. Se ne respira troppo, starnutisce | 1 |
+| **Farfalle** | Le rincorre saltellando e non le prende mai. Se si ferma, una gli si posa sul naso e lui incrocia gli occhi | 1 |
+| **Pallone** | Si trascina e si lancia; lui lo rincorre e lo calcia indietro. Il pallone rimbalza e rotola giù dalle colline | 1 |
+| **Tè** | Al tavolino versa il tè, inciampa e lo rovescia in giro. Restano macchie sul prato che si asciugano; lui fa finta di niente | 2 |
+| **Sassi** | Li tira nel laghetto: rimbalzano, fanno cerchi e schizzi. Uno su tanti gli torna addosso come spruzzo | 2 |
+| **Luna** | Di notte si siede con la cioccolata calda, i marshmallow e il vapore, poi ulula: "Auuu!" | 2 |
+| **Aquilone** | Corre tenendo il filo e l'aquilone sale. Con vento forte lo solleva per un attimo da terra | 3 |
+| **Temporale** | Arrivano nuvole, pioggia e tuoni. Orecchie basse, scappa in baita e si infila sotto le coperte, da cui spuntano solo gli occhi. Si può accarezzare la coperta per calmarlo; poi torna il sereno, con l'arcobaleno | 3 |
+
+- **R-MON-13** Due pulsanti cambiano il cielo: "Giorno/Notte" (tappa 1) e "Temporale" (tappa 3). Il temporale arriva anche da solo, raramente. Per tornare all'ora vera basta un tocco.
+- **R-MON-14** Nella tappa 3 si vede l'interno della baita: letto con coperte a quadri, camino acceso, foto dei LYKN alla parete.
+- **R-MON-15** Niente punteggi, vite o fame: non si perde e non si trascura mai LYKYOU.
+
+### 51.4 Suoni
+- **R-MON-16** Il sito finora non ha suoni. Qui sì, ma **spenti all'inizio**, con un pulsante per accenderli: vento, uccellini e grilli, ululato, pallone, acqua, tuono attutito. Sono generati dal browser: nessun file da scaricare e nessun diritto da chiedere. Niente musica dei LYKN.
+
+### 51.5 Accessibilità
+- **R-MON-17** I lampi del temporale sono schiarite lente del cielo, mai flash. Con "riduci animazioni" non ci sono lampi, scosse o movimenti bruschi dell'inquadratura.
+- **R-MON-18** Tutti i pulsanti funzionano da tastiera; una frase breve dice agli screen reader cosa sta facendo LYKYOU.
+
+### 51.6 Peso e velocità
+- **R-MON-19** Il mondo si scarica solo aprendo la pagina. Obiettivo: **meno di 2 MB in tutto**, compreso il LYKYOU che chi viene dalla home ha già scaricato. Prato, alberi e baita nascono dal codice, senza grandi file.
+- **R-MON-20** Obiettivo: almeno 30 immagini al secondo su un telefono medio. Se il telefono fatica, si riducono da soli erba, fiori e definizione. A distanza LYKYOU usa un modello più leggero (quello attuale ha 97.000 triangoli).
+- **R-MON-21** Con risparmio dati o rete lenta parte solo su richiesta. Senza 3D si vede un'immagine del mondo con una frase che lo spiega.
+- **R-MON-22** Tutto sta nel sito, a costo zero. Non si salva e non si invia niente.
+
+### 51.7 Tappe
+1. **Prato, baita e tre giochi**: mondo, cielo con l'ora vera, Giorno/Notte, LYKYOU che vive da solo, fiori, farfalle, pallone, suoni di base. Si prova in locale e sul Samsung, **poi si decide se continuare**.
+2. **Tè, sassi e luna**.
+3. **Aquilone, temporale e interno della baita**.
+
+Ogni tappa si prova a 320, 375, 768, 1024 e 1440 px, con mouse, tocco e tastiera, in italiano e in inglese. Si pubblica solo su richiesta.
+
+### 51.8 Fuori da questa versione
+- Altri personaggi, vestiti, più giocatori insieme, stagioni, livelli, salvataggi, LYKYOU guidato con joystick.
+
+### 51.9 Decisioni
+
+| N. | Domanda | Proposta |
+|---|---|---|
+| D129 | Nome della pagina? | **"Il mondo di LYKYOU"** / "LYKYOU's World" |
+| D130 | Suoni? | **Sì, spenti all'inizio**: tuoni e ululato perdono molto senza |
+| D131 | Quanto fantasy? | **Leggero**: lucciole, isolette lontane, fiori luminosi. Niente draghi o castelli |
+| D132 | Foto dei LYKN nella baita? | **Sì**, dalle foto già presenti nel sito |
+| D133 | Quando si pubblica? | **Dopo la tappa 1**, se la prova sul Samsung va bene; le altre tappe si aggiungono |
+
+Rischio principale: la fluidità sul telefono, perché LYKYOU, erba e ombre insieme pesano molto più del blocco della home. Per questo la tappa 1 comincia da una prova di velocità, prima di rifinire i dettagli.
+
+### 51.10 Realizzazione della tappa 1
+- **Pagina**: `src/views/World.astro`, avvio in `src/scripts/mondo.js` (scarica il 3D solo qui). Nel menu la voce è "Mondo" ("World" in inglese), perché con tutte le sezioni accese il nome intero non ci sta.
+- **Interruttore**: chiave `world` in `src/lib/sections.js`. A differenza delle altre sezioni parte spenta: online la pagina, i link e la scheda nei Giochi compaiono solo dopo averla accesa nel pannello e aver pubblicato. In locale si vede sempre.
+- **Codice** in `src/scripts/mondo/`: `mondo.js` (inquadratura, dita, ritmo), `terreno.js` (prato, fiori, lago, alberi), `cielo.js` (ora vera, luce, montagne), `casa.js` (baita, tavolino, isolette), `giochi.js` (pallone, farfalle, polline, lucciole), `vita.js` (cosa fa LYKYOU), `suoni.js`, `pittura.js` (acquerello).
+- **LYKYOU** è lo stesso della home: `lykyou/motore.js` ha una modalità "mondo". Usa 24.000 triangoli invece di 97.000 (`lykyou-leggero.dat`, 121 KB, creato da `design/lykyou-3d/alleggerisci.mjs`).
+- **Peso misurato**: circa 1,2 MB compressi, di cui 850 KB già scaricati da chi viene dalla home.
+- **Velocità misurata**: 60 immagini al secondo sul Mac, anche con il processore rallentato di 6 volte. La scheda grafica di un telefono non si può simulare.
+- **Il tavolino con la teiera** c'è già; il tè si prepara dalla tappa 2.
+- **Prova sul Samsung vero** (R-MON-20): fatta il 24 dicembre 2026, va fluido. Si può continuare con le tappe 2 e 3.
+
+### 51.11 Realizzazione della tappa 2 (24 dicembre 2026)
+- **Tè**: LYKYOU va al tavolino, versa, parte con la tazzina piena perdendo gocce, inciampa ("Ops!") e la fa volare. Le macchie sul prato si asciugano in circa 26 secondi (al massimo 8 insieme), poi lui fischietta e fa finta di niente. La tazzina torna al tavolino da sola.
+- **Sassi**: si china, tira e il sasso rimbalza con cerchi e spruzzi. A volte l'acqua gli torna addosso ("Brrr!") e si scrolla. Toccando il laghetto tira proprio lì.
+- **Luna**: il pulsante fa scendere la notte, se non c'è già. LYKYOU si siede con la cioccolata calda e i marshmallow, beve, ulula due volte ("Auuuu!") e qualcuno risponde da lontano.
+- **Da solo**: di giorno a volte prepara il tè o tira sassi, di notte guarda la luna.
+- **Inquadratura**: se il gioco è scelto da chi visita, la vista si gira verso la scena; se LYKYOU lo fa da solo, resta ferma.
+- **Menu "Gioca"**: i giochi (otto dalla tappa 3), quattro per riga, sopra il pulsante; con il telefono in orizzontale si apre di lato su una riga. Il pulsante non si sposta: aperto diventa "Chiudi". Giorno/Notte e Suoni restano in alto.
+- **Codice**: `src/scripts/mondo/oggetti.js` (teiera, tazze, sasso, macchie); braccia, muso e palpebre comandabili in `lykyou/motore.js`.
+- **Misure**: 60 immagini al secondo sul Mac; 30 minuti di vita simulata e 160 giochi interrotti a metà senza errori.
+- **Prova sul Samsung vero**: fatta il 24 dicembre 2026, va fluido.
+
+### 51.12 Realizzazione della tappa 3 (24 dicembre 2026)
+- **Aquilone**: ottavo gioco del menu. LYKYOU corre e l'aquilone sale; una raffica ("Uooo!") lo solleva per circa 4 secondi, poi atterra piano. Con "riduci animazioni" la raffica non c'è.
+- **Temporale**: pulsante in alto, che durante la pioggia diventa "Sereno". LYKYOU fa un salto di paura ("Aiuto!") e in circa un secondo è già sotto le coperte, senza la corsa fino alla baita (richiesta del 24 dicembre). Resta tutto coperto per l'intero temporale, senza occhi che spuntano. Trema appena, a piccoli brividi con una pausa in mezzo, e smette con la prima carezza; con "riduci animazioni" non trema (richieste del 24 dicembre, valgono al posto di quanto scritto sopra). È sdraiato scomposto, di traverso, con la testa dove stanno i piedi: sotto la coperta si riconosce la forma della testa con le orecchie. Quando si calma sbuca da lì. Si calma accarezzando la coperta (4-6 carezze); poi tornano il sereno e l'arcobaleno.
+- **Se nessuno lo calma** il temporale finisce da solo dopo un minuto. Scegliere un gioco lo fa finire subito. Da solo arriva ogni 5-10 minuti, solo se LYKYOU non sta giocando.
+- **Lampi**: il cielo si schiarisce in circa mezzo secondo e torna normale in due, al massimo ogni 7 secondi. Con "riduci animazioni" non ci sono.
+- **Interno della baita**: letto con coperta a quadri, camino, finestra che mostra il tempo di fuori, sei quadretti. "A casa" fa entrare LYKYOU, che si siede davanti al camino; il pulsante diventa "Esci" e dopo circa mezzo minuto esce da solo.
+- **Quadretti**: la foto è quella della pagina del membro oppure la prima del memory. Se manca, o se il server della foto non ne permette l'uso nel 3D, resta un disegno con nome e cuore nel colore del membro.
+- **Pulsanti del cielo**: tre (Giorno/Notte, Temporale, Suoni). Sul telefono in verticale stanno in colonna a destra.
+- **Codice** in `src/scripts/mondo/`: `stanza.js` (interno e coperta), `tempo.js` (temporale), `aquilone.js`.
+- **Misure**: 60 immagini al secondo sul Mac; circa 1,4 MB compressi; 28 minuti di vita simulata e 390 azioni interrotte a caso senza blocchi.
+- **Da fare**: prova della tappa 3 sul Samsung vero.

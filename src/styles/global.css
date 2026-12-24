@@ -393,9 +393,10 @@ section.official h2 { margin-bottom: .3em; }
 .dock { display: none; }
 .pop { position: fixed; z-index: 48; bottom: calc(80px + env(safe-area-inset-bottom)); width: 250px; transform-origin: bottom center; }
 @media (min-width: 1000px) { .pop { display: none; } }
-@media (min-width: 1000px) and (max-width: 1240px) {
+@media (min-width: 1000px) and (max-width: 1299.98px) {
   .top .logo small, .mainnav .ico:not(.caret) { display: none; }
 }
+@media (min-width: 1000px) and (max-width: 1099.98px) { body:not(.admin) .mainnav :is(a, button) { padding-inline: 8px; } }
 @media (max-width: 999.98px) {
   .mainnav { display: none; }
   .mainnav + .top-tools { margin-left: auto; }

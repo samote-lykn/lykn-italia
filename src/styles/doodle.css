@@ -106,7 +106,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), tex
 
 /* ---------- Icone e piede ---------- */
 .ico .macchia { fill: #ffd95a; stroke: none; }
-.mainnav .sub a .ico:not(.caret) { display: block; } /* tra 1000 e 1240 px spariscono solo le icone della barra, non quelle dei menu */
+.mainnav .sub a .ico:not(.caret) { display: block; } /* tra 1000 e 1300 px spariscono solo le icone della barra, non quelle dei menu */
 .site-foot { position: relative; }
 .site-foot::before { content: ""; position: absolute; inset: -22px 0 auto; height: 24px; background: url("../assets/doodle/bordo.webp") 0 0 / 600px 24px repeat-x; pointer-events: none; }
 

@@ -14,7 +14,7 @@ import { getSettings, getEvents, getVideos, getPosts, getPages, startOfToday } f
 import { musicGroup, musicEvent, website, u, abs } from "../lib/seo.js";
 import { compact, homeView } from "../lib/home.js";
 import { ROME } from "../lib/tz.js";
-import { isOn } from "../lib/sections.js";
+import { isOn, siVede } from "../lib/sections.js";
 
 const lang = langOf(Astro);
 const t = T(lang);
@@ -56,7 +56,7 @@ const webcal = feed.replace(/^https?:/, "webcal:");
   )}
 
   <!-- 3. LYKYOU in 3D (§50) -->
-  {isOn(settings, "lykyou3d") && <Lykyou3d />}
+  {isOn(settings, "lykyou3d") && <Lykyou3d mondo={siVede(settings, "world")} />}
 
   <!-- 4. Il mese -->
   {evOn && <Calendar events={events} pages={pages} home />}
