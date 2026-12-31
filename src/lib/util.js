@@ -1,10 +1,10 @@
-// Funzioni di supporto: escape HTML, testo formattato, date, embed video, .ics
+// Helper functions: HTML escaping, formatted text, dates, video embeds, .ics
 import { fmtIn, dayKeyIn, ROME } from "./tz.js";
 
 export const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** Testo semplice → HTML: paragrafi su riga vuota, **grassetto**, link automatici. */
+/** Plain text → HTML: paragraphs on empty lines, **bold**, automatic links. */
 export function richText(s = "") {
   return esc(s)
     .split(/\n{2,}/)
@@ -19,10 +19,10 @@ export function richText(s = "") {
     .join("");
 }
 
-// Formati di data e ora nella lingua della pagina (R-I18N-6). Il fuso è facoltativo: senza, ora italiana.
-// Per gli eventi si passa il fuso del luogo (spec §23, R-TZ-12); nel browser lo cambia il selettore del fuso.
+// Date and time formats in the page language (R-I18N-6). The zone is optional: without it, Italian time.
+// For events the venue's zone is passed (spec §23, R-TZ-12); in the browser the zone picker changes it.
 export const fmtDate = (d, lang = "it", tz = ROME) => fmtIn(d, lang, "date", tz);
-/** Giorno "YYYY-MM-DD" (usato da calendario e filtri). */
+/** Day "YYYY-MM-DD" (used by calendar and filters). */
 export const dayKey = (d, tz = ROME) => dayKeyIn(d, tz);
 export const fmtTime = (d, lang = "it", tz = ROME) => fmtIn(d, lang, "time", tz);
 export const fmtDay = (d, lang = "it", tz = ROME) => ({
@@ -30,7 +30,7 @@ export const fmtDay = (d, lang = "it", tz = ROME) => ({
   mon: fmtIn(d, lang, "mon", tz).replace(".", ""),
 });
 
-/** Riconosce YouTube / Instagram / TikTok e restituisce un iframe, altrimenti null. */
+/** Recognises YouTube / Instagram / TikTok and returns an iframe, otherwise null. */
 export function embedFor(url = "") {
   let m;
   if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)))
@@ -55,14 +55,14 @@ export function platformOf(url = "") {
   return "Link";
 }
 
-/** File .ics per "aggiungi al calendario" (durata predefinita 3h). */
-// §30 R-NT-8: senza orario l'evento è "tutto il giorno" (giorno del luogo, fine = giorno dopo)
+/** .ics file for "add to calendar" (default length 3h). */
+// §30 R-NT-8: without a time the event is "all day" (venue's day, end = next day)
 const allDay = (ev) => {
   const k = dayKeyIn(ev.date, ev.tz || ROME);
   const next = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10) + 1)).toISOString().slice(0, 10);
   return [k.replace(/-/g, ""), next.replace(/-/g, "")];
 };
-/** Le righe VEVENT di un evento. url: pagina dell'evento, solo nel calendario da seguire. */
+/** The VEVENT lines of an event. url: event page, only in the calendar to follow. */
 function vevent(ev, stamp, url) {
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const end = new Date(ev.date.getTime() + 3 * 3600000);
@@ -75,7 +75,7 @@ function vevent(ev, stamp, url) {
     `DESCRIPTION:${txt(ev.description)}`, ...(url ? [`URL:${url}`] : []), ...(ev.status === "cancelled" ? ["STATUS:CANCELLED"] : []), "END:VEVENT",
   ];
 }
-// RFC 5545: righe di al massimo 75 byte, quelle lunghe continuano con uno spazio
+// RFC 5545: lines of 75 bytes at most, longer ones continue with a space
 const fold = (line) => {
   const enc = new TextEncoder();
   let out = "", n = 0;
@@ -91,7 +91,7 @@ const vcalendar = (head, body) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//
 export function icsFor(ev) {
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(vcalendar([], vevent(ev, new Date())));
 }
-/** Calendario da seguire (§42 R-DIA-11): tutti gli eventi in un file solo. events: [[evento, url]]. */
+/** Calendar to follow (§42 R-DIA-11): all the events in a single file. events: [[event, url]]. */
 export function icsFeed(events, name) {
   const now = new Date();
   return vcalendar(["METHOD:PUBLISH", `X-WR-CALNAME:${name}`, "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"], events.flatMap(([ev, url]) => vevent(ev, now, url)));
@@ -113,30 +113,30 @@ export function gcalFor(ev) {
 export const slugify = (s = "") =>
   String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 
-/** Slug di un evento: data-città-locale, es. 2026-12-16-milano-circolo-arci */
+/** Slug of an event: date-city-venue, e.g. 2026-12-16-milano-circolo-arci */
 export function eventSlug(ev) {
   const d = ev.date instanceof Date ? ev.date : new Date(ev.date);
-  const ymd = dayKeyIn(d, ev.tz || ROME); // la data del luogo dell'evento (R-TZ-6)
+  const ymd = dayKeyIn(d, ev.tz || ROME); // the date at the event's venue (R-TZ-6)
   return [ymd, slugify(ev.city), slugify(ev.venue || ev.title)].filter(Boolean).join("-");
 }
 
-/** Taglia un testo per la meta description (~155 caratteri, a fine parola). */
+/** Cuts a text for the meta description (~155 characters, at a word end). */
 export function excerpt(s = "", n = 155) {
   const t = String(s).replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   if (t.length <= n) return t;
   return t.slice(0, t.lastIndexOf(" ", n - 1)) + "…";
 }
 
-/** Data senza giorno della settimana, per titoli e descrizioni SEO: "16 dicembre 2026". */
+/** Date without the weekday, for SEO titles and descriptions: "16 dicembre 2026". */
 export const fmtDateShort = (d, lang = "it", tz = ROME) => fmtIn(d, lang, "short", tz);
 
-// colore della carta di ogni membro, scelto nel pannello (D15), nei toni chiari del §42
+// colour of each member's card, chosen in the panel (D15), in the light tones of §42; the names are saved in the database
 export const TINTS = { oro: "#F2B90F", blu: "#5A9BF0", rosso: "#E5535A", rosa: "#F48DB6", viola: "#A98BE8", verde: "#4BB98A", default: "#5A9BF0" };
 
-// colori di partenza, usati quando la sezione Bio è spenta e le pagine dei membri non ci sono
+// initial colours, used when the Bio section is off and the member pages aren't there
 export const BASE_COLORS = { nut: "rosso", hong: "verde", tui: "oro", william: "blu", lego: "rosa" };
 
-/** Colore del pallino di ogni persona nel calendario (R-CAL-2): il colore della carta del membro (pagina Bio con lo stesso slug). */
+/** Colour of each person's dot in the calendar (R-CAL-2): the colour of the member's card (Bio page with the same slug). */
 export function personColors(people = [], pages = []) {
   const out = {};
   for (const [id] of people) {

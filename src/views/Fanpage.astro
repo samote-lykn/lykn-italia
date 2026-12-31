@@ -10,11 +10,11 @@ const lang = langOf(Astro);
 const t = T(lang);
 const [settings, pages] = await Promise.all([getSettings(), getPages()]);
 const band = bandChannels(settings);
-// R-V17-8: i profili dei membri arrivano dalle loro pagine Bio (pannello admin), nell'ordine della biografia.
+// R-V17-8: the members' profiles come from their Bio pages (admin panel), in biography order.
 const members = pages.filter((p) => p.type === "member").map((p) => [p.title, memberChannels(p)]).filter(([, l]) => l.length);
 const vars = { site: CONFIG.siteName, band: CONFIG.bandName };
 ---
-<Layout title={t("fp.title")} description={t("fp.desc", vars)} path="/contatti/" jsonLd={[breadcrumbs([[t("fp.title"), "/contatti/"]], lang)]}>
+<Layout title={t("fp.title")} description={t("fp.desc", vars)} path="/contacts/" jsonLd={[breadcrumbs([[t("fp.title"), "/contacts/"]], lang)]}>
   <h1>{t("fp.title")}</h1>
   <p set:html={t("fp.intro", vars)} />
   {settings.contactEmail && <p>{t("fp.write")} <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></p>}

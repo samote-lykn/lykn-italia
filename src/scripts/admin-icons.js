@@ -1,7 +1,7 @@
-// Icone del pannello admin. Pulsanti solo icona (ib) solo nelle righe delle liste (§31 R-UI-2):
-// lì il nome dell'azione sta in aria-label e in title. Le icone del menu sono le stesse del sito (§32).
-import { DOODLE, disegna } from "../lib/icons.js";
-// [tratto, macchia di colore]: tratto a mano come nelle pagine pubbliche (R-DOO-16)
+// Admin panel icons. Icon-only buttons (ib) only in list rows (§31 R-UI-2):
+// there the action name is in aria-label and title. The menu icons are the site's own (§32).
+import { DOODLE, draw } from "../lib/icons.js";
+// [stroke, colour blot]: hand-drawn stroke as on the public pages (R-DOO-16)
 const P = {
   ...DOODLE,
   gear: ["M12 14.9L13.5 14.6L14.6 13.5L15.1 12L14.9 10.6L13.9 9.8L12.4 9.4L10.8 9.6L9.5 10.3L8.7 11.5L8.7 12.7L9.6 13.8L11.1 14.7L11.9 14.9M18.8 15.7L19.5 16.9L20.5 18L20.4 19.3L19.1 20.2L17.5 20.2L16.4 19.6L15.1 19.8L14.2 20.8L13.6 22L12.5 22.7L11.2 22.7L10.3 21.7L10.1 20.3L8.8 19.2L7.1 19.6L5.8 20.7L4.3 20.5L3.4 19.3L3.6 17.9L4.6 16.8L5.1 15.5L4.2 14.6L2.8 14.4L1.4 13.4L1 11.7L1.7 10.5L3.2 10.1L4.5 9.1L4.7 7.4L3.7 6.3L3.4 5L4.1 3.8L5.6 3.4L7.1 4L8.5 4.7L9.7 4.3L10.1 2.9L10.7 1.6L12 0.8L13.2 1.1L13.6 2.4L14 4L15.4 4.7L16.8 4.1L18.3 3.7L19.9 4.3L20.5 5.5L20.2 6.8L19.4 7.8L19.7 9L20.7 9.9L22 10.4L22.9 11.7L22.8 13.3L21.4 14.2L19.8 14.3L19 15", "M7 13a6 6 0 1 0 12 0 6 6 0 1 0-12 0Z"],
@@ -38,22 +38,22 @@ const P = {
   login: ["M15.3 3.2L16.9 3L18.4 2.9L19.7 3L20.7 3.8L20.9 5.1L20.7 6.7L20.7 8.3L20.8 9.9L21.1 11.4L21.3 12.7L21.4 14L21.3 15.5L21.1 17L20.9 18.8L20.5 20.4L19.5 21.3L18.1 21.2L16.6 20.9L15.8 20.8M10.2 17L11.1 15.8L12.2 14.8L13.3 13.8L14.5 12.9L14.7 11.8L13.8 10.4L12.8 9.2L11.5 8.2L10.1 7.3M14.8 12.3L13.5 12L12.1 11.7L10.4 11.6L8.7 11.7L7 11.9L5.3 12L3.9 12.1L2.8 12", ""],
 };
 
-export const ico = (name, cls = "ico") => disegna(name, P[name], cls);
+export const ico = (name, cls = "ico") => draw(name, P[name], cls);
 
 const q = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** Pulsante solo icona. kind: "" (principale) | "ghost". attrs: attributi extra già pronti. */
+/** Icon-only button. kind: "" (primary) | "ghost". attrs: ready-made extra attributes. */
 export const ib = (name, label, attrs = "", kind = "ghost", type = "button") =>
   `<button type="${type}" class="btn icon ${kind}" aria-label="${q(label)}" title="${q(label)}" ${attrs}>${ico(name)}</button>`;
 
-/** Link con aspetto di pulsante solo icona. */
+/** Link that looks like an icon-only button. */
 export const il = (name, label, href, attrs = "", kind = "ghost") =>
   `<a class="btn icon ${kind}" href="${q(href)}" aria-label="${q(label)}" title="${q(label)}" ${attrs}>${ico(name)}</a>`;
 
-/** Pulsante con icona e testo visibile (tutto tranne le righe delle tabelle). hint: suggerimento più lungo in title. */
+/** Button with icon and visible text (everywhere except table rows). hint: longer tip in title. */
 export const bt = (name, text, attrs = "", kind = "ghost", type = "button", hint = "") =>
   `<button type="${type}" class="btn wi ${kind}" ${hint && hint !== text ? `title="${q(hint)}"` : ""} ${attrs}>${ico(name)}<span>${q(text)}</span></button>`;
 
-/** Link con aspetto di pulsante, icona e testo visibile. */
+/** Link that looks like a button, with icon and visible text. */
 export const lt = (name, text, href, attrs = "", kind = "ghost", hint = "") =>
   `<a class="btn wi ${kind}" href="${q(href)}" ${hint && hint !== text ? `title="${q(hint)}"` : ""} ${attrs}>${ico(name)}<span>${q(text)}</span></a>`;

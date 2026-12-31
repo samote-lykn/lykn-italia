@@ -1,11 +1,11 @@
-// §39 R-BOT-7: lasciapassare App Check per le letture fatte dalla build e dal controllo orario
-// (Node, API REST di Firestore). Usa il token di debug APPCHECK_DEBUG_TOKEN (segreto di GitHub o .env):
-// lo scambia una volta con un token App Check valido un'ora. Senza token di debug non aggiunge niente.
+// §39 R-BOT-7: App Check pass for the reads made by the build and by the hourly check
+// (Node, Firestore REST API). Uses the debug token APPCHECK_DEBUG_TOKEN (GitHub secret or .env):
+// exchanges it once for an App Check token valid for an hour. Without a debug token it adds nothing.
 let pending = null;
 const debugToken = () =>
   (import.meta.env?.APPCHECK_DEBUG_TOKEN || (typeof process !== "undefined" ? process.env.APPCHECK_DEBUG_TOKEN : "") || "").trim();
 
-/** Intestazioni da aggiungere alle richieste REST a Firestore. */
+/** Headers to add to the REST requests to Firestore. */
 export function appCheckHeaders(fb) {
   const dbg = debugToken();
   if (!dbg) return Promise.resolve({});

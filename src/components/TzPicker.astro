@@ -1,5 +1,5 @@
 ---
-// Selettore del fuso orario (spec §23.2, R-TZ-7/8): compare solo con JavaScript, la scelta vale per tutto il sito.
+// Time zone picker (spec §23.2, R-TZ-7/8): shows only with JavaScript, the choice applies to the whole site.
 import { langOf, T } from "../lib/i18n.js";
 const t = T(langOf(Astro));
 const id = "tz-" + Math.random().toString(36).slice(2, 8);

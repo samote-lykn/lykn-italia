@@ -1,10 +1,10 @@
-// Utilità condivise dalle tre varianti del vetro:
-// numeri casuali ripetibili, schema di frattura, titolo cromato su canvas, coriandoli, limite ai lampi.
+// Utilities shared by the three glass variants:
+// repeatable random numbers, fracture pattern, chrome title on canvas, confetti, flash limit.
 
 export const COLORS = ["#C8B8FF", "#8FD3FF", "#FFFFFF", "#D9E4EC", "#FF8FD8", "#8FE3E8"];
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Generatore pseudo-casuale con seme (mulberry32).
+// Seeded pseudo-random generator (mulberry32).
 export function rng(seed = Math.random() * 1e9) {
   let a = seed >>> 0;
   return () => {
@@ -15,7 +15,7 @@ export function rng(seed = Math.random() * 1e9) {
   };
 }
 
-// Fotosensibilità: al massimo un lampo ogni 5 secondi (spec §14.5).
+// Photosensitivity: at most one flash every 5 seconds (spec §14.5).
 let lastFlash = -Infinity;
 export function canFlash() {
   const now = performance.now();
@@ -25,9 +25,9 @@ export function canFlash() {
 }
 
 /*
- * Frattura "a ragnatela" come un vetro colpito in un punto:
- * raggi che partono dall'impatto + anelli concentrici irregolari.
- * Restituisce le schegge (poligoni ritagliati sul rettangolo W×H) e i segmenti delle crepe.
+ * "Cobweb" fracture, like glass hit at one point:
+ * rays from the impact + irregular concentric rings.
+ * Returns the shards (polygons clipped to the W×H rectangle) and the crack segments.
  */
 export function fracture(W, H, px, py, { spokes = 13, seed, first = 0.06 } = {}) {
   const rnd = rng(seed);
@@ -94,7 +94,7 @@ function seg(a, b, px, py) {
   return { x1: a[0], y1: a[1], x2: b[0], y2: b[1], d: Math.min(Math.hypot(a[0] - px, a[1] - py), Math.hypot(b[0] - px, b[1] - py)) };
 }
 
-// Ritaglio di un poligono sul rettangolo [0,W]×[0,H] (Sutherland–Hodgman).
+// Clips a polygon to the rectangle [0,W]×[0,H] (Sutherland–Hodgman).
 function clipRect(poly, W, H) {
   const edges = [
     (p) => p[0] >= 0, (p) => p[0] <= W, (p) => p[1] >= 0, (p) => p[1] <= H,
@@ -119,7 +119,7 @@ function clipRect(poly, W, H) {
 }
 const lerpAt = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
-// Titolo "LYKN" cromato + "FAN SITE" disegnato su canvas (usato come texture da B e C).
+// Chrome "LYKN" title + "FAN SITE" drawn on canvas (used as a texture by B and C).
 export async function drawTitle(cv, W, H, { background = false } = {}) {
   await Promise.all([
     document.fonts.load('900 100px "Unbounded"'),
@@ -171,7 +171,7 @@ export async function drawTitle(cv, W, H, { background = false } = {}) {
   return { size, base };
 }
 
-// Coriandoli su un <canvas> sovrapposto.
+// Confetti on an overlaid <canvas>.
 export class Confetti {
   constructor(canvas) {
     this.c = canvas;

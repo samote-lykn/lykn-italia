@@ -1,6 +1,6 @@
 ---
-// Mosaico dei messaggi LYKYOU (spec §21.3): foglietti sparsi, 50 alla volta, clic = messaggio ingrandito.
-// I messaggi arrivano nel browser (wall.js); qui ci sono solo la struttura e l'elenco di partenza dei destinatari.
+// LYKYOU message mosaic (spec §21.3): scattered notes, 50 at a time, click = enlarged message.
+// The messages arrive in the browser (wall.js); here there are only the structure and the initial recipient list.
 import { langOf, T } from "../lib/i18n.js";
 interface Props { recipients: { id: string; name: string; color: string; hidden?: boolean }[] }
 const t = T(langOf(Astro));

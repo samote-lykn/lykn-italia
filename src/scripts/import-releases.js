@@ -1,5 +1,5 @@
-// Import massivo della discografia da Excel (spec §36 R-SPOT-8…10): stesso giro degli eventi (§22),
-// modello scaricabile, controllo riga per riga, salvataggio a gruppi. Tutto nel browser.
+// Bulk import of the discography from Excel (spec §36 R-SPOT-8…10): same flow as the events (§22),
+// downloadable template, row by row check, saving in batches. All in the browser.
 import { CONFIG } from "../../site.config.mjs";
 import { esc, slugify } from "../lib/util.js";
 import { zonedToDate, BANGKOK } from "../lib/tz.js";
@@ -10,10 +10,10 @@ const MAX_ROWS = 500;
 const SHEET = "Discografia";
 export const TYPES = [["Album", "album"], ["EP", "ep"], ["Singolo", "single"]];
 const PEOPLE = CONFIG.people || [];
-// [intestazione, campo, obbligatoria, larghezza, spiegazione]
+// [header, field, required, width, explanation]
 export const COLS = [
   ["Titolo", "title", true, 30, "Titolo inglese ufficiale, quello tra parentesi su Spotify (es. You Shine I Choose)."],
-  ["Titolo thai", "titleTh", false, 30, "Titolo originale in thai (es. ล็อกมง). Vuoto se il titolo è solo inglese."],
+  ["Titolo thai", "titleTh", false, 30, "Titolo originale in thai (es. ล็อกมง). Empty se il titolo è solo inglese."],
   ["Artista", "artist", true, 12, `Tendina: ${PEOPLE.map(([, n]) => n).join(", ")}. LYKN per le uscite del gruppo, il nome del membro per i singoli solisti.`],
   ["Con", "featuring", false, 26, "Artisti ospiti, es. \"Bow Maylada\" o \"Joong Archen & Pond Naravit\"."],
   ["Tipo", "type", true, 10, "Tendina: Album, EP, Singolo."],
@@ -40,7 +40,7 @@ async function downloadTemplate() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-/** Foglio "Discografia" con tendine + foglio "Istruzioni". Usato anche per il file già compilato (R-SPOT-9). */
+/** "Discografia" sheet with dropdowns + "Istruzioni" sheet. Also used for the filled-in file (R-SPOT-9). */
 export function fillWorkbook(wb, rows, example = false) {
   const ws = wb.addWorksheet(SHEET, { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = COLS.map(([h, , req, w]) => ({ header: req ? `${h} *` : h, width: w }));
@@ -103,7 +103,7 @@ export function checkRows(raw, existing) {
     };
     let state = errors.length ? "error" : "ok";
     if (!errors.length) {
-      rel.date = zonedToDate(day, "12:00", BANGKOK); // mezzogiorno in Thailandia: stesso giorno anche in Italia
+      rel.date = zonedToDate(day, "12:00", BANGKOK); // noon in Thailand: same day in Italy too
       const keys = [spotifyKey(rel.spotifyUrl) && "s:" + spotifyKey(rel.spotifyUrl), "t:" + norm(title) + "|" + rel.date.toISOString().slice(0, 10)].filter(Boolean);
       if (keys.some((k) => seen.has(k))) state = "dup"; else keys.forEach((k) => seen.add(k));
     }

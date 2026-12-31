@@ -1,12 +1,12 @@
 ---
-// Home (spec §42): biglietto con la mascotte, prossimi 7 giorni, LYKYOU in 3D, mese, calendario da seguire, photocard, invito alla bacheca.
+// Home (spec §42): ticket with the mascot, next 7 days, 3D LYKYOU, month, calendar to follow, photocards, invitation to the board.
 import Layout from "../layouts/Layout.astro";
 import { langOf, lp, T, L, kindOf } from "../lib/i18n.js";
 import VideoCard from "../components/VideoCard.astro";
 import PostCard from "../components/PostCard.astro";
 import Calendar from "../components/Calendar.astro";
 import TicketMaker from "../components/TicketMaker.astro";
-import Mascotte from "../components/Mascotte.astro";
+import Mascot from "../components/Mascot.astro";
 import Lykyou3d from "../components/Lykyou3d.astro";
 import MemberCards from "../components/MemberCards.astro";
 import { CONFIG } from "../../site.config.mjs";
@@ -14,24 +14,24 @@ import { getSettings, getEvents, getVideos, getPosts, getPages, startOfToday } f
 import { musicGroup, musicEvent, website, u, abs } from "../lib/seo.js";
 import { compact, homeView } from "../lib/home.js";
 import { ROME } from "../lib/tz.js";
-import { isOn, siVede } from "../lib/sections.js";
+import { isOn, isShown } from "../lib/sections.js";
 
 const lang = langOf(Astro);
 const t = T(lang);
 const [settings, events, videos, posts, pages] = await Promise.all([getSettings(), getEvents(), getVideos(), getPosts(), getPages()]);
-// §28: i blocchi delle sezioni spente non compaiono
+// §28: the blocks of sections switched off don't show
 const evOn = isOn(settings, "events"), boardOn = isOn(settings, "board");
 const upcoming = events.filter((e) => e.date >= startOfToday() && e.status !== "cancelled");
 const members = pages.filter((p) => p.type === "member").map((p) => L(p, lang));
-// con la sezione Bio spenta restano le carte con nome e prossima data, che portano agli eventi del membro
+// with the Bio section off the cards stay, with name and next date, and lead to the member's events
 const cards = members.length ? members : evOn ? (CONFIG.people || []).filter(([id]) => id !== "lykn").map(([slug, title]) => ({ slug, title })) : [];
 const vars = { band: CONFIG.bandName, site: CONFIG.siteName };
 const people = CONFIG.people || [];
-const base = u(lp(lang, "/eventi/"));
-// HTML già pronto con l'ora della build; nel browser home.js lo aggiorna all'ora vera
+const base = u(lp(lang, "/events/"));
+// HTML ready with the build time; in the browser home.js updates it to the real time
 const data = upcoming.map((e) => compact(L(e, lang), kindOf(e)));
 const view = homeView(data, { tz: ROME, lang, people, base });
-const feed = abs(lp(lang, "/calendario.ics"));
+const feed = abs(lp(lang, "/calendar.ics"));
 const webcal = feed.replace(/^https?:/, "webcal:");
 ---
 <Layout path="/" jsonLd={[website(settings, lang), musicGroup(settings, members, lang), ...upcoming.slice(0, 5).map((e) => musicEvent(L(e, lang), settings, lang))]}>
@@ -39,52 +39,52 @@ const webcal = feed.replace(/^https?:/, "webcal:");
   {evOn && (
     <div data-home data-base={base}>
       <script type="application/json" data-home-events set:html={JSON.stringify({ events: data, people }).replace(/</g, "\\u003c")} />
-      <!-- 1. Il biglietto di oggi, o del prossimo evento -->
-      <section class="oggi" aria-labelledby="biglietto-titolo">
-        <p class="voce"><span class="t-text-swap" data-voce>{view.voice}</span></p>
-        <Mascotte umore={view.mood} />
-        <div class={view.solo ? "biglietto solo" : "biglietto"} data-biglietto set:html={view.ticket} />
+      <!-- 1. Today's ticket, or that of the next event -->
+      <section class="today-block" aria-labelledby="daycard-title">
+        <p class="mascot-voice"><span class="t-text-swap" data-voice>{view.voice}</span></p>
+        <Mascot mood={view.mood} />
+        <div class={view.solo ? "daycard solo" : "daycard"} data-daycard set:html={view.ticket} />
       </section>
       <TicketMaker />
 
-      <!-- 2. Prossimi 7 giorni, con le novità dall'ultima visita -->
-      <section class="home-block" aria-labelledby="settimana-titolo">
-        <div class="testa"><h2 id="settimana-titolo">{t("h.week")}</h2><p class="novita" data-novita hidden></p></div>
-        <ul class="settimana" data-settimana set:html={view.week} />
+      <!-- 2. Next 7 days, with the news since the last visit -->
+      <section class="home-block" aria-labelledby="weekstrip-title">
+        <div class="head-row"><h2 id="weekstrip-title">{t("h.week")}</h2><p class="whats-new" data-whatsnew hidden></p></div>
+        <ul class="week-strip" data-weekstrip set:html={view.week} />
       </section>
     </div>
   )}
 
   <!-- 3. LYKYOU in 3D (§50) -->
-  {isOn(settings, "lykyou3d") && <Lykyou3d mondo={siVede(settings, "world")} />}
+  {isOn(settings, "lykyou3d") && <Lykyou3d world={isShown(settings, "world")} />}
 
-  <!-- 4. Il mese -->
+  <!-- 4. The month -->
   {evOn && <Calendar events={events} pages={pages} home />}
 
-  <!-- 5. Segui il calendario -->
+  <!-- 5. Follow the calendar -->
   {evOn && (
-    <section class="home-block segui" aria-labelledby="segui-titolo">
-      <div><h2 id="segui-titolo">{t("h.follow")}</h2><p>{t("h.followText")}</p><p class="nota">{t("h.followNote")}</p></div>
-      <div class="azioni">
+    <section class="home-block follow-box" aria-labelledby="follow-title">
+      <div><h2 id="follow-title">{t("h.follow")}</h2><p>{t("h.followText")}</p><p class="hint">{t("h.followNote")}</p></div>
+      <div class="btn-row">
         <a class="btn" href={webcal}>{lang === "en" ? "iPhone and Mac" : "iPhone e Mac"}</a>
         <a class="btn" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener">Google Calendar</a>
-        <button class="btn ghost" type="button" data-copia={feed}><span class="t-text-swap" aria-live="polite">{t("h.copy")}</span></button>
+        <button class="btn ghost" type="button" data-copy={feed}><span class="t-text-swap" aria-live="polite">{t("h.copy")}</span></button>
       </div>
     </section>
   )}
 
-  <!-- 6. Membri: quando li vediamo -->
+  <!-- 6. Members: when we see them -->
   {cards.length > 0 && (
-    <section class="home-block" aria-labelledby="membri-titolo">
-      <h2 id="membri-titolo">{evOn ? t("h.members") : t("bio.members")}</h2>
+    <section class="home-block" aria-labelledby="members-title">
+      <h2 id="members-title">{evOn ? t("h.members") : t("bio.members")}</h2>
       <MemberCards members={cards} toEvents={!members.length} next={evOn ? view.next : undefined} />
     </section>
   )}
 
-  <!-- 7. Ultimo video e ultime news, se le sezioni sono accese -->
+  <!-- 7. Last video and latest news, if the sections are on -->
   {(videos.length > 0 || posts.length > 0) && (
-    <section class="home-block" aria-labelledby="ultimi-titolo">
-      <h2 id="ultimi-titolo">{t("h.latest")}</h2>
+    <section class="home-block" aria-labelledby="latest-title">
+      <h2 id="latest-title">{t("h.latest")}</h2>
       <div class="duo">
         {videos[0] && <div><VideoCard v={videos[0]} /><p class="more"><a href={u(lp(lang, "/video/"))}>{t("allVideos")}</a></p></div>}
         {posts.length > 0 && (
@@ -97,10 +97,10 @@ const webcal = feed.replace(/^https?:/, "webcal:");
     </section>
   )}
 
-  <!-- 8. Invito alla bacheca, con gli ultimi messaggi veri (bubbles.js) -->
+  <!-- 8. Invitation to the board, with the latest real messages (bubbles.js) -->
   {boardOn && (
-    <section class="home-block messaggio" aria-labelledby="bacheca-titolo">
-      <h2 id="bacheca-titolo">{t("h.board")}</h2>
+    <section class="home-block invite" aria-labelledby="board-title">
+      <h2 id="board-title">{t("h.board")}</h2>
       <p>{t("board.text", vars)}</p>
       <a class="btn" href={u(lp(lang, "/fan/#scrivi"))}>{t("board.cta")}</a>
       <ul class="bubbles" data-bubbles aria-label={t("board.latest")} hidden></ul>

@@ -1,8 +1,8 @@
-// Dati di esempio per la modalità demo (Firebase non ancora configurato).
+// Sample data for demo mode (Firebase not set up yet).
 const day = 86400000;
 const now = Date.now();
 import { zonedToDate, dayKeyIn, BANGKOK, ROME } from "./tz.js";
-// ora "h:m" nel fuso indicato, fra offsetDays giorni (spec §23: gli eventi in Thailandia sono in ora di Bangkok)
+// time "h:m" in the given zone, offsetDays days from now (spec §23: events in Thailand are in Bangkok time)
 const at = (offsetDays, h = 21, m = 30, tz = ROME) =>
   zonedToDate(dayKeyIn(new Date(now + offsetDays * day), tz), `${h}:${m}`, tz);
 
@@ -14,13 +14,13 @@ export const DEMO = {
       taglineEn: "The Italian LYKN fanpage: dates, videos and a wall for every fan.",
       heroImage: "",
       contactEmail: "fanpage@example.com",
-      // social della fanpage
+      // fanpage socials
       instagram: "https://instagram.com/",
       youtube: "",
       tiktok: "https://tiktok.com/",
       spotify: "",
       facebook: "",
-      // canali ufficiali della band e dell'etichetta
+      // official channels of the band and of the label
       officialX: "https://x.com/LYKNofficial",
       officialInstagram: "",
       officialYoutube: "",
@@ -66,7 +66,7 @@ export const DEMO = {
       blocks: [{ title: "Profilo", titleEn: "Profile", body: "Profilo di esempio scritto dalla fanpage.", imageUrl: "", links: [] }],
     })),
   ],
-  // Timeline dell'evoluzione dei LYKN (spec §25.3) e premi (spec §25.4): dati di esempio
+  // LYKN evolution timeline (spec §25.3) and awards (spec §25.4): sample data
   timeline: [
     { id: "t1", date: new Date(2020, 0, 1), precision: "year", title: "Tappa di esempio: la formazione", titleEn: "Sample milestone: the line-up", description: "Le tappe si scrivono dal pannello, sezione Timeline.", descriptionEn: "Milestones are written in the admin panel, Timeline section.", imageUrl: "", url: "" },
     { id: "t2", date: new Date(2022, 4, 1), precision: "month", title: "Tappa di esempio: il debutto", titleEn: "Sample milestone: the debut", description: "Ogni tappa può avere un'immagine e un link.", descriptionEn: "Each milestone can have an image and a link.", imageUrl: "", url: "https://example.com" },
@@ -79,7 +79,7 @@ export const DEMO = {
     { id: "a4", title: "Altro premio di esempio", category: "Miglior performance", categoryEn: "Best performance", year: 2025, result: "nominated", people: ["lykn"], url: "" },
     { id: "a5", title: "Premio di esempio", category: "Miglior attore", categoryEn: "Best actor", year: 2025, result: "nominated", people: ["hong"], url: "" },
   ],
-  // Cinema (spec §27.1): serie e film in cui compaiono i membri
+  // Cinema (spec §27.1): series and films featuring the members
   screen: [
     { id: "s1", kind: "series", title: "Serie di esempio", titleEn: "Sample series", date: new Date(now - 200 * day), imageUrl: "/img/demo/serie1.svg", imageAlt: "Locandina di esempio", imageAltEn: "Sample poster",
       description: "Una serie di esempio: qui va una trama breve.", descriptionEn: "A sample series: a short plot goes here.",
@@ -92,7 +92,7 @@ export const DEMO = {
       description: "Annunciata, esce tra poco.", descriptionEn: "Announced, coming soon.", platforms: [],
       cast: [{ person: "lego", character: "Bank", episodes: "" }, { person: "nut", character: "Kai", episodes: "ep. 1, 3" }] },
   ],
-  // Photocard (spec §27.2): edizioni
+  // Photocards (spec §27.2): editions
   photocards: [
     { id: "pc1", title: "Edizione di esempio", titleEn: "Sample edition", year: 2025, country: "TH", city: "Bangkok", perPack: 2, scope: "lykn",
       description: "Photocard del fan meeting di esempio.", descriptionEn: "Photocards from the sample fan meeting.",
@@ -103,7 +103,7 @@ export const DEMO = {
       description: "", counts: { nut: 1, hong: 1, tui: 1, william: 1, lego: 1, group: 0 },
       images: [{ url: "/img/demo/pc-group.svg", alt: "Photocard di esempio" }], templates: [] },
   ],
-  // Giochi (spec §38)
+  // Games (spec §38)
   memory: [
     { id: "mm-nut-1", imageUrl: "/img/demo/mem-nut-1.svg", person: "nut", imageAlt: "Foto di esempio di Nut", imageAltEn: "Sample photo of Nut" },
     { id: "mm-nut-2", imageUrl: "/img/demo/mem-nut-2.svg", person: "nut", imageAlt: "Foto di esempio di Nut", imageAltEn: "Sample photo of Nut" },

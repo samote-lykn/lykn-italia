@@ -24,7 +24,7 @@ const autoTitle = kind === "concert"
   : t("event.titleFan", vars);
 const what = t(kind === "fanclub" ? "event.whatFan" : kind === "official" ? "event.whatOfficial" : "event.whatLive");
 const autoDesc = excerpt(t("event.desc", { ...vars, what, where: where ? ` (${where})` : "", text: ev.description || "" }));
-const path = `/eventi/${ev.slug}/`;
+const path = `/events/${ev.slug}/`;
 ---
 <Layout
   fullTitle={ev.seoTitle || autoTitle}
@@ -32,9 +32,9 @@ const path = `/eventi/${ev.slug}/`;
   image={ev.imageUrl}
   imageAlt={ev.imageAlt}
   path={path}
-  jsonLd={[musicEvent(ev, settings, lang), breadcrumbs([[t("nav.live"), "/eventi/"], [ev.title, path]], lang)]}
+  jsonLd={[musicEvent(ev, settings, lang), breadcrumbs([[t("nav.live"), "/events/"], [ev.title, path]], lang)]}
 >
-  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/eventi/"))}>{t("btn.allDates")}</a></nav>
+  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/events/"))}>{t("btn.allDates")}</a></nav>
   {ev.date < startOfToday() && <p class="badge-line">{t("event.over")}</p>}
   <TzPicker />
   <EventCard ev={Astro.props.ev} full headingLevel="h1" />

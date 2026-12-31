@@ -1,5 +1,5 @@
-// Pulsante fisso ↑ per tornare in cima alla pagina (R-V17-10).
-// Compare solo dopo che si è scesi un po' nella pagina.
+// Fixed ↑ button to go back to the top of the page (R-V17-10).
+// Shows only after scrolling down a little.
 const box = document.querySelector(".scroll-help");
 if (box) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

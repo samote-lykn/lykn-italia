@@ -1,143 +1,149 @@
-# LYKN Italia: fan site non ufficiale
+# LYKN Italia: unofficial fan site
 
-Le specifiche approvate sono in [SPECIFICHE.md](SPECIFICHE.md) (v1.2: SEO, stile "Shattered Storm", regole da fan site).
+The approved specifications are in [SPECIFICHE.md](SPECIFICHE.md) (in Italian). Code, comments, file names and commits are in English; only the texts people read are in Italian and English. In this file the names in **bold** are the labels you see on screen, so the panel ones are in Italian.
 
-Sito statico generato con **Astro** a partire dai dati di **Firebase Firestore**, pubblicato gratis su **GitHub Pages** da **GitHub Actions**. Il login admin usa Firebase Auth; le statistiche usano GoatCounter o Cloudflare.
+A static site built with **Astro** from the data in **Firebase Firestore**, published for free on **GitHub Pages** by **GitHub Actions**. The admin login uses Firebase Auth; statistics use GoatCounter or Cloudflare.
 
 ```
-Admin ──salva──► Firestore ──► GitHub Actions (Astro, ogni ora o "Pubblica ora") ──► GitHub Pages ──► Google, social, fan
+Admin ──saves──► Firestore ──► GitHub Actions (Astro, every hour or "Pubblica ora") ──► GitHub Pages ──► Google, social, fans
 ```
 
-## Provare il sito sul computer
+## Try the site on your computer
 
-Serve Node.js 22.23.4 o più recente (con nvm: `nvm install 22`).
+You need Node.js 22.23.4 or later (with nvm: `nvm install 22`).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Apri http://localhost:4321. Finché Firebase non è configurato, il sito usa i **dati di esempio** (modalità demo).
+Open http://localhost:4321. Until Firebase is set up, the site uses the **sample data** (demo mode).
 
 ---
 
-## Sezioni
+## Sections
 
-| Sezione | Indirizzo |
+| Section | Address |
 |---|---|
 | Home | `/` |
-| Date live, una pagina per concerto | `/eventi/`, `/eventi/2026-12-16-milano-circolo-arci/` |
-| Video | `/video/` |
-| Discografia, una pagina per uscita | `/musica/`, `/musica/primo-ep/` |
-| News | `/news/`, `/news/<titolo>/` |
-| Biografia, una pagina per membro | `/bio/`, `/bio/giulia/` |
-| Bacheca dei fan | `/fan/` |
-| La fanpage e canali ufficiali | `/contatti/` |
+| Live dates, one page per concert | `/events/`, `/events/2026-12-16-milano-circolo-arci/` |
+| Videos | `/video/` |
+| Discography, one page per release | `/music/`, `/music/primo-ep/` |
+| News | `/news/`, `/news/<title>/` |
+| Biography, one page per member | `/bio/`, `/bio/giulia/` |
+| Fan wall | `/fan/` |
+| The fan page and official channels | `/contacts/` |
+| Games | `/games/` |
+| LYKYOU's world | `/world/` |
 | Privacy | `/privacy/` |
-| Pannello admin (non indicizzato) | `/admin/` |
+| Admin panel (not indexed) | `/admin/` |
 
-Generati in automatico: `sitemap.xml`, `robots.txt`, pagina 404, `build.json` (serve alla pubblicazione oraria).
+Every page also exists in English under `/en/`. The old Italian addresses (`/eventi/`, `/musica/`, `/giochi/`, `/mondo/`, `/contatti/`, `calendario.ics`) still work: `src/lib/old-addresses.js` writes a page that sends people to the new one.
 
-## SEO già inclusa
-- Pagine HTML complete, leggibili da Google anche senza JavaScript.
-- Titolo e descrizione unici per ogni pagina, URL canonico; campi "Titolo SEO" e "Descrizione SEO" facoltativi nel pannello.
-- Anteprime social (Open Graph e Twitter Card) con l'immagine della pagina o la copertina del sito.
-- Dati strutturati schema.org: `MusicGroup`, `MusicEvent` (i concerti possono comparire nei risultati "eventi" di Google), `MusicAlbum` / `MusicRecording`, `BlogPosting`, `Person`, `BreadcrumbList`.
-- Indirizzi fissi: lo slug di una pagina non cambia se modifichi il titolo.
+Generated automatically: `sitemap.xml`, `robots.txt`, the 404 page, `build.json` (used by the hourly publication).
+
+## SEO already included
+- Complete HTML pages, readable by Google without JavaScript.
+- A unique title and description for each page, canonical URL; optional **Titolo SEO** and **Descrizione SEO** fields in the panel.
+- Social previews (Open Graph and Twitter Card) with the page's image or the site cover.
+- schema.org structured data: `MusicGroup`, `MusicEvent` (concerts can show up in Google's event results), `MusicAlbum` / `MusicRecording`, `BlogPosting`, `Person`, `BreadcrumbList`.
+- Fixed addresses: a page's slug does not change when you edit its title.
 
 ---
 
-## Setup (circa 30 minuti)
+## Setup (about 30 minutes)
 
 ### 1. Firebase
-1. https://console.firebase.google.com → **Aggiungi progetto** (piano Spark, gratuito, senza carta).
-2. **Firestore Database → Crea database** → modalità produzione → region `eur3` (Europa).
-3. **Authentication → Email/Password → Abilita**. Poi **Users → Aggiungi utente** con la tua email e password admin; copia l'**UID**.
-4. **Authentication → Settings → User actions**: togli **"Enable create (sign-up)"**, così nessun altro può creare account.
-5. **Impostazioni progetto → Le tue app → Web `</>`** → copia l'oggetto `firebaseConfig`.
-6. Copia [.env.example](.env.example) in un nuovo file `.env` (non va mai pubblicato: è già escluso da git) e compila `PUBLIC_FIREBASE_…` con i valori di `firebaseConfig` e `ADMIN_UID` con il tuo UID. In [site.config.mjs](site.config.mjs) controlla `bandName`, `siteUrl`, `base` e `githubRepo`.
-7. Lancia `npm run rules`: crea `firestore.deploy.rules` con il tuo UID al posto di `INSERISCI_UID_ADMIN`. Poi **Firestore → Regole** → incolla il contenuto di `firestore.deploy.rules` → **Pubblica** (oppure `firebase deploy --only firestore`).
-   Poi crea l'indice dei messaggi della bacheca (serve a caricarli 50 alla volta): **Firestore → Indici → Composito → Aggiungi**, raccolta `comments`, campi `target` crescente, `approved` crescente, `createdAt` decrescente. In alternativa `firebase deploy --only firestore` usa [firestore.indexes.json](firestore.indexes.json). Se manca, la console del browser mostra un link che crea l'indice con un clic.
-8. **Authentication → Settings → Domini autorizzati**: aggiungi il dominio del sito (es. `lyknitalia.it` o `UTENTE.github.io`).
+1. https://console.firebase.google.com → **Add project** (Spark plan, free, no card).
+2. **Firestore Database → Create database** → production mode → region `eur3` (Europe).
+3. **Authentication → Email/Password → Enable**. Then **Users → Add user** with your admin email and password; copy the **UID**.
+4. **Authentication → Settings → User actions**: untick **"Enable create (sign-up)"**, so nobody else can create accounts.
+5. **Project settings → Your apps → Web `</>`** → copy the `firebaseConfig` object.
+6. Copy [.env.example](.env.example) to a new `.env` file (never publish it: git already ignores it) and fill `PUBLIC_FIREBASE_…` with the `firebaseConfig` values and `ADMIN_UID` with your UID. In [site.config.mjs](site.config.mjs) check `bandName`, `siteUrl`, `base` and `githubRepo`.
+7. Run `npm run rules`: it writes `firestore.deploy.rules` with your UID in place of `INSERT_ADMIN_UID`. Then **Firestore → Rules** → paste the content of `firestore.deploy.rules` → **Publish** (or `firebase deploy --only firestore`).
+   Then create the index for the wall messages (it loads them 50 at a time): **Firestore → Indexes → Composite → Add**, collection `comments`, fields `target` ascending, `approved` ascending, `createdAt` descending. Alternatively `firebase deploy --only firestore` uses [firestore.indexes.json](firestore.indexes.json). If it is missing, the browser console shows a link that creates the index in one click.
+8. **Authentication → Settings → Authorized domains**: add the site's domain (e.g. `lyknitalia.it` or `USER.github.io`).
 
-La `apiKey` di Firebase non è segreta (finisce comunque nel codice del browser): a proteggere i dati sono le regole del punto 7. Per la pubblicazione su GitHub, metti le sei variabili `PUBLIC_FIREBASE_…` in **Settings → Secrets and variables → Actions → Variables**; `ADMIN_UID` serve solo sul computer.
+The Firebase `apiKey` is not secret (it ends up in the browser code anyway): the rules of step 7 protect the data. To publish on GitHub, put the six `PUBLIC_FIREBASE_…` variables in **Settings → Secrets and variables → Actions → Variables**; `ADMIN_UID` is only needed on your computer.
 
-### 2. GitHub (repository pubblico)
-1. Crea un repository **pubblico** su GitHub (es. `lykn-italia`) e carica questa cartella:
+### 2. GitHub (public repository)
+1. Create a **public** repository on GitHub (e.g. `lykn-italia`) and upload this folder:
    ```bash
-   git init && git add . && git commit -m "Sito band" && git branch -M main
-   git remote add origin https://github.com/UTENTE/lykn-italia.git && git push -u origin main
+   git init && git add . && git commit -m "Band site" && git branch -M main
+   git remote add origin https://github.com/USER/lykn-italia.git && git push -u origin main
    ```
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Il workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) parte da solo e pubblica il sito in circa 2 minuti.
+3. The workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) starts by itself and publishes the site in about 2 minutes.
 
-Senza dominio personalizzato imposta in `site.config.mjs`: `siteUrl: "https://UTENTE.github.io"` e `base: "/lykn-italia/"`.
+Without a custom domain set in `site.config.mjs`: `siteUrl: "https://USER.github.io"` and `base: "/lykn-italia/"`.
 
-### 3. Dominio personalizzato (consigliato per la SEO)
-1. Compra il dominio (es. `lyknitalia.it`, circa 10 €/anno) da un registrar qualsiasi.
-2. Nei DNS del dominio aggiungi i 4 record `A` di GitHub Pages (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) e un `CNAME` `www` → `UTENTE.github.io`.
+### 3. Custom domain (recommended for SEO)
+1. Buy the domain (e.g. `lyknitalia.it`, about €10 a year) from any registrar.
+2. In the domain's DNS add the 4 GitHub Pages `A` records (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a `www` `CNAME` → `USER.github.io`.
 3. GitHub: **Settings → Pages → Custom domain** → `lyknitalia.it` → **Enforce HTTPS**.
-4. In `site.config.mjs`: `siteUrl: "https://lyknitalia.it"`, `base: "/"`, poi `git push`.
+4. In `site.config.mjs`: `siteUrl: "https://lyknitalia.it"`, `base: "/"`, then `git push`.
 
 ### 4. Google Search Console
-1. https://search.google.com/search-console → **Aggiungi proprietà → Dominio** → verifica con il record TXT nei DNS.
-2. **Sitemap** → invia `https://lyknitalia.it/sitemap.xml`.
-3. Controlla una pagina evento con il **Rich Results Test** di Google: deve riconoscere "Evento".
-4. Facoltativo: crea la scheda **Google Business Profile** e metti il link al sito in tutti i profili social e su Spotify for Artists.
+1. https://search.google.com/search-console → **Add property → Domain** → verify it with the TXT record in the DNS.
+2. **Sitemaps** → submit `https://lyknitalia.it/sitemap.xml`.
+3. Check an event page with Google's **Rich Results Test**: it must recognise "Event".
+4. Optional: create a **Google Business Profile** and link the site from every social profile and from Spotify for Artists.
 
-### 5. Statistiche (gratis, senza cookie)
-- **GoatCounter**: account su https://www.goatcounter.com, poi in `site.config.mjs` → `analytics: { provider: "goatcounter", id: "lyknitalia" }`.
-  Per vedere le visite nella **Dashboard** del pannello: su GoatCounter apri **Settings** → spunta **"Allow adding visitor counts on your website"** → **Save**. Rende pubblici solo i numeri delle visite (nessun dato personale) e non servono chiavi segrete. Il pannello mostra il totale e, se GoatCounter li fornisce, gli ultimi 7 e 30 giorni, con il link alla statistica completa.
-- **Cloudflare Web Analytics**: copia il token → `analytics: { provider: "cloudflare", id: "TOKEN" }`.
+### 5. Statistics (free, no cookies)
+- **GoatCounter**: account on https://www.goatcounter.com, then in `site.config.mjs` → `analytics: { provider: "goatcounter", id: "lyknitalia" }`.
+  To see the visits in the panel's **Dashboard**: in GoatCounter open **Settings** → tick **"Allow adding visitor counts on your website"** → **Save**. It makes public only the visit counts (no personal data) and needs no secret keys. The panel shows the total and, if GoatCounter provides them, the last 7 and 30 days, with a link to the full statistics.
+- **Cloudflare Web Analytics**: copy the token → `analytics: { provider: "cloudflare", id: "TOKEN" }`.
 
 ---
 
-## Uso quotidiano: il pannello `/admin/`
-- **Menu**: in alto c'è il nome della sezione in cui sei; il pulsante ☰ apre il menu a tutto schermo (Dashboard · Contenuti · Fan · Sito, poi "Vai al sito" ed "Esci"). Si chiude con ×, Esc o scegliendo una voce. Accanto a "Messaggi" c'è il numero di quelli da approvare. Ricaricando la pagina resti nella sezione in cui eri.
-- **Pulsanti a icona**: passa il mouse su un pulsante per leggerne il nome. **Ogni azione chiede conferma** (✓ conferma, × annulla).
-- **Dashboard**: si apre dopo il login. In alto le cose "Da fare" (eventi del mese mancanti, messaggi da approvare, modifiche non ancora online), sotto la panoramica (prossimo evento, visite, messaggi della settimana, contenuti senza inglese).
-- **Filtri**: ogni lista ha i suoi filtri, con il conteggio ("12 di 40") e il pulsante per azzerarli. Su telefono si aprono con il pulsante a imbuto.
-- **Modifica**: "Modifica" e "+" aprono un riquadro a destra (a tutto schermo su telefono e iPad verticale), con Salva e Annulla sempre in fondo.
-- **Eventi**: vista a **lista** o a **calendario** (il pannello ricorda l'ultima). Nel calendario clicchi un evento per modificarlo o un giorno vuoto per crearne uno in quella data; su telefono tocchi un giorno e sotto compare la sua lista. Scegli tipologia, persone presenti e paese; i biglietti vanno solo ai rivenditori ufficiali.
-- **Eventi, orari e fusi**: scrivi l'ora come te la passano e scegli il fuso (Bangkok o Roma, oppure un altro). Sotto il campo vedi subito la conversione. Sul sito ognuno sceglie in che fuso vedere gli orari ("🕑 Orari in").
-- **Eventi da Excel**: in Eventi → pulsante "Importa da Excel" scarichi il modello, lo compili e lo ricarichi (anche trascinandolo). Prima di salvare vedi il controllo di ogni riga; se un evento c'è già (stesso giorno, stesse persone, titolo simile o ancora "da annunciare") scegli se sovrascriverlo, aggiungerlo come nuovo o saltarlo, e le celle vuote non cancellano niente.
-- **Video**: card con anteprima, piattaforma e "Persone presenti" (si vedono anche sul sito sotto il titolo).
-- **Discografia, News, Biografia**: liste compatte. Ogni elemento ha campi facoltativi per immagine, testo alternativo e SEO. In Biografia, per ogni membro scegli il colore della carta e i suoi profili **X, Instagram e TikTok**.
-- **Messaggi**: card con nome → destinatario, paese, dove e quando. Approva, nascondi (resta salvato ma sparisce dal sito) o elimina. I messaggi approvati compaiono **subito** sul sito e il paese conta nella cartina dei fan. Se i numeri della cartina sembrano sbagliati usa il pulsante "Ricalcola".
-- **Imp. messaggi**: l'elenco della tendina "A" di LYKYOU Messages (LYKN e i membri). Puoi aggiungere, rinominare, riordinare, cambiare colore o nascondere: vale subito, senza pubblicare. Il pannello crea l'elenco di partenza al primo accesso.
-- **Impostazioni**: slogan, email e social della fanpage, e i **canali ufficiali** della band. Tutti i social si cambiano dal pannello e vanno online con "Pubblica"; gli indirizzi in `site.config.mjs` servono solo come partenza.
-- **Inglese**: il sito è in italiano e inglese (`/en/`). Ogni contenuto ha campi facoltativi con la bandierina 🇬🇧: se li lasci vuoti, la pagina inglese mostra il testo italiano con la nota "Available in Italian only". I testi fissi del sito stanno in `src/lib/i18n.js`.
+## Daily use: the `/admin/` panel
+- **Menu**: the top bar shows the section you are in; the ☰ button opens the full-screen menu (Dashboard · Contenuti · Fan · Sito, then **Vai al sito** and **Esci**). Close it with ×, Esc or by picking an item. Next to **Messaggi** is the number waiting for approval. Reloading keeps you in the same section.
+- **Icon buttons**: hover a button to read its name. **Every action asks for confirmation** (✓ confirms, × cancels).
+- **Dashboard**: opens after login. At the top the **Da fare** list (events missing this month, messages to approve, changes not online yet), below it the overview (next event, visits, messages of the week, content without English).
+- **Filters**: each list has its own, with the count ("12 di 40") and a button to clear them. On a phone the funnel button opens them.
+- **Editing**: **Modifica** and **+** open a panel on the right (full screen on phones and portrait iPads), with **Salva** and **Annulla** always at the bottom.
+- **Eventi**: **list** or **calendar** view (the panel remembers the last one). In the calendar click an event to edit it or an empty day to create one on that date; on a phone tap a day and its list appears below. Pick type, people taking part and country; tickets only link to official sellers.
+- **Event times and time zones**: write the time as you got it and pick the zone (Bangkok, Rome or another). The conversion shows right below the field. On the site everyone picks the zone they want to see ("🕑 Orari in").
+- **Events from Excel**: in Eventi the **Importa da Excel** button lets you download the template, fill it in and upload it (dragging works too). Before saving you see each row checked; if an event is already there (same day, same people, similar title or still to be announced) choose whether to overwrite it, add it as new or skip it. Empty cells never delete anything.
+- **Video**: cards with preview, platform and **Persone presenti** (also shown on the site under the title).
+- **Discografia, News, Biografia**: compact lists. Each item has optional fields for image, alternative text and SEO. In Biografia pick each member's card colour and their **X, Instagram and TikTok** profiles.
+- **Messaggi**: cards with name → recipient, country, where and when. Approve, hide (kept, but gone from the site) or delete. Approved messages appear on the site **at once** and their country counts in the fan map. If the map's numbers look wrong use the **Ricalcola** button.
+- **Imp. messaggi**: the list in the "A" menu of LYKYOU Messages (LYKN and the members). You can add, rename, reorder, recolour or hide: it applies at once, without publishing. The panel creates the starting list on first access.
+- **Impostazioni**: motto, email and social profiles of the fan page, and the band's **official channels**. All of them change from the panel and go online with **Pubblica**; the addresses in `site.config.mjs` are only a starting point.
+- **English**: the site is in Italian and English (`/en/`). Each content has optional fields with the 🇬🇧 flag: if you leave them empty, the English page shows the Italian text with the note "Available in Italian only". The site's fixed texts are in `src/lib/i18n.js`.
 
-**Quando vanno online le modifiche?** I messaggi approvati subito. Tutto il resto **entro un'ora**: ogni ora GitHub controlla se hai salvato qualcosa e, solo in quel caso, rigenera il sito. Per pubblicare subito premi **Pubblica ora** nel pannello: si apre GitHub, premi **Run workflow** e in circa 2 minuti il sito è aggiornato.
+**When do changes go online?** Approved messages at once. Everything else **within an hour**: every hour GitHub checks whether you saved something and only then rebuilds the site. To publish at once press **Pubblica ora** in the panel: GitHub opens, press **Run workflow** and the site is updated in about 2 minutes.
 
-**Immagini**: si inseriscono come URL (Firebase Storage oggi è a pagamento). Mettile in `public/img/` del repository (comprimile prima, es. con squoosh.app) e usa `/img/nome.jpg`, oppure usa Cloudinary (piano gratuito).
+**Images** are given as URLs (Firebase Storage is paid today). Put them in the repository's `public/img/` (compress them first, e.g. with squoosh.app) and use `/img/name.jpg`, or use Cloudinary (free plan).
 
-## Limiti gratuiti
-- Firestore: 50.000 letture e 20.000 scritture al giorno. Con le pagine statiche il sito legge Firestore solo per i commenti.
-- GitHub Actions: illimitato con repository pubblico. GitHub Pages: 100 GB di traffico al mese.
-- GoatCounter: circa 100.000 visite al mese.
+## Free limits
+- Firestore: 50,000 reads and 20,000 writes a day. With static pages the site reads Firestore only for comments.
+- GitHub Actions: unlimited with a public repository. GitHub Pages: 100 GB of traffic a month.
+- GoatCounter: about 100,000 visits a month.
 
-## Struttura dei file
+## File structure
 ```
-site.config.mjs          ← l'unico file da configurare
-SPECIFICHE.md            specifiche approvate
-src/pages/               una pagina per ogni sezione (+ sitemap, robots, build.json)
-src/components/          blocchi riutilizzati: evento, video, uscita, commenti…
-src/layouts/Layout.astro <head> con SEO, menu e footer
-src/lib/data.js          lettura dei dati da Firestore durante la build
-src/lib/seo.js           dati strutturati schema.org
-src/lib/demo.js          dati di esempio
-src/scripts/site.js      commenti, "Ci sarò!", player su consenso, menu
-src/scripts/admin.js     pannello admin (sezioni e campi in SECTIONS)
-src/styles/global.css    stile chiaro "Il diario" (colori in :root)
-src/scripts/home.js          home nel browser: biglietto, mascotte, settimana
-src/lib/home.js              biglietto, settimana e prossime date della home (build e browser)
-src/scripts/visita.js        stelle sugli eventi aggiunti dopo l'ultima visita
-src/scripts/effetti.js       cambio di testo e "riduci animazioni"
-src/vendor/                  codice di altri, con le licenze
-design/                  tavola del concept e le 3 varianti del vetro
-firestore.rules          sicurezza del database
-firestore.indexes.json   indice per il mosaico dei messaggi
-.github/workflows/       pubblicazione automatica
-scripts/needs-build.mjs  controlla se ci sono novità da pubblicare
+site.config.mjs              ← the only file to configure
+SPECIFICHE.md                approved specifications (in Italian)
+src/pages/                   one page per section (+ sitemap, robots, build.json)
+src/components/              reusable blocks: event, video, release, comments…
+src/layouts/Layout.astro     <head> with SEO, menu and footer
+src/lib/data.js              reads the data from Firestore during the build
+src/lib/seo.js               schema.org structured data
+src/lib/demo.js              sample data
+src/lib/home.js              ticket, week and next dates of the home (build and browser)
+src/lib/old-addresses.js     sends the old Italian addresses to the new ones
+src/scripts/site.js          comments, "Ci sarò!", players on consent, menu
+src/scripts/admin.js         admin panel (sections and fields in SECTIONS)
+src/scripts/home.js          home in the browser: ticket, mascot, week
+src/scripts/visit.js         stars on the events added since the last visit
+src/scripts/effects.js       text swap and "reduce motion"
+src/scripts/world.js, world/ LYKYOU's 3D world
+src/styles/global.css        light "diary" style (colours in :root)
+src/vendor/                  other people's code, with the licences
+design/                      concept boards and the sources of the drawings
+firestore.rules              database security
+firestore.indexes.json       index for the message wall
+.github/workflows/           automatic publication
+scripts/needs-build.mjs      checks whether there is anything new to publish
 ```

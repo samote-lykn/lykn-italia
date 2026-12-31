@@ -1,5 +1,5 @@
-// Usato da GitHub Actions ogni ora: stampa build=true solo se in Firestore c'è qualcosa
-// di più recente dell'ultima pubblicazione (settings/meta.updatedAt vs build.json online).
+// Run by GitHub Actions every hour: prints build=true only if Firestore has something
+// more recent than the last publication (settings/meta.updatedAt vs the online build.json).
 import { appendFileSync } from "node:fs";
 import { CONFIG, DEMO_MODE } from "../site.config.mjs";
 import { appCheckHeaders } from "../src/lib/appcheck-rest.js";
@@ -14,7 +14,7 @@ async function decide() {
     const live = await (await fetch(new URL(CONFIG.base + "build.json", CONFIG.siteUrl), { cache: "no-store" })).json();
     return !live.updatedAt || new Date(updatedAt) > new Date(live.updatedAt);
   } catch (err) {
-    console.log("Controllo non riuscito, rigenero per sicurezza:", err.message);
+    console.log("Check failed, building again to be safe:", err.message);
     return true;
   }
 }

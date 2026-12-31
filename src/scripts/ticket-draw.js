@@ -1,31 +1,31 @@
-// Disegno del ticket ricordo su canvas (spec §49). Misure in unità su 1600 di larghezza: il file finale è 1,5 volte tanto.
-import cornice from "../assets/doodle/cornice-forte.webp?url";
-import grana from "../assets/doodle/grana.webp?url";
-import testa from "../assets/doodle/lykyou-testa.webp?url";
-import canta from "../assets/doodle/lykyou-testa-canta.webp?url";
-import occhi from "../assets/doodle/lykyou-occhi.webp?url";
-import pupille from "../assets/doodle/lykyou-pupille.webp?url";
-import palpebre from "../assets/doodle/lykyou-palpebre.webp?url";
-import chiusi from "../assets/doodle/lykyou-chiusi.webp?url";
-import zampe from "../assets/doodle/lykyou-zampe.webp?url";
+// Drawing of the keepsake ticket on canvas (spec §49). Measures in units over a width of 1600: the final file is 1.5 times that.
+import frame from "../assets/doodle/frame-strong.webp?url";
+import grain from "../assets/doodle/grain.webp?url";
+import head from "../assets/doodle/lykyou-head.webp?url";
+import singing from "../assets/doodle/lykyou-head-singing.webp?url";
+import eyes from "../assets/doodle/lykyou-eyes.webp?url";
+import pupils from "../assets/doodle/lykyou-pupils.webp?url";
+import lids from "../assets/doodle/lykyou-lids.webp?url";
+import shut from "../assets/doodle/lykyou-shut.webp?url";
+import paws from "../assets/doodle/lykyou-paws.webp?url";
 
 export const SCALE = 1.5;
-const BLU = "#17305c", CIELO = "#d3edff";
-const W = 1600, X = 60, TW = 1480, NX = X + TW - 392.5; // NX: linea tratteggiata tra ticket e talloncino
-const SOPRA = 288; // spazio per LYKYOU
+const NAVY = "#17305c", SKY = "#d3edff";
+const W = 1600, X = 60, TW = 1480, NX = X + TW - 392.5; // NX: dashed line between ticket and stub
+const ABOVE = 288; // room for LYKYOU
 const F = (weight, size) => `${weight} ${size}px ${weight === 700 ? 'Mali, "Comic Sans MS", cursive' : "Mitr, system-ui, sans-serif"}`;
 
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
-/** Immagini del ticket. */
+/** Ticket images. */
 export async function loadArt(logo) {
-  const src = { cornice, grana, testa, canta, occhi, pupille, palpebre, chiusi, zampe, logo };
+  const src = { frame, grain, head, singing, eyes, pupils, lids, shut, paws, logo };
   return Object.fromEntries(await Promise.all(Object.entries(src).map(async ([k, s]) => [k, await load(s)])));
 }
-/** Font per questi testi: solo gli alfabeti che servono (il thailandese pesa). */
+/** Fonts for these texts: only the alphabets needed (Thai is heavy). */
 export const loadFonts = (text) => Promise.all([700, 400, 300].map((w) => document.fonts.load(F(w, 40), text)));
 
-const parti = (s, granularity) => (Intl.Segmenter ? [...new Intl.Segmenter("th", { granularity }).segment(s)].map((x) => x.segment) : [...s]);
-/** A capo: tra le parole; una parola troppo lunga (il thailandese non ha spazi) si divide dove si può. */
+const boot = (s, granularity) => (Intl.Segmenter ? [...new Intl.Segmenter("th", { granularity }).segment(s)].map((x) => x.segment) : [...s]);
+/** Line breaks: between words; a word that is too long (Thai has no spaces) is split where possible. */
 function wrap(c, text, max) {
   const lines = [];
   let line = "";
@@ -38,9 +38,9 @@ function wrap(c, text, max) {
     if (add(word, " ")) continue;
     if (c.measureText(word).width <= max) { lines.push(line); line = word; continue; }
     let sep = " ";
-    // una parentesi o virgolette aperte restano con quello che segue
-    const pezzi = parti(word, "word").reduce((a, b) => (/^[(["“«]$/.test(a.at(-1) || "") ? [...a.slice(0, -1), a.at(-1) + b] : [...a, b]), []);
-    for (const bit of pezzi.flatMap((b) => (c.measureText(b).width > max ? parti(b, "grapheme") : [b]))) {
+    // an open bracket or quote stays with what follows
+    const pieces = boot(word, "word").reduce((a, b) => (/^[(["“«]$/.test(a.at(-1) || "") ? [...a.slice(0, -1), a.at(-1) + b] : [...a, b]), []);
+    for (const bit of pieces.flatMap((b) => (c.measureText(b).width > max ? boot(b, "grapheme") : [b]))) {
       if (!add(bit, sep)) { if (line) lines.push(line); line = bit; }
       sep = "";
     }
@@ -48,18 +48,18 @@ function wrap(c, text, max) {
   if (line) lines.push(line);
   return lines;
 }
-/** Righe di lunghezza simile, senza aumentarne il numero. */
+/** Lines of similar length, without adding any. */
 function balance(c, text, max) {
   const n = wrap(c, text, max).length;
   if (n < 2) return wrap(c, text, max);
-  // non più stretto della parola più lunga che ci sta, altrimenti la spezzerebbe
+  // no narrower than the longest word that fits, otherwise it would break it
   let lo = Math.max(max / 2, ...text.split(/\s+/).map((s) => c.measureText(s).width).filter((w) => w <= max)), hi = max;
   while (hi - lo > 4) { const mid = (lo + hi) / 2; if (wrap(c, text, mid).length <= n) hi = mid; else lo = mid; }
   return wrap(c, text, Math.ceil(hi));
 }
 const thai = (s) => /[\u0E00-\u0E7F]/.test(s);
 
-/** Impaginazione: non dipende da nome, colore e LYKYOU, così l'anteprima non cambia altezza. */
+/** Layout: doesn't depend on name, colour and LYKYOU, so the preview doesn't change height. */
 function layout(c, ev) {
   const left = X + 61, avail = NX - 58 - left;
   let title;
@@ -72,7 +72,7 @@ function layout(c, ev) {
   let vSize = 40;
   for (; ; vSize -= 4) {
     for (const k of cols) { c.font = F(700, vSize); k.nat = Math.max(...[k.value].map((s) => c.measureText(s).width)); c.font = F(300, 26); k.nat = Math.max(k.nat, c.measureText(k.note || "").width, 90) + 1; }
-    // chi chiede meno della sua parte prende quello che gli serve, gli altri si dividono il resto
+    // whoever asks for less than their share gets what they need, the others split the rest
     let free = room, todo = [...cols];
     for (let again = true; again && todo.length;) {
       again = false;
@@ -87,52 +87,52 @@ function layout(c, ev) {
   return { left, title, cols, gap, vSize, vLh, rowH, H };
 }
 
-/** Altezza totale in unità, con LYKYOU sopra. */
+/** Total height in units, with LYKYOU on top. */
 export const FULL_W = W;
-export function fullHeight(ev) { return SOPRA + layout(document.createElement("canvas").getContext("2d"), ev).H + 110; }
+export function fullHeight(ev) { return ABOVE + layout(document.createElement("canvas").getContext("2d"), ev).H + 110; }
 
 /**
  * ev: { title, kind, day, month, cols: [{ label, value, note }], warn, credits, owner, site }
- * scale: 1,5 per il file; l'anteprima usa la misura vera sullo schermo, così resta nitida
- * opt: { name, color, lupo: "" | "dorme" | "chiuso" | "aperto" }
+ * scale: 1.5 for the file; the preview uses the real size on screen, so it stays sharp
+ * opt: { name, color, wolf: "" | "asleep" | "closed" | "open" }
  */
-export function drawTicket(canvas, ev, art, { name, color, lupo }, scale = SCALE) {
+export function drawTicket(canvas, ev, art, { name, color, wolf }, scale = SCALE) {
   const c = canvas.getContext("2d");
-  const L = layout(c, ev), H = L.H, Y = lupo ? SOPRA : 60, B = Y + H;
+  const L = layout(c, ev), H = L.H, Y = wolf ? ABOVE : 60, B = Y + H;
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round((B + 110) * scale);
   c.setTransform(scale, 0, 0, scale, 0, 0);
   c.imageSmoothingQuality = "high";
-  c.fillStyle = CIELO;
+  c.fillStyle = SKY;
   c.fillRect(0, 0, W, B + 110);
 
   const text = (s, x, top, weight, size, lh = size * 1.4, align = "left") => {
-    c.font = F(weight, size); c.textAlign = align; c.fillStyle = BLU; c.textBaseline = "alphabetic";
+    c.font = F(weight, size); c.textAlign = align; c.fillStyle = NAVY; c.textBaseline = "alphabetic";
     c.fillText(s, x, top + lh / 2 + size * 0.35);
     return top + lh;
   };
   const holes = (p) => { for (const y of [Y, B]) { p.moveTo(NX + 30, y); p.arc(NX, y, 30, 0, Math.PI * 2); } };
 
-  // carta: rettangolo tondo meno i due semicerchi, che sono ritagli veri (R-TCK-13)
+  // paper: rounded rectangle minus the two half circles, which are real cut-outs (R-TCK-13)
   c.save();
-  const carta = new Path2D(); carta.rect(X - 10, Y - 10, TW + 20, H + 20); holes(carta);
-  c.clip(carta, "evenodd");
-  const tondo = new Path2D(), r = 34;
-  tondo.moveTo(X + r, Y);
-  tondo.arcTo(X + TW, Y, X + TW, B, r); tondo.arcTo(X + TW, B, X, B, r); tondo.arcTo(X, B, X, Y, r); tondo.arcTo(X, Y, X + TW, Y, r);
-  tondo.closePath();
+  const paper = new Path2D(); paper.rect(X - 10, Y - 10, TW + 20, H + 20); holes(paper);
+  c.clip(paper, "evenodd");
+  const round = new Path2D(), r = 34;
+  round.moveTo(X + r, Y);
+  round.arcTo(X + TW, Y, X + TW, B, r); round.arcTo(X + TW, B, X, B, r); round.arcTo(X, B, X, Y, r); round.arcTo(X, Y, X + TW, Y, r);
+  round.closePath();
   c.save();
-  c.clip(tondo);
+  c.clip(round);
   c.fillStyle = color; c.fillRect(X, Y, TW, H);
   c.globalCompositeOperation = "screen";
-  for (let y = Y; y < B; y += 900) for (let x = X; x < X + TW; x += 900) c.drawImage(art.grana, x, y, 900, 900);
+  for (let y = Y; y < B; y += 900) for (let x = X; x < X + TW; x += 900) c.drawImage(art.grain, x, y, 900, 900);
   c.restore();
-  // cornice a matita: angoli interi, lati allungati
-  const S = 60, I = art.cornice.naturalWidth, M = I - S * 2, x0 = X - 6, y0 = Y - 6, w = TW + 12, h = H + 12;
+  // pencil frame: whole corners, stretched sides
+  const S = 60, I = art.frame.naturalWidth, M = I - S * 2, x0 = X - 6, y0 = Y - 6, w = TW + 12, h = H + 12;
   const xs = [[0, S, x0, S], [S, M, x0 + S, w - S * 2], [I - S, S, x0 + w - S, S]], ys = [[0, S, y0, S], [S, M, y0 + S, h - S * 2], [I - S, S, y0 + h - S, S]];
-  xs.forEach(([sx, sw, dx, dw], i) => ys.forEach(([sy, sh, dy, dh], j) => { if (i !== 1 || j !== 1) c.drawImage(art.cornice, sx, sy, sw, sh, dx, dy, dw, dh); }));
+  xs.forEach(([sx, sw, dx, dw], i) => ys.forEach(([sy, sh, dy, dh], j) => { if (i !== 1 || j !== 1) c.drawImage(art.frame, sx, sy, sw, sh, dx, dy, dw, dh); }));
   c.restore();
-  c.strokeStyle = BLU; c.lineWidth = 5; c.lineCap = "round";
+  c.strokeStyle = NAVY; c.lineWidth = 5; c.lineCap = "round";
   c.beginPath(); c.arc(NX, Y, 31, 0, Math.PI); c.stroke();
   c.beginPath(); c.arc(NX, B, 31, Math.PI, Math.PI * 2); c.stroke();
   c.lineCap = "butt"; c.setLineDash([12, 8]);
@@ -151,7 +151,7 @@ export function drawTicket(canvas, ev, art, { name, color, lupo }, scale = SCALE
     x += k.w + L.gap;
   }
 
-  // talloncino
+  // stub
   const sx = NX + 42, sw = X + TW - 45 - sx;
   y = text(ev.day, sx, Y + 57, 700, 150, 143);
   y = text(ev.month, sx, y, 700, 44, 46) + 32;
@@ -161,23 +161,23 @@ export function drawTicket(canvas, ev, art, { name, color, lupo }, scale = SCALE
   c.drawImage(art.logo, sx, B - 49 - 74, 74, 74);
   text(ev.site, sx + 88, B - 49 - 74, 700, 30, 74);
 
-  // sotto il ticket
+  // below the ticket
   text(ev.credits, X + 8, B + 22, 300, 23, 32);
   text(ev.warn, X + TW - 8, B + 22, 300, 23, 32, "right");
 
-  if (lupo) {
-    const lw = 350, lh = (lw * 712) / 900, lx = 1172, aperto = lupo === "aperto", ly = Y - 254 + (aperto ? 3 : 0);
+  if (wolf) {
+    const lw = 350, lh = (lw * 712) / 900, lx = 1172, opened = wolf === "opened", ly = Y - 254 + (opened ? 3 : 0);
     const put = (img, dy = 0) => c.drawImage(img, lx, ly + dy, lw, lh);
     c.save();
     c.beginPath(); c.rect(lx - 20, ly - 60, lw + 40, lh * 0.907 + 60); c.clip();
-    put(aperto ? art.canta : art.testa);
-    if (lupo === "dorme") put(art.chiusi);
-    else for (const i of [art.occhi, art.pupille, art.palpebre]) put(i, aperto ? -lh * 0.053 : 0);
+    put(opened ? art.singing : art.head);
+    if (wolf === "asleep") put(art.shut);
+    else for (const i of [art.eyes, art.pupils, art.lids]) put(i, opened ? -lh * 0.053 : 0);
     c.restore();
-    put(art.zampe);
+    put(art.paws);
   }
 }
-/** Nome: si rimpicciolisce senza spezzare le parole; solo se diventerebbe illeggibile una parola va su due righe (R-TCK-3). */
+/** Name: shrinks without breaking words; only if it would become unreadable does a word go on two lines (R-TCK-3). */
 function fitName(c, name, max) {
   const words = name.split(/\s+/);
   for (const [size, split] of [...[54, 50, 46, 42, 38, 34, 30].map((n) => [n, false]), ...[36, 32, 28, 24, 20, 16].map((n) => [n, true])]) {

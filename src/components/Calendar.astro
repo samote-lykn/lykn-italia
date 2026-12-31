@@ -1,6 +1,6 @@
 ---
-// Calendario del mese (spec §16.2, R-CAL-2, §42): a destra gli eventi del giorno toccato.
-// Il mese corrente è già nell'HTML (R-CAL-7); src/scripts/calendar.js lo aggiorna alla data vera e permette di cambiare mese.
+// Month calendar (spec §16.2, R-CAL-2, §42): on the right the events of the day tapped.
+// The current month is already in the HTML (R-CAL-7); src/scripts/calendar.js updates it to the real date and lets you change month.
 import { u } from "../lib/seo.js";
 import { dayKey, personColors } from "../lib/util.js";
 import { monthHtml, monthLabel, groupByDay, monthKey } from "../lib/calendar.js";
@@ -10,17 +10,17 @@ import { CONFIG } from "../../site.config.mjs";
 import { evTz } from "../lib/tz.js";
 import TzPicker from "./TzPicker.astro";
 interface Props { events: any[]; pages: any[]; title?: string; note?: string; home?: boolean }
-// title/note: per il calendario nelle pagine Bio (spec §25, R-BIO-4); in home il titolo è il mese
+// title/note: for the calendar in the Bio pages (spec §25, R-BIO-4); on the home page the title is the month
 const { events, pages, title, note, home = false } = Astro.props;
 const lang = langOf(Astro);
 const t = T(lang);
 const people = CONFIG.people || [];
 const colors = personColors(people, pages);
-// d: giorno nel fuso del luogo; nel browser calendar.js lo ricalcola nel fuso scelto (R-TZ-8, §30 R-NT-6)
+// d: day in the venue's time zone; in the browser calendar.js recomputes it in the chosen zone (R-TZ-8, §30 R-NT-6)
 const data = events.map((e) => ({ ...compact(L(e, lang), kindOf(e)), d: dayKey(e.date, evTz(e)) }));
 const today = dayKey(new Date());
 const [y, m] = today.split("-").map(Number);
-const base = u(lp(lang, "/eventi/"));
+const base = u(lp(lang, "/events/"));
 const byDay = groupByDay(data);
 const hasThisMonth = data.some((e) => e.d.startsWith(monthKey(y, m - 1)));
 const opts = { lang, people, colors };
@@ -29,7 +29,7 @@ const Month = title ? "p" : "h2";
 <section class="home-block" aria-labelledby="cal-title">
 {title && <h2 id="cal-title">{title}</h2>}
 {note && <p class="cal-note">{note}</p>}
-<div class="cal due" data-cal data-base={base}>
+<div class="cal split" data-cal data-base={base}>
   <div>
     <div class="cal-head">
       <Month class="cal-month" id={title ? undefined : "cal-title"} aria-live="polite">{monthLabel(y, m - 1, lang)}</Month>
@@ -49,7 +49,7 @@ const Month = title ? "p" : "h2";
   </div>
   <div>
     <TzPicker />
-    <div class="elenco" data-elenco aria-live="polite" hidden></div>
+    <div class="day-list" data-daylist aria-live="polite" hidden></div>
     {home && <p class="more"><a href={base}>{t("btn.allDates")}</a></p>}
   </div>
   <script type="application/json" data-cal-events set:html={JSON.stringify({ events: data, colors, people }).replace(/</g, "\\u003c")} />

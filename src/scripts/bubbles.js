@@ -1,5 +1,5 @@
-// Biglietti della home (spec §21, R-LY-18, §42): gli ultimi 3 messaggi approvati della bacheca.
-// Se non ci sono messaggi (o Firebase non risponde) resta solo l'invito.
+// Home notes (spec §21, R-LY-18, §42): the last 3 approved board messages.
+// If there are no messages (or Firebase doesn't answer) only the invitation stays.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
 import { T, pageLang } from "../lib/i18n.js";
@@ -14,7 +14,7 @@ if (box) {
     box.innerHTML = msgs.slice(0, 3).map((m) => `<li class="bub"><b>${esc(m.name || t("c.anon"))}</b>${esc(cut(m.text))}</li>`).join("");
     box.hidden = false;
   };
-  // si caricano solo quando il riquadro si avvicina allo schermo
+  // loaded only when the box gets near the screen
   const io = new IntersectionObserver(async (entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();

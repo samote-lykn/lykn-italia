@@ -1,6 +1,6 @@
 ---
-// Pagina 404 (spec §29.2): una sola per italiano e inglese (GitHub Pages ne serve una sola).
-// LYKYOU cancellato a metà (§45), frase in tutte e due le lingue, home e card delle sole sezioni accese (§28).
+// 404 page (spec §29.2): a single one for Italian and English (GitHub Pages serves only one).
+// LYKYOU half erased (§45), line in both languages, home and cards of the sections that are on (§28).
 import Layout from "../layouts/Layout.astro";
 import { u } from "../lib/seo.js";
 import { T, lp } from "../lib/i18n.js";
@@ -9,17 +9,17 @@ import { isOn } from "../lib/sections.js";
 import { ico } from "../lib/icons.js";
 const it = T("it"), en = T("en");
 const settings = await getSettings();
-// [sezione, percorso, chiave del nome, icona]
+// [section, path, name key, icon]
 const CARDS: [string, string, string, string][] = [
-  ["events", "/eventi/", "nav.live", "cal"],
+  ["events", "/events/", "nav.live", "cal"],
   ["board", "/fan/", "nav.board", "heart"],
   ["bio", "/bio/", "", "star"],
   ["video", "/video/", "nav.video", "play"],
-  ["music", "/musica/", "nav.music", "music"],
+  ["music", "/music/", "nav.music", "music"],
   ["cinema", "/cinema/", "nav.cinema", "film"],
   ["photocard", "/photocard/", "nav.photocard", "card"],
   ["news", "/news/", "nav.news", "news"],
-  ["fanpage", "/contatti/", "nav.fanpage", "users"],
+  ["fanpage", "/contacts/", "nav.fanpage", "users"],
 ];
 const cards = CARDS.filter(([k]) => isOn(settings, k));
 ---
@@ -38,7 +38,7 @@ const cards = CARDS.filter(([k]) => isOn(settings, k));
         <h2 id="nf-go">{it("nf.go")} <span lang="en" class="muted">· {en("nf.go")}</span></h2>
         <ul>
           {cards.map(([, h, k, i]) => (
-            <li><a class="scheda" href={u(h)}><Fragment set:html={ico(i)} /><span translate={k ? undefined : "no"}>{k ? it(k) : "LYKN"}</span></a></li>
+            <li><a class="panel" href={u(h)}><Fragment set:html={ico(i)} /><span translate={k ? undefined : "no"}>{k ? it(k) : "LYKN"}</span></a></li>
           ))}
         </ul>
       </nav>

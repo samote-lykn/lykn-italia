@@ -1,5 +1,5 @@
 ---
-// Pannello admin: pagina statica, tutta la logica è nel browser (src/scripts/admin.js).
+// Admin panel: static page, all the logic runs in the browser (src/scripts/admin.js).
 import "../styles/global.css";
 import "../styles/doodle.css";
 import "../styles/doodle-admin.css";
@@ -19,13 +19,13 @@ import { u } from "../lib/seo.js";
   <link rel="icon" href={u("/favicon-192.png")} type="image/png" sizes="192x192">
 </head>
 <body class="admin">
-  <!-- §32 R-AM-1: barra in alto come quella del sito; le voci le scrive admin.js dopo l'accesso -->
+  <!-- §32 R-AM-1: top bar like the site's; the entries are written by admin.js after sign-in -->
   <header class="top adm-top"><div class="top-in">
     <a class="logo" href="#dashboard" translate="no"><img class="logo-mark" src={u("/logo-italia.webp")} alt="" width="50" height="50">{CONFIG.siteName}<small>admin</small></a>
     <nav class="mainnav" id="adm-nav" aria-label="Sezioni del pannello"></nav>
     <span id="top-tools" class="top-tools"></span>
   </div></header>
-  <!-- §32 R-AM-2: su iPad verticale e telefono il menu è il dock in basso -->
+  <!-- §32 R-AM-2: on vertical iPad and phone the menu is the dock at the bottom -->
   <nav class="dock" id="adm-dock" aria-label="Sezioni principali del pannello" hidden></nav>
   <div id="adm-pops"></div>
   <main id="main"><h1 id="sec" class="adm-sec">Pannello admin</h1><div id="main-in"><p class="muted">Caricamento…</p></div></main>

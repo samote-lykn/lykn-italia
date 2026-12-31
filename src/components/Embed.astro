@@ -1,5 +1,5 @@
 ---
-// Player esterno: in HTML c'è solo il riquadro di consenso; il JS lo sostituisce con l'iframe (R-PRIV-2).
+// External player: the HTML holds only the consent box; the JS replaces it with the iframe (R-PRIV-2).
 import { embedFor, platformOf } from "../lib/util.js";
 import { u } from "../lib/seo.js";
 import { langOf, lp, T } from "../lib/i18n.js";
@@ -10,7 +10,7 @@ const t = T(lang);
 const e = embedFor(url);
 const NAMES: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", spotify: "Spotify" };
 const name = e ? NAMES[e.platform] : platformOf(url);
-// link che non si può incorporare: si mostra il nome del sito (es. "example.com") invece di "Link"
+// link that can't be embedded: shows the site name (e.g. "example.com") instead of "Link"
 const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
 const cls = ["embed", "consent", e?.vertical && "vertical", e?.audio && "audio", e?.tall && "tall"].filter(Boolean).join(" ");
 ---

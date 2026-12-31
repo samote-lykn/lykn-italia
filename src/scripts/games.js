@@ -1,5 +1,5 @@
-// Giochi per LYKYOU (spec §38): Memory, Quiz LYKN, Che membro sei?, Collega la foto concept.
-// Tutto nel browser (R-GAME-3): nessun dato inviato, il record personale resta in localStorage ("games").
+// Games for LYKYOU (spec §38): Memory, LYKN Quiz, Which member are you?, Match the concept photo.
+// All in the browser (R-GAME-3): no data sent, the personal best stays in localStorage ("games").
 import { T, pageLang } from "../lib/i18n.js";
 
 const lang = pageLang();
@@ -12,10 +12,10 @@ const uniq = (a) => [...new Set(a)];
 const mmss = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---- record personale (R-GAME-3) ----
+// ---- personal best (R-GAME-3) ----
 const BEST = "games";
 const bests = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch { return {}; } };
-/** Salva se migliore. better(a, b) = true se a batte b. Restituisce true se è un nuovo record. */
+/** Saves if better. better(a, b) = true if a beats b. Returns true if it's a new best. */
 function saveBest(key, value, better) {
   const all = bests();
   if (all[key] !== undefined && !better(value, all[key])) return false;
@@ -27,7 +27,7 @@ function saveBest(key, value, better) {
 let D, stage, body, live, titleEl, cleanup = () => {};
 const say = (msg) => { live.textContent = ""; setTimeout(() => (live.textContent = msg), 30); };
 
-// ---- condivisione (R-GAME-4) ----
+// ---- sharing (R-GAME-4) ----
 async function share(text, btn) {
   const url = location.href;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
@@ -36,7 +36,7 @@ async function share(text, btn) {
   try { await navigator.clipboard.writeText(`${text} ${url}`); } catch {}
   btn.insertAdjacentHTML("afterend", `<span class="muted game-copied" role="status">${esc(t("g.copied"))}</span>`);
 }
-/** Schermata finale comune: titolo, riga, record, Gioca ancora, Condividi. */
+/** Shared final screen: title, line, best, Play again, Share. */
 function finish({ head, line = "", isBest, shareText, again, extra = "" }) {
   body.innerHTML = `<div class="game-end">
     <p class="game-big">${esc(head)}</p>${line ? `<p>${esc(line)}</p>` : ""}${isBest ? `<p class="game-newbest">${esc(t("g.newBest"))}</p>` : ""}${extra}
@@ -59,7 +59,7 @@ function memory() {
 }
 function memoryPlay(level) {
   const n = LEVELS.find(([k]) => k === level)[1];
-  // coppie: foto diverse, alternando i membri perché ci siano tutti
+  // pairs: different photos, alternating the members so that all are there
   const byP = {};
   for (const m of shuffle(D.memory)) (byP[m.person] ||= []).push(m);
   const pool = [];
@@ -107,8 +107,8 @@ function memoryPlay(level) {
   btns[0].focus();
 }
 
-// ---------- Domande a scelta (Quiz) ----------
-/** Mostra una domanda; onAnswer(ok, i) viene chiamata una volta. */
+// ---------- Multiple-choice questions (Quiz) ----------
+/** Shows a question; onAnswer(ok, i) is called once. */
 function askQuestion(box, q, onAnswer) {
   box.innerHTML = `<p class="quiz-q">${esc(q.q)}</p><ul class="quiz-a">${q.answers.map((a, i) => `<li><button type="button" class="btn ghost" data-a="${i}">${esc(a)}</button></li>`).join("")}</ul><div class="quiz-fb" data-fb></div>`;
   const bs = [...box.querySelectorAll("[data-a]")];
@@ -121,7 +121,7 @@ function askQuestion(box, q, onAnswer) {
   return bs;
 }
 
-// ---------- Quiz LYKN (R-GAME-10/11/12) ----------
+// ---------- LYKN Quiz (R-GAME-10/11/12) ----------
 const yearsAround = (y, pool) => {
   const near = uniq(pool.filter((x) => x && x !== y));
   const out = sample(near, 3);
@@ -133,7 +133,7 @@ function autoQuestions() {
   const out = [];
   const years = D.rel.map((r) => r.year).concat(D.tl.map((x) => x.year), D.aw.map((a) => a.year));
   const titles = uniq(D.rel.map((r) => r.title));
-  // un titolo che compare una sola volta (stesso titolo = più uscite)
+  // a title that appears only once (same title = several releases)
   const single = D.rel.filter((r) => D.rel.filter((x) => x.title === r.title).length === 1);
   for (const r of single) if (r.year) out.push(choice(t("g.aq.year", { t: r.title }), r.year, yearsAround(r.year, years)));
   const ths = uniq(D.rel.map((r) => r.th).filter(Boolean));
@@ -148,7 +148,7 @@ function autoQuestions() {
   return out;
 }
 function quiz() {
-  // metà circa scritte da te, il resto automatiche; sempre 10 se ce ne sono abbastanza
+  // about half written by the admin, the rest automatic; always 10 if there are enough
   const mine = shuffle(D.quiz), auto = shuffle(autoQuestions());
   const take = Math.min(10, mine.length + auto.length);
   const fromMine = Math.min(mine.length, Math.max(take - auto.length, Math.ceil(take / 2)));
@@ -175,7 +175,7 @@ function quiz() {
   step();
 }
 
-// ---------- Che membro sei? (R-GAME-16/17/18) ----------
+// ---------- Which member are you? (R-GAME-16/17/18) ----------
 function persona() {
   const qs = D.persona;
   const score = {}, strong = {};
@@ -205,7 +205,7 @@ function persona() {
   step();
 }
 
-// ---------- Collega la foto concept (R-GAME-19/20/21) ----------
+// ---------- Match the concept photo (R-GAME-19/20/21) ----------
 function concept() {
   const per = Math.min(5, D.concepts.length);
   const nRounds = Math.min(3, Math.max(1, Math.floor(D.concepts.length / per)));
@@ -257,7 +257,7 @@ function concept() {
   step();
 }
 
-// ---------- pagina ----------
+// ---------- page ----------
 const GAMES = { memory: ["mem", memory], quiz: ["quiz", quiz], persona: ["per", persona], concept: ["con", concept] };
 function bestText(id) {
   const b = bests();

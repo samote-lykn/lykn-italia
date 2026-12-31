@@ -1,13 +1,13 @@
-// Anteprima del pannello admin in modalità demo: un finto Firebase in memoria con i dati di esempio.
-// Serve solo a vedere e provare il pannello prima di configurare Firebase: niente viene salvato,
-// ricaricando la pagina tutto torna com'era.
+// Admin panel preview in demo mode: a fake in-memory Firebase with the sample data.
+// It's only for seeing and trying the panel before setting up Firebase: nothing is saved,
+// reloading the page puts everything back.
 import { DEMO } from "../lib/demo.js";
 
 const TS = (d) => ({ toDate: () => new Date(d), toMillis: () => +new Date(d), __ts: true });
 const wrap = (v) => (v instanceof Date ? TS(v) : v);
 const unwrap = (v) => (v && v.__ts ? v.toDate() : v);
 
-// ---- dati di partenza ----
+// ---- initial data ----
 const store = {};
 const put = (col, id, data) => ((store[col] ||= new Map()).set(id, Object.fromEntries(Object.entries(data).map(([k, v]) => [k, wrap(v)]))));
 for (const [col, rows] of Object.entries(DEMO)) if (Array.isArray(rows)) rows.forEach((r, i) => { const { id = `${col}${i}`, ...rest } = r; put(col, id, rest); });
@@ -22,7 +22,7 @@ const ago = (h) => new Date(Date.now() - h * 3600e3);
 ].forEach(([id, d]) => put("comments", id, d));
 put("stats", "countries", { IT: 1, PH: 1 });
 
-// ---- Firestore (solo le funzioni usate dal pannello) ----
+// ---- Firestore (only the functions used by the panel) ----
 let n = 0;
 const snapOf = (col, id) => {
   const d = store[col]?.get(id);
@@ -42,7 +42,7 @@ const write = {
 
 export const fs = {
   collection: (_db, col) => ({ col }),
-  // doc(db, "col", id) oppure doc(collection(db, "col")) con id automatico
+  // doc(db, "col", id) or doc(collection(db, "col")) with an automatic id
   doc: (a, col, id) => (col === undefined && a?.col ? { col: a.col, id: `new${++n}` } : { col, id }),
   where: (f, op, v) => ({ where: [f, op, v] }),
   orderBy: (f, dir = "asc") => ({ orderBy: [f, dir] }),
@@ -78,7 +78,7 @@ export const fs = {
   Timestamp: { fromDate: (d) => TS(d) },
 };
 
-// ---- Auth: già dentro come admin di prova ----
+// ---- Auth: already signed in as a test admin ----
 const user = { email: "anteprima@demo", uid: "UID-DI-PROVA" };
 let listener = null;
 export const au = {

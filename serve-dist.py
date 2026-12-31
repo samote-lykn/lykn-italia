@@ -1,8 +1,8 @@
-# Anteprima locale della cartella dist, come la pubblica GitHub Pages:
-#  - il sito sta sotto lo stesso percorso di GitHub (base in site.config.mjs, es. /lykn-italia/);
-#    l'indirizzo principale "/" porta lì
-#  - per gli indirizzi che non esistono risponde 404 con la pagina dist/404.html
-# Uso: python3 serve-dist.py [porta] [cartella]   (cartella predefinita: dist)
+# Local preview of the dist folder, the way GitHub Pages serves it:
+#  - the site lives under the same path as on GitHub (base in site.config.mjs, e.g. /lykn-italia/);
+#    the main address "/" leads there
+#  - missing addresses answer 404 with the dist/404.html page
+# Usage: python3 serve-dist.py [port] [folder]   (default folder: dist)
 import http.server
 import os
 import re
@@ -11,7 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, sys.argv[2] if len(sys.argv) > 2 else "dist")
 
-# base letta da site.config.mjs (es. "/lykn-italia/"), senza "/" finale
+# base read from site.config.mjs (e.g. "/lykn-italia/"), without the final "/"
 with open(os.path.join(ROOT, "site.config.mjs"), encoding="utf-8") as f:
     m = re.search(r'^\s*base:\s*"([^"]*)"', f.read(), re.M)
 BASE = (m.group(1) if m else "/").rstrip("/")

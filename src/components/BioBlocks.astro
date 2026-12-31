@@ -1,13 +1,13 @@
 ---
-// Biografia a blocchi (spec §25.1, R-BIO-1..3): titolo, immagine, testo e link "Per approfondire".
-// I blocchi si alternano (immagine a sinistra, poi a destra); su telefono uno sotto l'altro.
+// Biography in blocks (spec §25.1, R-BIO-1..3): title, image, text and "Per approfondire" links.
+// Blocks alternate (image on the left, then on the right); on phones one below the other.
 import { richText } from "../lib/util.js";
 import { langOf, T, L } from "../lib/i18n.js";
 interface Props { page: any; level?: 2 | 3 }
 const { page, level = 2 } = Astro.props;
 const lang = langOf(Astro);
 const t = T(lang);
-// pagine create prima della v1.12: il vecchio testo diventa il primo blocco (R-BIO-2)
+// pages created before v1.12: the old text becomes the first block (R-BIO-2)
 const raw = Array.isArray(page.blocks) && page.blocks.length ? page.blocks : page.body ? [{ title: "", body: page.body, bodyEn: page.bodyEn }] : [];
 const blocks = raw.map((b: any) => ({ ...L(b, lang), links: (b.links || []).filter((l: any) => l?.url).map((l: any) => L(l, lang)) }));
 const H = level === 3 ? "h3" : "h2";
@@ -20,7 +20,7 @@ let img = 0;
     {blocks.map((b: any) => {
       const side = b.imageUrl ? (img++ % 2 ? "rev" : "") : "";
       return (
-        <div class={`bio-block scheda ${b.imageUrl ? "has-img" : ""} ${side}`}>
+        <div class={`bio-block panel ${b.imageUrl ? "has-img" : ""} ${side}`}>
           {b.imageUrl && <img class="bb-img" src={b.imageUrl} alt={b.imageAlt || ""} width="560" height="420" loading="lazy">}
           <div class="bb-text">
             {b.title && <H>{b.title}</H>}

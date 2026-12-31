@@ -1,72 +1,72 @@
 ---
-// LYKYOU in 3D (spec §50). All'inizio c'è solo l'immagine ferma: il 3D arriva quando il blocco sta per entrare nello schermo.
-// data-stato: "" (senza JavaScript) | "attesa" | "tocco" (si avvia a richiesta) | "vivo" | "fermo" (il 3D non è disponibile)
+// LYKYOU in 3D (spec §50). At first there is only the still image: the 3D arrives when the block is about to enter the screen.
+// data-state: "" (no JavaScript) | "loading" | "tap" (starts on request) | "live" | "still" (3D not available)
 import { T, langOf, lp } from "../lib/i18n.js";
 import { u } from "../lib/seo.js";
 import { ico } from "../lib/icons.js";
 import "../styles/lykyou-fx.css";
-import ferma from "../assets/lykyou/ferma.webp";
+import stillImage from "../assets/lykyou/still.webp";
 const lang = langOf(Astro), t = T(lang);
-const { mondo = false } = Astro.props; // link al suo mondo (spec §51), se la sezione è accesa
+const { world = false } = Astro.props; // link to his world (spec §51), if the section is on
 ---
-<section class="home-block tred" aria-labelledby="tred-titolo" data-lykyou data-stato="" data-etciu={t("l3.achoo")} data-uff={t("l3.phew")} data-attesa={t("l3.wait")}>
-  <h2 id="tred-titolo">{t("l3.title")}</h2>
-  <div class="tred-scena" role="img" aria-label={t("l3.alt")}>
-    <img src={ferma.src} width={ferma.width} height={ferma.height} alt="" loading="lazy" decoding="async" />
+<section class="home-block lyk3d" aria-labelledby="lyk3d-title" data-lykyou data-state="" data-achoo={t("l3.achoo")} data-phew={t("l3.phew")} data-waittext={t("l3.wait")}>
+  <h2 id="lyk3d-title">{t("l3.title")}</h2>
+  <div class="lyk3d-scene" role="img" aria-label={t("l3.alt")}>
+    <img src={stillImage.src} width={stillImage.width} height={stillImage.height} alt="" loading="lazy" decoding="async" />
     <canvas></canvas>
   </div>
-  {mondo && <p class="tred-mondo"><a class="btn" href={u(lp(lang, "/mondo/"))} aria-label={t("mo.go")} title={t("mo.go")}><Fragment set:html={ico("entra")} /></a></p>}
-  <div class="tred-sotto">
-    <p class="tred-come">{t("l3.how")}</p>
-    <div class="tred-tasti">
-      <button class="btn ghost" type="button" data-fa="saluta">{t("l3.wave")}</button>
-      <button class="btn ghost" type="button" data-fa="salta">{t("l3.jump")}</button>
-      <button class="btn ghost" type="button" data-fa="accarezza">{t("l3.scratch")}</button>
-      <button class="btn ghost" type="button" data-fa="piroetta">{t("l3.spin")}</button>
-      <button class="btn ghost" type="button" data-fa="balla">{t("l3.dance")}</button>
-      <button class="btn" type="button" data-avvia>{t("l3.start")}</button>
+  {world && <p class="lyk3d-door"><a class="btn" href={u(lp(lang, "/world/"))} aria-label={t("mo.go")} title={t("mo.go")}><Fragment set:html={ico("enter")} /></a></p>}
+  <div class="lyk3d-below">
+    <p class="lyk3d-how">{t("l3.how")}</p>
+    <div class="lyk3d-buttons">
+      <button class="btn ghost" type="button" data-act="wave">{t("l3.wave")}</button>
+      <button class="btn ghost" type="button" data-act="jump">{t("l3.jump")}</button>
+      <button class="btn ghost" type="button" data-act="cuddle">{t("l3.scratch")}</button>
+      <button class="btn ghost" type="button" data-act="spinAround">{t("l3.spin")}</button>
+      <button class="btn ghost" type="button" data-act="dance">{t("l3.dance")}</button>
+      <button class="btn" type="button" data-start>{t("l3.start")}</button>
     </div>
-    <p class="tred-frecce">{t("l3.keys")}</p>
+    <p class="lyk3d-arrows">{t("l3.keys")}</p>
   </div>
 </section>
 
 <style is:global>
-  .tred { display: grid; grid-template: "titolo scena" auto "sotto scena" 1fr / minmax(0, 1fr) min(560px, 52%); column-gap: 40px; }
-  .tred h2 { grid-area: titolo; align-self: end; margin-top: 32%; }
-  .tred-scena { grid-area: scena; position: relative; aspect-ratio: 1; margin: -50px 0 -36px; }
-  .tred-scena > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .tred canvas { visibility: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  .tred[data-stato="vivo"] canvas { visibility: visible; }
-  .tred[data-stato="vivo"] .tred-scena > img { visibility: hidden; }
-  .tred-sotto { grid-area: sotto; position: relative; }
-  .tred-come { max-width: 40ch; margin: 0 0 20px; text-wrap: pretty; }
-  /* i pulsanti occupano sempre lo stesso posto, anche quando non si vedono */
-  .tred-tasti { position: relative; display: flex; flex-wrap: wrap; gap: 12px; }
-  .tred [data-avvia] { position: absolute; left: 0; top: 0; }
-  .tred-come, .tred .btn { visibility: hidden; }
-  .tred:is([data-stato="attesa"], [data-stato="vivo"]) :is(.tred-come, [data-fa]) { visibility: visible; }
-  .tred[data-stato="tocco"] [data-avvia] { visibility: visible; }
-  .tred-frecce { position: absolute; margin: 12px 0 0; font-size: .95rem; color: var(--muto); opacity: 0; }
-  .tred-tasti:has([data-fa]:focus-visible) + .tred-frecce { opacity: 1; }
-  /* la porta del suo mondo: una piccola icona ai piedi di LYKYOU, in basso a destra; si vede anche se il 3D non parte */
-  .tred-mondo { grid-area: scena; align-self: start; display: grid; place-content: end; position: relative; z-index: 1; aspect-ratio: 1; margin: -50px 0 -36px; padding: 0 0 10%; pointer-events: none; }
-  .tred .tred-mondo .btn { visibility: visible; pointer-events: auto; display: inline-grid; place-items: center; width: 52px; height: 52px; min-height: 0; padding: 0; }
-  .tred-mondo svg { width: 28px; height: 28px; }
+  .lyk3d { display: grid; grid-template: "title scene" auto "below scene" 1fr / minmax(0, 1fr) min(560px, 52%); column-gap: 40px; }
+  .lyk3d h2 { grid-area: title; align-self: end; margin-top: 32%; }
+  .lyk3d-scene { grid-area: scene; position: relative; aspect-ratio: 1; margin: -50px 0 -36px; }
+  .lyk3d-scene > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .lyk3d canvas { visibility: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .lyk3d[data-state="live"] canvas { visibility: visible; }
+  .lyk3d[data-state="live"] .lyk3d-scene > img { visibility: hidden; }
+  .lyk3d-below { grid-area: below; position: relative; }
+  .lyk3d-how { max-width: 40ch; margin: 0 0 20px; text-wrap: pretty; }
+  /* the buttons always take the same space, even when hidden */
+  .lyk3d-buttons { position: relative; display: flex; flex-wrap: wrap; gap: 12px; }
+  .lyk3d [data-start] { position: absolute; left: 0; top: 0; }
+  .lyk3d-how, .lyk3d .btn { visibility: hidden; }
+  .lyk3d:is([data-state="loading"], [data-state="live"]) :is(.lyk3d-how, [data-act]) { visibility: visible; }
+  .lyk3d[data-state="tap"] [data-start] { visibility: visible; }
+  .lyk3d-arrows { position: absolute; margin: 12px 0 0; font-size: .95rem; color: var(--muted); opacity: 0; }
+  .lyk3d-buttons:has([data-act]:focus-visible) + .lyk3d-arrows { opacity: 1; }
+  /* the door to his world: a small icon at LYKYOU's feet, bottom right; visible even if the 3D doesn't start */
+  .lyk3d-door { grid-area: scene; align-self: start; display: grid; place-content: end; position: relative; z-index: 1; aspect-ratio: 1; margin: -50px 0 -36px; padding: 0 0 10%; pointer-events: none; }
+  .lyk3d .lyk3d-door .btn { visibility: visible; pointer-events: auto; display: inline-grid; place-items: center; width: 52px; height: 52px; min-height: 0; padding: 0; }
+  .lyk3d-door svg { width: 28px; height: 28px; }
   @media (max-width: 760px) {
-    .tred { grid-template: "titolo" auto "scena" auto "sotto" auto / minmax(0, 1fr); text-align: center; }
-    .tred h2 { margin: 0; }
-    .tred-mondo { width: min(100%, 520px); margin: -28px auto -14px; }
-    .tred-scena { width: min(100%, 520px); margin: -28px auto -14px; }
-    .tred-come { margin: 0 auto 18px; }
-    .tred-tasti { justify-content: center; }
-    .tred [data-avvia] { left: 50%; translate: -50% 0; white-space: nowrap; }
-    .tred-frecce { inset-inline: 0; }
+    .lyk3d { grid-template: "title" auto "scene" auto "below" auto / minmax(0, 1fr); text-align: center; }
+    .lyk3d h2 { margin: 0; }
+    .lyk3d-door { width: min(100%, 520px); margin: -28px auto -14px; }
+    .lyk3d-scene { width: min(100%, 520px); margin: -28px auto -14px; }
+    .lyk3d-how { margin: 0 auto 18px; }
+    .lyk3d-buttons { justify-content: center; }
+    .lyk3d [data-start] { left: 50%; translate: -50% 0; white-space: nowrap; }
+    .lyk3d-arrows { inset-inline: 0; }
   }
-  /* cinque pulsanti: tutti in fila, oppure tre sopra e due sotto */
+  /* five buttons: all in a row, or three above and two below */
   @media (max-width: 1199.98px) {
-    .tred-tasti { max-width: 348px; } .tred-tasti [data-fa] { flex: 0 0 calc((100% - 24px) / 3); padding-inline: 6px; }
+    .lyk3d-buttons { max-width: 348px; } .lyk3d-buttons [data-act] { flex: 0 0 calc((100% - 24px) / 3); padding-inline: 6px; }
   }
-  @media (max-width: 760px) { .tred-tasti { margin-inline: auto; } }
+  @media (max-width: 760px) { .lyk3d-buttons { margin-inline: auto; } }
 </style>
 
 <script>

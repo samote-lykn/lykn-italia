@@ -1,0 +1,6 @@
+---
+// Page without content: a pencil LYKYOU asleep (R-DOO-8). The text comes from the page.
+import { u } from "../lib/seo.js";
+interface Props { text: string }
+---
+<div class="empty-box" data-none><img src={u("/img/doodle/empty.webp")} alt="" width="560" height="404" decoding="async"><p>{Astro.props.text}</p></div>

@@ -1,13 +1,13 @@
-// Testi del ticket ricordo (spec §49), dall'evento compatto di home.js: stesso ticket dalla home e dalla pagina dell'evento.
+// Texts of the keepsake ticket (spec §49), from the compact event of home.js: same ticket from the home and the event page.
 import { T, LOCALE, KIND_KEY } from "./i18n.js";
 import { BANGKOK, fmtIn } from "./tz.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** e: evento compatto · info: { people: [[id, nome]], site, logo, url } */
+/** e: compact event · info: { people: [[id, name]], site, logo, url } */
 export function ticketData(e, info, lang) {
   const t = T(lang), date = new Date(e.t);
-  // sempre ora thailandese (R-TCK-7); senza orario non si converte: vale il giorno scritto nell'evento
+  // always Thai time (R-TCK-7); without a time there is no conversion: the day written in the event counts
   const tz = e.nt ? e.z : BANGKOK;
   const f = (o) => new Intl.DateTimeFormat(LOCALE[lang], { ...o, timeZone: tz }).format(date);
   const people = info.people.filter(([id]) => e.p.includes(id)).map(([, name]) => name);

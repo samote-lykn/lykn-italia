@@ -1,0 +1,9 @@
+---
+// Thin page: the content is in the view shared by Italian and English (spec §18). Same slug in both languages (R-I18N-11).
+import View from "../../views/Event.astro";
+import { getEvents } from "../../lib/data.js";
+export async function getStaticPaths() {
+  return (await getEvents()).map((ev) => ({ params: { slug: ev.slug }, props: { ev } }));
+}
+---
+<View ev={Astro.props.ev} />

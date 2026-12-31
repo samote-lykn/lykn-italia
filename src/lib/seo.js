@@ -1,21 +1,21 @@
-// Dati strutturati schema.org (JSON-LD) e URL assoluti.
+// Structured data schema.org (JSON-LD) and absolute URLs.
 import { isoIn, evTz, dayKeyIn } from "./tz.js";
 import { CONFIG } from "../../site.config.mjs";
 import { lp, T, kindOf } from "./i18n.js";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-/** Percorso interno con il base path, es. u("/eventi/") → "/nome-band/eventi/" */
+/** Internal path with the base path, e.g. u("/events/") → "/band-name/events/" */
 export const u = (p = "/") => BASE + p;
-/** URL assoluto, es. abs("/eventi/") → "https://nomeband.it/eventi/" */
+/** Absolute URL, e.g. abs("/events/") → "https://bandname.com/events/" */
 export const abs = (p = "/") => new URL(u(p), CONFIG.siteUrl).href;
-/** URL assoluto per un'immagine (lascia stare quelle già assolute). */
+/** Absolute URL for an image (leaves already absolute ones alone). */
 export const absImg = (src) => (!src ? "" : /^https?:\/\//.test(src) ? src : abs(src.startsWith("/") ? src : "/" + src));
 
 const SOCIALS = ["instagram", "youtube", "tiktok", "spotify", "facebook"];
 /**
- * Canali ufficiali della band (R-FAN-5, R-V17-4/6): il campo del pannello se compilato, altrimenti site.config.mjs.
- * Restituisce [[chiave, etichetta, url]]; l'etichetta "label" (sito dell'etichetta) la traduce chi la mostra.
+ * Official band channels (R-FAN-5, R-V17-4/6): the panel field if filled in, otherwise site.config.mjs.
+ * Returns [[key, label, url]]; the "label" label (the record label's site) is translated by whoever shows it.
  */
 export function bandChannels(settings = {}) {
   const c = CONFIG.official?.band || {};
@@ -30,8 +30,8 @@ export function bandChannels(settings = {}) {
   ].filter(([, , url]) => url);
 }
 /**
- * Account personali di un membro (R-V17-5, R-V17-8): i campi della sua pagina Bio nel pannello,
- * altrimenti site.config.mjs (cercato per slug della pagina = id di CONFIG.people).
+ * Personal accounts of a member (R-V17-5, R-V17-8): the fields of their Bio page in the panel,
+ * otherwise site.config.mjs (looked up by page slug = id in CONFIG.people).
  */
 export function memberChannels(page = {}) {
   const c = CONFIG.official?.members?.[page.slug] || {};
@@ -45,8 +45,8 @@ export function memberChannels(page = {}) {
 const officialLinks = (settings = {}) => bandChannels(settings).map(([, , url]) => url);
 
 /*
- * R-FAN-10: il sito è un WebSite pubblicato dalla fanpage (Organization).
- * La band è un MusicGroup con sameAs verso i profili ufficiali: non dichiariamo mai che questo sito è suo.
+ * R-FAN-10: the site is a WebSite published by the fanpage (Organization).
+ * The band is a MusicGroup with sameAs to the official profiles: we never state that this site is theirs.
  */
 export function fanClub(settings = {}) {
   return {
@@ -105,16 +105,16 @@ export function musicEvent(ev, settings, lang = "it") {
   const fanEvent = kind === "fanclub";
   return {
     "@context": "https://schema.org",
-    // R-EV-12: concerto = MusicEvent con la band come performer; evento ufficiale = Event con la band come performer;
-    // evento della fanpage = Event organizzato da noi
+    // R-EV-12: concert = MusicEvent with the band as performer; official event = Event with the band as performer;
+    // fanpage event = Event organised by us
     "@type": kind === "concert" ? "MusicEvent" : "Event",
     name: fanEvent ? ev.title : `${CONFIG.bandName} — ${ev.title}`,
-    // con lo scarto del fuso del luogo (spec §23, R-TZ-11), es. 2026-12-16T20:00:00+07:00
-    // §30 R-NT-9: senza orario solo la data (es. 2026-12-09)
+    // with the offset of the venue's zone (spec §23, R-TZ-11), e.g. 2026-12-16T20:00:00+07:00
+    // §30 R-NT-9: without a time only the date (e.g. 2026-12-09)
     ...(ev.noTime ? { startDate: dayKeyIn(ev.date, evTz(ev)) } : { startDate: isoIn(ev.date, evTz(ev)), endDate: isoIn(end, evTz(ev)) }),
     eventStatus: `https://schema.org/${STATUS[ev.status] || "EventScheduled"}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    url: abs(lp(lang, `/eventi/${ev.slug}/`)),
+    url: abs(lp(lang, `/events/${ev.slug}/`)),
     ...(ev.description && { description: ev.description }),
     ...(image && { image: [image] }),
     location: {
@@ -139,7 +139,7 @@ export function release(r, lang = "it") {
     "@context": "https://schema.org",
     name: r.title,
     ...(r.titleTh && { alternateName: r.titleTh }), // §36 R-SPOT-7
-    url: abs(lp(lang, `/musica/${r.slug}/`)),
+    url: abs(lp(lang, `/music/${r.slug}/`)),
     byArtist: r.artist && r.artist !== "lykn"
       ? { "@type": "Person", name: (CONFIG.people || []).find(([id]) => id === r.artist)?.[1] || r.artist, memberOf: bandRef() }
       : bandRef(),
@@ -172,7 +172,7 @@ export function blogPosting(p, settings, lang = "it") {
   };
 }
 
-/** crumbs: [["Live", "/eventi/"], ["Titolo", "/eventi/slug/"]] — la Home viene aggiunta da sola. */
+/** crumbs: [["Live", "/events/"], ["Title", "/events/slug/"]] — Home is added by itself. */
 export function breadcrumbs(crumbs, lang = "it") {
   const all = [[T(lang)("home"), "/"], ...crumbs].map(([n, p]) => [n, lp(lang, p)]);
   return {

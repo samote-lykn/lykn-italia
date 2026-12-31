@@ -1,5 +1,5 @@
-// Tabelle del pannello (spec §44): colonne di ogni sezione, ordinamento, filtri nelle intestazioni, etichette dei filtri attivi.
-// Qui c'è solo la tabella: dati, selezione, modifica ed eliminazione restano in admin.js.
+// Panel tables (spec §44): columns of each section, sorting, filters in the headers, labels of the active filters.
+// Here there is only the table: data, selection, editing and deletion stay in admin.js.
 import { esc } from "../lib/util.js";
 import { evTz, fmtIn, tzName, ROME } from "../lib/tz.js";
 import { ico, bt } from "./admin-icons.js";
@@ -11,10 +11,10 @@ const short = (d, tz = ROME) => new Intl.DateTimeFormat("it", { weekday: "short"
 const muted = (t) => (t ? `<small>${esc(t)}</small>` : "");
 
 /**
- * Colonne per sezione. Ogni colonna:
- * k chiave · label intestazione · cell(d) HTML · sub(d) testo sotto il titolo quando la colonna è nascosta · sort(d) valore da ordinare
- * by "date" | "text" | "num" (nomi dell'ordinamento) · w larghezza · main colonna principale · wide solo su computer
- * f filtro: { type: "text" | "multi" | "one" | "range", options(docs), test(d, valore), day(d) per gli intervalli }
+ * Columns per section. Each column:
+ * k key · label header · cell(d) HTML · sub(d) text under the title when the column is hidden · sort(d) value to sort by
+ * by "date" | "text" | "num" (sort names) · w width · main main column · wide computers only
+ * f filter: { type: "text" | "multi" | "one" | "range", options(docs), test(d, value), day(d) for ranges }
  */
 export function tableDefs({ PEOPLE, MEMBERS, personName, missingEn, relLinks, pcTotal, dateLabel }) {
   const names = (ids = []) => ids.map(personName).join(", ");
@@ -94,7 +94,7 @@ export function tableDefs({ PEOPLE, MEMBERS, personName, missingEn, relLinks, pc
   };
 }
 
-// ---------- stato ----------
+// ---------- state ----------
 const isSet = (v) => (Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Boolean(v.from || v.to) : Boolean(v));
 export const activeKeys = (def, st) => def.cols.filter((c) => c.f && isSet(st[c.k])).map((c) => c.k);
 const passes = (c, d, v) => (c.f.type === "range" ? ((day) => Boolean(day) && (!v.from || day >= v.from) && (!v.to || day <= v.to))(c.f.day(d)) : c.f.test(d, v));
@@ -104,7 +104,7 @@ export const tableFilter = (def, st, docs) => {
 };
 
 const sortKey = (col) => `adminSort:${col}`;
-/** Ordine salvato della sezione (R-TAB-4), o quello di partenza. */
+/** Saved sort order of the section (R-TAB-4), or the default one. */
 export function readSort(col, def) {
   try {
     const [k, dir] = JSON.parse(localStorage.getItem(sortKey(col)) || "[]");
@@ -118,12 +118,12 @@ function sorted(def, sort, list) {
   const c = def.cols.find((x) => x.k === sort[0]), dir = sort[1] === "desc" ? -1 : 1;
   const none = (v) => v === null || v === undefined || v === "";
   return list.map((d) => [c.sort(d), d]).sort(([a], [b]) => {
-    if (none(a) || none(b)) return none(a) - none(b); // senza valore: sempre in fondo
+    if (none(a) || none(b)) return none(a) - none(b); // no value: always last
     return dir * (typeof a === "number" ? a - b : collator.compare(a, b));
   }).map(([, d]) => d);
 }
 
-// ---------- filtri ----------
+// ---------- filters ----------
 const itDay = (key) => key.split("-").reverse().join("/");
 function valueText(c, v, docs) {
   if (c.f.type === "text") return `"${v}"`;
@@ -139,7 +139,7 @@ function fieldHtml(c, st, docs, where) {
   const opt = (val, l, checked) => `<label class="tb-opt"><input type="${one ? "radio" : "checkbox"}" ${one ? `name="${id}"` : ""} ${a} value="${esc(val)}" ${checked ? "checked" : ""}> ${esc(l)}</label>`;
   return `<fieldset><legend>${c.label}</legend><div class="tb-opts">${one ? opt("", "Tutti", !on.length) : ""}${c.f.options(docs).map(([val, l]) => opt(val, l, on.includes(val))).join("")}</div></fieldset>`;
 }
-/** Legge un campo appena toccato e lo scrive nello stato. */
+/** Reads a field just changed and writes it to the state. */
 function readField(def, st, el, root) {
   const c = def.cols.find((x) => x.k === el.dataset.tf);
   if (!c) return false;
@@ -153,8 +153,8 @@ const sortName = (c, dir) => `${c.label}: ${{ date: ["dal più vecchio", "dal pi
 const sortOptions = (def, sort, brief) => `${def.natural ? `<option value="">${def.natural}</option>` : ""}${def.cols.map((c) => ["asc", "desc"].map((dir) => `<option value="${c.k}|${dir}" ${sort?.[0] === c.k && sort[1] === dir ? "selected" : ""}>${brief ? `${c.label} ${dir === "asc" ? "↑" : "↓"}` : sortName(c, dir)}</option>`).join("")).join("")}`;
 
 /**
- * Tabella viva dentro box. Le intestazioni si disegnano una volta sola: filtrando cambiano solo le righe,
- * così il riquadro del filtro resta aperto e niente si sposta.
+ * Live table inside box. Headers are drawn only once: filtering changes just the rows,
+ * so the filter popover stays open and nothing moves.
  */
 export function mountTable(box, { col, def, st, docs, info, selBox, actions, nameOf, emptyMsg, openDialog, onList, onRows, onCell }) {
   let sort = readSort(col, def), list = [], calendar = null;
@@ -189,7 +189,7 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
     body.innerHTML = list.length ? list.map(row).join("") : `<tr role="row" class="tb-none"><td role="cell" colspan="${def.cols.length + 2}">${emptyMsg()}</td></tr>`;
     onRows(body);
   }
-  /** Rilegge filtri e ordine e ridisegna le righe. */
+  /** Reads filters and sort again and redraws the rows. */
   function draw() {
     list = sorted(def, sort, tableFilter(def, st, docs));
     onList(calendar ? [] : list);
@@ -203,7 +203,7 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
     if (!calendar) { rows(); drawSort(); }
   }
 
-  // ---- riquadro del filtro sotto l'intestazione ----
+  // ---- filter popover under the header ----
   let open = null;
   const close = (focus) => {
     if (!open) return;
@@ -243,7 +243,7 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
       <table class="tb" role="table" aria-label="${esc(def.label)}"><thead role="rowgroup">${head()}</thead><tbody role="rowgroup"></tbody></table>`;
   }
 
-  /** Tutti i filtri in un riquadro: telefono, iPad e vista Calendario (R-TAB-7, R-TAB-11). */
+  /** All filters in one dialog: phone, iPad and Calendar view (R-TAB-7, R-TAB-11). */
   function allFilters() {
     const body = () => `${calendar ? "" : `<label>Ordina per<select data-sortsel>${sortOptions(def, sort)}</select></label>`}${def.cols.filter((c) => c.f).map((c) => fieldHtml(c, st, docs, "d")).join("")}`;
     const dlg = openDialog(`Filtri: ${def.label}`, `<div class="tb-all">${body()}</div>`, `${bt("reset", "Azzera", "data-freset")}${bt("check", "Mostra", "data-ed-cancel", "")}`);
@@ -293,9 +293,9 @@ export function mountTable(box, { col, def, st, docs, info, selBox, actions, nam
 
   return {
     draw, allFilters, mainKey,
-    /** Posizione della riga nella lista mostrata (-1 = nascosta dai filtri). */
+    /** Position of the row in the shown list (-1 = hidden by the filters). */
     indexOf: (id) => list.findIndex((d) => d.id === id),
-    /** fn(list) per la vista Calendario, null per la tabella. */
+    /** fn(list) for the Calendar view, null for the table. */
     setCalendar(fn) { calendar = fn; shell(); draw(); },
   };
 }

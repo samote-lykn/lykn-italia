@@ -1,6 +1,6 @@
 ---
-// Calendario nella Bio (spec §25.1, R-BIO-4, D54): eventi della persona + eventi di gruppo LYKN,
-// mese per volta, e sotto la lista dei prossimi.
+// Calendar in the Bio (spec §25.1, R-BIO-4, D54): the person's events + LYKN group events,
+// one month at a time, with the list of upcoming ones below.
 import Calendar from "./Calendar.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { startOfToday } from "../lib/data.js";
@@ -18,13 +18,13 @@ const next = mine.filter((e) => e.date >= startOfToday() && e.status !== "cancel
 const people = CONFIG.people || [];
 ---
 <Calendar events={mine} pages={pages} title={t("bio.calTitle", { name })} note={person ? t("bio.calNote", { name }) : t("bio.calNoteBand")} />
-<div class="bio-next scheda">
+<div class="bio-next panel">
   <h3>{t("bio.next")}</h3>
   {next.length ? (
     <ul class="next-list">
       {next.map((e) => (
         <li>
-          <a href={u(lp(lang, `/eventi/${e.slug}/`))}>{e.title}</a>
+          <a href={u(lp(lang, `/events/${e.slug}/`))}>{e.title}</a>
           <span class="muted"><span data-when={e.date.toISOString()} data-evtz={evTz(e)} data-notime={e.noTime ? "" : undefined}>{whenText(e.date, evTz(e), evTz(e), lang, false, e.noTime)}</span>{e.city ? ` · ${e.city}` : ""}</span>
           {(e.people || []).length > 0 && <span class="people-inline">{e.people.map((p: string) => people.find(([id]: [string, string]) => id === p)?.[1] || p).join(", ")}</span>}
         </li>

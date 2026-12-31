@@ -1,12 +1,12 @@
-# LYKYOU cancellato a metà (specifica §45)
+# LYKYOU half rubbed out (spec §45)
 
-- `lykyou404.ts`: il disegno, fatto tutto in codice. `page-lykyou404.ts`: il file che lo avvia.
-- `lykyou-404.png`: l'originale grande (2000 × 2120, sfondo trasparente).
-- `public/img/lykyou-404.webp`: la versione usata dal sito (800 × 848).
+- `lykyou404.ts`: the drawing, made entirely in code. `page-lykyou404.ts`: the file that starts it.
+- `lykyou-404.png`: the large original (2000 × 2120, transparent background).
+- `public/img/lykyou-404.webp`: the version used by the site (800 × 848).
 
-Per rifarlo serve un progetto di [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2 (`scaffold.mjs`):
-copia `lykyou404.ts` in `src/canvas-core/` e `page-lykyou404.ts` in `src/hosts/`, poi
+To make it again you need an [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2 project (`scaffold.mjs`):
+copy `lykyou404.ts` into `src/canvas-core/` and `page-lykyou404.ts` into `src/hosts/`, then
 
     node tools/still.mjs lykyou404 --out out/lykyou-404.png --scale 2
 
-Infine riducilo a 800 px di larghezza in WebP, qualità 86.
+Finally shrink it to 800 px wide in WebP, quality 86.

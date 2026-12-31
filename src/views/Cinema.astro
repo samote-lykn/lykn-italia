@@ -1,7 +1,7 @@
 ---
-// Cinema (spec §27.1): serie e film in cui compaiono i membri, con filtri per membro e per tipo (R-CIN-3/4/6).
+// Cinema (spec §27.1): series and films featuring the members, with filters by member and by type (R-CIN-3/4/6).
 import Layout from "../layouts/Layout.astro";
-import Vuoto from "../components/Vuoto.astro";
+import Empty from "../components/Empty.astro";
 import ScreenCard from "../components/ScreenCard.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getScreen } from "../lib/data.js";
@@ -33,7 +33,7 @@ const ld = {
   <p>{t("cin.intro", { band: CONFIG.bandName })}</p>
   {list.length ? (
     <div data-screen>
-      <div class="sc-filters scheda">
+      <div class="sc-filters panel">
         <fieldset class="chips"><legend class="sr-only">{t("cin.filterPeople")}</legend>
           {members.map(([id, n]: [string, string]) => <label class="chip"><input type="checkbox" value={id} data-person><span translate="no">{n}</span></label>)}
         </fieldset>
@@ -47,7 +47,7 @@ const ld = {
       <div class="sc-grid">{list.map((s) => <ScreenCard s={s} />)}</div>
       <p class="muted" data-none hidden>{t("cin.noMatch")}</p>
     </div>
-  ) : <Vuoto text={t("cin.none")} />}
+  ) : <Empty text={t("cin.none")} />}
 </Layout>
 
 <script>

@@ -1,5 +1,5 @@
 ---
-// Evento come biglietto (§42 R-DIA-14): a sinistra il giorno, colorato per tipo, a destra il resto.
+// Event as a ticket (§42 R-DIA-14): the day on the left, coloured by type, the rest on the right.
 import { fmtDay, richText, icsFor, gcalFor, dayKey } from "../lib/util.js";
 import { evTz } from "../lib/tz.js";
 import { whenText } from "../lib/when.js";
@@ -13,18 +13,18 @@ const lang = langOf(Astro);
 const t = T(lang);
 const ev = L(Astro.props.ev, lang);
 const H = headingLevel;
-// orari nel fuso del luogo (R-TZ-12); nel browser tz-view.js li porta nel fuso scelto
+// times in the venue's zone (R-TZ-12); in the browser tz-view.js moves them to the chosen zone
 const tz = evTz(ev);
 const { dd, mon } = fmtDay(ev.date, lang, tz);
 const upcoming = ev.date >= startOfToday() && ev.status !== "cancelled";
 const place = [ev.venue, ev.address, ev.city].filter(Boolean).join(", ");
-const href = u(lp(lang, `/eventi/${ev.slug}/`));
+const href = u(lp(lang, `/events/${ev.slug}/`));
 const kind = kindOf(ev);
 const people = (CONFIG.people || []).filter(([id]) => (ev.people || []).includes(id));
-// ricerca per titolo: funziona sia con il titolo italiano sia con quello inglese
+// title search: works with both the Italian and the English title
 const searchTitle = [Astro.props.ev.title, Astro.props.ev.titleEn].filter(Boolean).join(" ");
 ---
-<article class={`event ${kind}`} data-title={searchTitle} data-day={dayKey(ev.date, tz)} data-ts={ev.date.toISOString()} data-evtz={tz} data-notime={ev.noTime ? "" : undefined} data-people={(ev.people || []).join(",")} data-creato={upcoming ? ev.createdAt?.toISOString() : undefined}>
+<article class={`event ${kind}`} data-title={searchTitle} data-day={dayKey(ev.date, tz)} data-ts={ev.date.toISOString()} data-evtz={tz} data-notime={ev.noTime ? "" : undefined} data-people={(ev.people || []).join(",")} data-created={upcoming ? ev.createdAt?.toISOString() : undefined}>
   <time class="date" datetime={ev.date.toISOString()}><span>{dd}</span><small>{mon}</small></time>
   <div class="info">
     <span class="kind">{t(KIND_KEY[kind])}</span>

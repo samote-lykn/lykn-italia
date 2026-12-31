@@ -1,16 +1,16 @@
-// Cartina del mondo per la bacheca (spec §19, R-MAP-6): SVG generato SOLO durante la build.
-// Dati: Natural Earth 1:110m (pubblico dominio) dal pacchetto world-atlas. Nel browser non arriva nessuna libreria.
+// World map for the board (spec §19, R-MAP-6): SVG generated ONLY during the build.
+// Data: Natural Earth 1:110m (public domain) from the world-atlas package. No library reaches the browser.
 import world from "world-atlas/countries-110m.json" with { type: "json" };
 import { feature } from "topojson-client";
 import { geoEqualEarth, geoPath } from "d3-geo";
 import countries from "i18n-iso-countries";
 
-// paesi senza codice numerico nei dati
+// countries without a numeric code in the data
 const BY_NAME = { Kosovo: "XK", "N. Cyprus": "CY", Somaliland: "SO" };
 export const MAP_W = 960, MAP_H = 470;
 
 let cache;
-/** [{ code: "IT", d: "M…" }] — Antartide esclusa. */
+/** [{ code: "IT", d: "M…" }] — Antarctica left out. */
 export function worldPaths() {
   if (cache) return cache;
   const all = feature(world, world.objects.countries).features.filter((f) => f.id !== "010");

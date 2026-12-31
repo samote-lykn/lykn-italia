@@ -1,6 +1,6 @@
-// Orari nel fuso scelto da chi visita (spec §23.2). La scelta ("auto" o un fuso) sta in localStorage "tz".
-// Aggiorna: [data-when] (testo "quando"), [data-tsfmt] (una parte della data), le schede degli eventi
-// (riquadro con giorno e mese, data-day per i filtri) e avvisa il calendario con l'evento "tzchange".
+// Times in the zone chosen by the visitor (spec §23.2). The choice ("auto" or a zone) is in localStorage "tz".
+// Updates: [data-when] ("when" text), [data-tsfmt] (a part of the date), the event cards
+// (box with day and month, data-day for the filters) and tells the calendar with the "tzchange" event.
 import { T, pageLang } from "../lib/i18n.js";
 import { fmtIn, dayKeyIn, tzName, deviceTz, allTz, gmtLabel, cityOf, isTz, ROME, BANGKOK } from "../lib/tz.js";
 import { whenText } from "../lib/when.js";
@@ -25,7 +25,7 @@ function render() {
   });
   document.querySelectorAll(".event[data-ts]").forEach((card) => {
     const d = new Date(card.dataset.ts);
-    const z = card.hasAttribute("data-notime") ? card.dataset.evtz || ROME : tz; // senza orario: sempre il giorno del luogo
+    const z = card.hasAttribute("data-notime") ? card.dataset.evtz || ROME : tz; // without a time: always the venue's day
     card.dataset.day = dayKeyIn(d, z);
     const box = card.querySelector("time.date");
     if (box) {

@@ -1,4 +1,4 @@
-// Carica Firebase nel browser solo quando serve (commenti, "Ci sarò!", pannello admin).
+// Loads Firebase in the browser only when needed (comments, admin panel).
 import { CONFIG } from "../../site.config.mjs";
 
 const FB = "https://www.gstatic.com/firebasejs/11.0.2";
@@ -12,7 +12,7 @@ export async function firebase() {
     import(/* @vite-ignore */ `${FB}/firebase-auth.js`),
   ]);
   const app = initializeApp(CONFIG.firebase);
-  // §39 R-BOT-6: lasciapassare App Check (reCAPTCHA v3, invisibile) prima di usare il database
+  // §39 R-BOT-6: App Check pass (reCAPTCHA v3, invisible) before using the database
   if (CONFIG.appCheck?.siteKey) {
     const ac = await import(/* @vite-ignore */ `${FB}/firebase-app-check.js`);
     ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(CONFIG.appCheck.siteKey), isTokenAutoRefreshEnabled: true });

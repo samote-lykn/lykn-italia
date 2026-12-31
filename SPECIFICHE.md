@@ -165,7 +165,7 @@ Requisiti:
 ### 4.12 [v1.1] SEO — farsi trovare sui motori di ricerca
 
 **Pagine e indirizzi**
-- **R-SEO-1** Ogni pagina ha un indirizzo vero e leggibile, senza `#`: `/eventi/`, `/eventi/2026-12-16-milano-circolo-arci/`, `/musica/primo-ep/`, `/news/nuovo-singolo/`, `/bio/giulia/`.
+- **R-SEO-1** Ogni pagina ha un indirizzo vero e leggibile, senza `#`: `/events/`, `/events/2026-12-16-milano-circolo-arci/`, `/music/primo-ep/`, `/news/nuovo-singolo/`, `/bio/giulia/`.
 - **R-SEO-2** Ogni pagina arriva al browser **già completa in HTML**: testi, date e link sono leggibili anche senza JavaScript, quindi Google li indicizza subito e bene.
 - **R-SEO-3** Eventi, news e uscite hanno uno slug generato dal titolo (e dalla data e città per gli eventi). Lo slug non cambia se in seguito si modifica il titolo, per non rompere i link già indicizzati.
 - **R-SEO-4** Gli eventi passati restano online come pagine indicizzabili, segnati come "concluso".
@@ -503,7 +503,7 @@ Subito dopo la testata con il vetro, prima di "Prossimo live".
 
 - **R-CAL-1** Mostra il **mese corrente**, con frecce **‹ ›** per andare al mese precedente o successivo e un pulsante **"Oggi"** per tornare al mese corrente. Settimana da lunedì a domenica, nomi in italiano.
 - **R-CAL-2** [v1.5] Ogni giorno con almeno un evento ha dei **pallini in base ai membri presenti** (non al tipo di evento): un pallino per ogni membro, del colore della sua carta (D15); un unico pallino **olografico** se c'è tutto il gruppo (LYKN); un pallino **bianco tenue** se l'evento non indica membri. Più eventi nello stesso giorno: i pallini si sommano senza ripetizioni. Sotto il calendario la legenda con i nomi e i colori, con margine a sinistra allineato alla griglia. Il giorno di oggi è evidenziato.
-- **R-CAL-3** Toccando un giorno con eventi si apre la **pagina Live** (`/eventi/`) già filtrata su quel giorno (§16.3), es. `/eventi/?giorno=2026-12-16`. I giorni senza eventi non sono cliccabili.
+- **R-CAL-3** Toccando un giorno con eventi si apre la **pagina Live** (`/events/`) già filtrata su quel giorno (§16.3), es. `/events/?giorno=2026-12-16`. I giorni senza eventi non sono cliccabili.
 - **R-CAL-4** Se il mese non ha eventi compare "Nessun evento questo mese" e, se esiste, un link al prossimo mese con eventi.
 - **R-CAL-5** Il calendario mostra **tutti** gli eventi pubblicati, passati e futuri, compresi quelli annullati o rinviati (con la loro etichetta nell'elenco).
 - **R-CAL-6** Accessibilità: i giorni con eventi sono link raggiungibili da tastiera, con frecce per spostarsi tra i giorni; ogni giorno ha una descrizione per i lettori di schermo (es. "16 dicembre, 1 concerto ufficiale"). Il cambio di mese viene annunciato.
@@ -512,7 +512,7 @@ Subito dopo la testata con il vetro, prima di "Prossimo live".
 - **R-CAL-9** Gli orari sono quelli di Roma, come nel resto del sito.
 
 ### 16.3 Pagina Live con filtri
-La pagina `/eventi/` diventa l'elenco filtrabile di tutti gli eventi. Il calendario della home ci porta già filtrata sul giorno toccato.
+La pagina `/events/` diventa l'elenco filtrabile di tutti gli eventi. Il calendario della home ci porta già filtrata sul giorno toccato.
 
 - **R-FIL-1** Tre filtri sopra l'elenco:
   - **Titolo**: casella di ricerca; trova gli eventi il cui titolo contiene il testo (senza distinguere maiuscole e accenti);
@@ -523,7 +523,7 @@ La pagina `/eventi/` diventa l'elenco filtrabile di tutti gli eventi. Il calenda
 - **R-FIL-4** Senza filtri l'elenco resta come oggi: prima le date future, poi le passate. Con il filtro sul giorno si vedono gli eventi di quel giorno anche se è passato.
 - **R-FIL-5** Se nessun evento corrisponde: "Nessun evento con questi filtri" e il pulsante "Azzera filtri".
 - **R-FIL-6** Senza JavaScript la pagina mostra l'elenco completo (come oggi, buona per Google). I filtri funzionano nel browser sugli eventi già presenti nella pagina, senza letture da Firestore.
-- **R-FIL-7** La pagina filtrata ha l'URL canonico `/eventi/` (le versioni con filtri non vanno indicizzate come pagine diverse).
+- **R-FIL-7** La pagina filtrata ha l'URL canonico `/events/` (le versioni con filtri non vanno indicizzate come pagine diverse).
 
 ### 16.4 Nuovo campo evento: persone presenti
 - **R-EV-9** Ogni evento ha il campo **Persone presenti**: caselle da spuntare nel pannello admin (LYKN, Nut, Hong, Tui, William, Lego). Per un concerto di tutto il gruppo basta spuntare LYKN.
@@ -605,7 +605,7 @@ Restano tutti quelli del §14.5: meno animazioni su richiesta (aurora ferma, nie
 
 ### 17.6b Altre modifiche del 7 dicembre
 - **R-V14-4** Nessuna newsletter in tutto il sito (home, footer, pagina della fanpage, informativa privacy, configurazione).
-- **R-V14-5** Il sito è una **fanpage**, non un fan club: tutti i testi dicono "fanpage" (menu, pagina `/contatti/` "La fanpage", eventi "Evento della fanpage", informativa). Il valore interno del tipo di evento resta `fanclub`.
+- **R-V14-5** Il sito è una **fanpage**, non un fan club: tutti i testi dicono "fanpage" (menu, pagina `/contacts/` "La fanpage", eventi "Evento della fanpage", informativa). Il valore interno del tipo di evento resta `fanclub`.
 
 ### 17.7 Decisioni
 | # | Domanda | Proposta |
@@ -621,7 +621,7 @@ Restano tutti quelli del §14.5: meno animazioni su richiesta (aurora ferma, nie
 Richiesta del 7 dicembre 2026: il sito è in **italiano e inglese**. L'italiano resta la lingua principale (il sito è "LYKN Italia"); l'inglese serve ai fan di altri paesi.
 
 ### 18.1 Indirizzi e cambio lingua
-- **R-I18N-1** Italiano all'indirizzo principale (`/eventi/`, `/bio/`…), inglese sotto `/en/` (`/en/eventi/`, `/en/bio/`…). Ogni pagina esiste in entrambe le lingue (D29).
+- **R-I18N-1** Italiano all'indirizzo principale (`/events/`, `/bio/`…), inglese sotto `/en/` (`/en/events/`, `/en/bio/`…). Ogni pagina esiste in entrambe le lingue (D29).
 - **R-I18N-2** Nella barra in alto un selettore **IT / EN** porta alla stessa pagina nell'altra lingua (se si è su un evento, allo stesso evento), mantenendo i filtri della pagina Live.
 - **R-I18N-3** Lingua iniziale (D30, cambiata il 7 dicembre): alla prima visita, se il browser ha l'italiano tra le sue lingue si resta in italiano, altrimenti si passa alla stessa pagina in inglese. Il selettore IT / EN è sempre disponibile e la scelta fatta a mano viene ricordata sul dispositivo (vale più della lingua del browser). I motori di ricerca non vengono reindirizzati, così entrambe le versioni restano indicizzate. `x-default` punta alla versione inglese.
 - **R-I18N-4** `<html lang>` corretto per pagina, `hreflang` it/en/x-default su tutte le pagine, sitemap con le due versioni, `og:locale` `it_IT` / `en_GB`.
@@ -683,7 +683,7 @@ Richiesta del 7 dicembre 2026: con il paese dei messaggi (R-COM-1b) la bacheca m
 Richieste dirette del 7 dicembre 2026.
 
 - **R-V17-1** Nel menu c'è anche **Home** (prima voce).
-- **R-V17-2** La sezione "Live" si chiama **Eventi** (in inglese "Events"): menu, titoli, briciole di pane. In home "Prossimo live" diventa **"Prossimo evento"**. L'indirizzo resta `/eventi/`.
+- **R-V17-2** La sezione "Live" si chiama **Eventi** (in inglese "Events"): menu, titoli, briciole di pane. In home "Prossimo live" diventa **"Prossimo evento"**. L'indirizzo resta `/events/`.
 - **R-V17-3** La pagina **Musica** mostra in cima il profilo ufficiale dei LYKN su Spotify (player dell'artista, caricato solo dopo il consenso come gli altri player): `https://open.spotify.com/intl-it/artist/16JoSyjAZcwB1b8SvkTSXj`.
 - **R-V17-4** **Social ufficiali** della band: X, Instagram, TikTok e Facebook. Compaiono nel footer di tutte le pagine, nella pagina "La fanpage" (Canali ufficiali) e nei dati per Google (`sameAs`).
 - **R-V17-5** **Social dei singoli membri** su X, Instagram e TikTok: nella pagina "La fanpage" (una riga per membro) e nella pagina Bio di ogni membro.
@@ -1341,8 +1341,8 @@ Liste interessate: **Eventi, Video, Discografia, News, Biografia, Timeline, Prem
 Richiesta diretta (7 dicembre 2026): una sezione di giochini per le fan. Scelti: **Memory dei ragazzi**, **Quiz LYKN**, **Indovina la canzone dal brano**, **Che membro sei?** e **Collega la foto concept alla canzone**.
 
 ### 38.1 La sezione
-- **R-GAME-1** Nuova pagina **Giochi** (`/giochi/` e `/en/giochi/`), con interruttore in Impostazioni → Sezioni come le altre (§28). Nel menu del sito sta in "Altro" (D84).
-- **R-GAME-2** La pagina è un elenco di schede, una per gioco, con titolo, una riga di spiegazione e "Gioca". Ogni gioco si apre nella stessa pagina (`/giochi/#memory` ecc.), così si può condividere il link diretto.
+- **R-GAME-1** Nuova pagina **Giochi** (`/games/` e `/en/games/`), con interruttore in Impostazioni → Sezioni come le altre (§28). Nel menu del sito sta in "Altro" (D84).
+- **R-GAME-2** La pagina è un elenco di schede, una per gioco, con titolo, una riga di spiegazione e "Gioca". Ogni gioco si apre nella stessa pagina (`/games/#memory` ecc.), così si può condividere il link diretto.
 - **R-GAME-3** Tutto gira nel browser: nessun account, nessuna classifica, niente salvato sul database. Il **record personale** (tempo migliore, punteggio migliore) resta solo sul dispositivo (memoria del browser, non un cookie); la pagina Privacy lo dice in una riga.
 - **R-GAME-4** A fine partita: risultato, "Gioca ancora" e **"Condividi"** (testo tipo "Ho fatto 8/10 al Quiz LYKN di LYKN Italia" + link). Sul telefono usa la condivisione del sistema, sul PC copia il testo.
 - **R-GAME-5** Tutti i giochi si usano con dita, mouse e tastiera, hanno testi alternativi sulle foto, rispettano "riduci animazioni" e sono in italiano e inglese. Si controllano su telefono, iPad e PC.
@@ -1395,7 +1395,7 @@ Richiesta diretta (7 dicembre 2026): una sezione di giochini per le fan. Scelti:
 
 ### 38.9 Note di realizzazione
 - **Indovina la canzone: tolto** su richiesta (7 dicembre 2026). La prova A (D87) mostrava il titolo del video in grande nel lettore YouTube; dopo la prova si è deciso di non tenere il gioco. Restano 4 giochi; i campi del pannello per questo gioco non ci sono.
-- **Pagina**: `/giochi/` e `/en/giochi/`, voce "Giochi" in "Altro" (sul PC accanto a News) e nel footer; interruttore "Giochi" in Impostazioni → Sezioni. Una scheda per gioco con il record personale; ogni gioco si apre con `#memory`, `#quiz`, `#persona`, `#concept`.
+- **Pagina**: `/games/` e `/en/games/`, voce "Giochi" in "Altro" (sul PC accanto a News) e nel footer; interruttore "Giochi" in Impostazioni → Sezioni. Una scheda per gioco con il record personale; ogni gioco si apre con `#memory`, `#quiz`, `#persona`, `#concept`.
 - **Record**: in memoria del browser con la chiave `games` (aggiunta all'elenco della pagina Privacy). Memory: meno mosse, poi meno tempo, per livello. Quiz e Collega: percentuale migliore.
 - **Memory**: le coppie alternano i membri; un livello si disattiva se non ci sono abbastanza foto diverse (Facile 6, Medio 8, Difficile 12).
 - **Quiz**: fino a metà domande tue, il resto automatiche (anno di uscita, titolo thai, chi canta da solista, tipo di uscita, anno di una tappa della timeline, anno di un premio o nomination). Le domande automatiche usano solo titoli che compaiono una volta.
@@ -1463,7 +1463,7 @@ Note di realizzazione:
 ## 42. [approvata e realizzata] Nuovo sito: "Il diario"
 
 Richiesta diretta (23 dicembre 2026): rifare completamente il sito, carino da vedere, chiaro, che faccia venire voglia di tornare spesso a guardare gli eventi, con un logo nuovo. Tutte le 8 proposte dell'intervista sono state accettate.
-Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html](design/v3/loghi.html) (loghi). Sostituisce la grafica dei §14, §17, §26, §33, §34 e §41.
+Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/logos.html](design/v3/logos.html) (loghi). Sostituisce la grafica dei §14, §17, §26, §33, §34 e §41.
 
 ### 42.1 Cosa resta
 - **R-DIA-1** Indirizzi, contenuti, database, regole, italiano/inglese, sezioni accese e spente, disclaimer da fan site e SEO non cambiano. Il pannello admin cambia solo logo e colori.
@@ -1493,7 +1493,7 @@ Bozze: [design/v3/home.html](design/v3/home.html) (home), [design/v3/loghi.html]
 
 ### 42.7 Realizzazione (23 dicembre 2026)
 - Home: `src/lib/home.js` prepara biglietto, settimana e prossime date sia nella build sia nel browser, perché "oggi" lo decide l'orologio di chi guarda. Un evento con orario resta "di oggi" fino a 3 ore dopo l'inizio.
-- "Novità": `src/scripts/visita.js`. La data di inserimento dell'evento è quella registrata da Firestore. Alla prima visita non c'è nessuna stella.
+- "Novità": `src/scripts/visit.js`. La data di inserimento dell'evento è quella registrata da Firestore. Alla prima visita non c'è nessuna stella.
 - Calendario da seguire: `/calendario.ics` e `/en/calendario.ics`, con gli eventi degli ultimi 60 giorni e tutti i futuri.
 - Con la sezione LYKN spenta le photocard in home restano, con la sagoma della mascotte, e portano agli eventi del membro.
 - Pagina 404: vale anche in sviluppo per la radice e per gli indirizzi senza "/" finale (`astro.config.mjs`).
@@ -1728,7 +1728,7 @@ Richiesta diretta: "tabelle > devo poter fare edit inline".
 
 ## 49. Il ticket ricordo di ogni evento (dicembre 2026) – APPROVATO E REALIZZATO
 
-Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome. Anteprima: `design/ticket/anteprima-ticket.png`.
+Ogni fan può creare e scaricare il proprio ticket di un evento, con il suo nome. Anteprima: `design/ticket/ticket-preview.png`.
 
 ### 49.1 Dove
 - **R-TCK-1** Nella pagina di ogni evento, anche passato, c'è il pulsante "Crea il tuo ticket". Non c'è per gli eventi annullati. C'è anche nel biglietto della home, per l'evento mostrato in quel momento.
@@ -1834,7 +1834,7 @@ Realizzazione:
 - Su computer e iPad il testo sta a sinistra e LYKYOU a destra; sotto i 760 px è tutto in colonna.
 - Peso misurato: immagine ferma 39 KB, codice circa 150 KB compresso, modello 848 KB.
 - Le istruzioni per le frecce compaiono sotto i pulsanti quando si arriva lì con la tastiera.
-- `design/lykyou-3d/` contiene i due script: `lykyou.py` crea la scena in Blender, `esporta.py` la esporta. Il file `.blend` (13 MB) resta fuori, per non appesantire il progetto pubblico.
+- `design/lykyou-3d/` contiene i due script: `lykyou.py` crea la scena in Blender, `export.py` la esporta. Il file `.blend` (13 MB) resta fuori, per non appesantire il progetto pubblico.
 - Da fare: prova su un telefono Samsung vero (R-3D-17).
 
 ---
@@ -1846,7 +1846,7 @@ Richiesta diretta (24 dicembre 2026): "un mondo fantasy dove far pascolare LYKYO
 Già scelto: una **pagina del sito**; LYKYOU **vive da solo e chi guarda interagisce**; **ora vera più pulsanti** per notte e temporale; si costruisce **a tappe**, partendo da prato, baita e tre giochi.
 
 ### 51.1 Dove
-- **R-MON-1** Nuova pagina "Il mondo di LYKYOU" (`/mondo/`) e "LYKYOU's World" (`/en/mondo/`). Il mondo occupa tutto lo schermo sotto il menu.
+- **R-MON-1** Nuova pagina "Il mondo di LYKYOU" (`/world/`) e "LYKYOU's World" (`/en/world/`). Il mondo occupa tutto lo schermo sotto il menu.
 - **R-MON-2** Ci si arriva dalla pagina Giochi, da "Altro" nel menu e dal blocco "Gioca con LYKYOU" della home, con un piccolo pulsante giallo con la sola icona "entra" (freccia che va dentro una porta), in basso a destra di LYKYOU, sul bordo del riquadro (richiesta del 24 dicembre); il nome "Entra nel suo mondo" lo leggono gli screen reader e compare fermandosi con il mouse. Compare solo se la sezione è accesa; per il resto il blocco resta com'è.
 - **R-MON-3** Nel pannello, in Impostazioni → Sezioni, un interruttore "Il mondo di LYKYOU". Resta spento finché la prima tappa non è approvata: la si prova in locale.
 
@@ -1914,10 +1914,10 @@ Ogni tappa si prova a 320, 375, 768, 1024 e 1440 px, con mouse, tocco e tastiera
 Rischio principale: la fluidità sul telefono, perché LYKYOU, erba e ombre insieme pesano molto più del blocco della home. Per questo la tappa 1 comincia da una prova di velocità, prima di rifinire i dettagli.
 
 ### 51.10 Realizzazione della tappa 1
-- **Pagina**: `src/views/World.astro`, avvio in `src/scripts/mondo.js` (scarica il 3D solo qui). Nel menu la voce è "Mondo" ("World" in inglese), perché con tutte le sezioni accese il nome intero non ci sta.
+- **Pagina**: `src/views/World.astro`, avvio in `src/scripts/world.js` (scarica il 3D solo qui). Nel menu la voce è "Mondo" ("World" in inglese), perché con tutte le sezioni accese il nome intero non ci sta.
 - **Interruttore**: chiave `world` in `src/lib/sections.js`. A differenza delle altre sezioni parte spenta: online la pagina, i link e la scheda nei Giochi compaiono solo dopo averla accesa nel pannello e aver pubblicato. In locale si vede sempre.
-- **Codice** in `src/scripts/mondo/`: `mondo.js` (inquadratura, dita, ritmo), `terreno.js` (prato, fiori, lago, alberi), `cielo.js` (ora vera, luce, montagne), `casa.js` (baita, tavolino, isolette), `giochi.js` (pallone, farfalle, polline, lucciole), `vita.js` (cosa fa LYKYOU), `suoni.js`, `pittura.js` (acquerello).
-- **LYKYOU** è lo stesso della home: `lykyou/motore.js` ha una modalità "mondo". Usa 24.000 triangoli invece di 97.000 (`lykyou-leggero.dat`, 121 KB, creato da `design/lykyou-3d/alleggerisci.mjs`).
+- **Codice** in `src/scripts/world/`: `mondo.js` (inquadratura, dita, ritmo), `terreno.js` (prato, fiori, lago, alberi), `cielo.js` (ora vera, luce, montagne), `casa.js` (baita, tavolino, isolette), `giochi.js` (pallone, farfalle, polline, lucciole), `vita.js` (cosa fa LYKYOU), `suoni.js`, `pittura.js` (acquerello).
+- **LYKYOU** è lo stesso della home: `lykyou/motore.js` ha una modalità "mondo". Usa 24.000 triangoli invece di 97.000 (`lykyou-leggero.dat`, 121 KB, creato da `design/lykyou-3d/simplify.mjs`).
 - **Peso misurato**: circa 1,2 MB compressi, di cui 850 KB già scaricati da chi viene dalla home.
 - **Velocità misurata**: 60 immagini al secondo sul Mac, anche con il processore rallentato di 6 volte. La scheda grafica di un telefono non si può simulare.
 - **Il tavolino con la teiera** c'è già; il tè si prepara dalla tappa 2.
@@ -1930,7 +1930,7 @@ Rischio principale: la fluidità sul telefono, perché LYKYOU, erba e ombre insi
 - **Da solo**: di giorno a volte prepara il tè o tira sassi, di notte guarda la luna.
 - **Inquadratura**: se il gioco è scelto da chi visita, la vista si gira verso la scena; se LYKYOU lo fa da solo, resta ferma.
 - **Menu "Gioca"**: i giochi (otto dalla tappa 3), quattro per riga, sopra il pulsante; con il telefono in orizzontale si apre di lato su una riga. Il pulsante non si sposta: aperto diventa "Chiudi". Giorno/Notte e Suoni restano in alto.
-- **Codice**: `src/scripts/mondo/oggetti.js` (teiera, tazze, sasso, macchie); braccia, muso e palpebre comandabili in `lykyou/motore.js`.
+- **Codice**: `src/scripts/world/items.js` (teiera, tazze, sasso, macchie); braccia, muso e palpebre comandabili in `lykyou/motore.js`.
 - **Misure**: 60 immagini al secondo sul Mac; 30 minuti di vita simulata e 160 giochi interrotti a metà senza errori.
 - **Prova sul Samsung vero**: fatta il 24 dicembre 2026, va fluido.
 
@@ -1942,7 +1942,7 @@ Rischio principale: la fluidità sul telefono, perché LYKYOU, erba e ombre insi
 - **Interno della baita**: letto con coperta a quadri, camino, finestra che mostra il tempo di fuori, sei quadretti. "A casa" fa entrare LYKYOU, che si siede davanti al camino; il pulsante diventa "Esci" e dopo circa mezzo minuto esce da solo.
 - **Quadretti**: la foto è quella della pagina del membro oppure la prima del memory. Se manca, o se il server della foto non ne permette l'uso nel 3D, resta un disegno con nome e cuore nel colore del membro.
 - **Pulsanti del cielo**: tre (Giorno/Notte, Temporale, Suoni). Sul telefono in verticale stanno in colonna a destra.
-- **Codice** in `src/scripts/mondo/`: `stanza.js` (interno e coperta), `tempo.js` (temporale), `aquilone.js`.
+- **Codice** in `src/scripts/world/`: `stanza.js` (interno e coperta), `tempo.js` (temporale), `aquilone.js`.
 - **Misure**: 60 immagini al secondo sul Mac; circa 1,4 MB compressi; 28 minuti di vita simulata e 390 azioni interrotte a caso senza blocchi.
 - **Da fare**: prova della tappa 3 sul Samsung vero.
 
@@ -1996,7 +1996,7 @@ Richiesta: LYKYOU impara le coreografie dei LYKN dalle "Dance practice" ufficial
 | D137 | E le altre 13 canzoni? | **Una alla volta**, dopo che Charm ti piace |
 
 ### 52.6 Come è fatto
-- `src/scripts/lykyou/balli/charm.js` (le pose), `balli/ballo.js` (le legge), `src/scripts/mondo/musica.js` (video e orologio). Il motore riceve l'orologio del video: `balla(orologio)`; senza, tiene il tempo da solo.
+- `src/scripts/lykyou/dances/charm.js` (le pose), `balli/ballo.js` (le legge), `src/scripts/world/music.js` (video e orologio). Il motore riceve l'orologio del video: `balla(orologio)`; senza, tiene il tempo da solo.
 - Ogni braccio ha cinque ossa in fila (17-21 e 22-26), usate solo nel ballo: la coreografia dice dove va la zampa e da che parte punta il gomito, il motore piega il braccio.
 - Il menu "Gioca" ha 9 voci, in 3 colonne. Mentre si sceglie se mettere la musica LYKYOU si sposta nello spazio libero; quando il video parte, `data-musica` restringe la scena e apre la fascia.
 - Se YouTube non risponde entro 9 secondi, dà errore o manca la rete, il riquadro si chiude e LYKYOU balla in silenzio. Se il telefono blocca la partenza automatica, compare "Tocca play sul video per cominciare".

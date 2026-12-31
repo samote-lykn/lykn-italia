@@ -1,35 +1,35 @@
 rules_version = '2';
 
-// Regole di sicurezza Firestore.
-// Qui l'UID dell'admin resta un segnaposto (INSERISCI_UID_ADMIN): quello vero sta in .env (ADMIN_UID).
-// 1) npm run rules → crea firestore.deploy.rules con l'UID vero (file non pubblicato nel repository)
-// 2) Pubblica: Firebase Console → Firestore → Regole → incolla firestore.deploy.rules → Pubblica
-//    (oppure: firebase deploy --only firestore:rules)
+// Firestore security rules.
+// Here the admin UID stays a placeholder (INSERT_ADMIN_UID): the real one is in .env (ADMIN_UID).
+// 1) npm run rules → creates firestore.deploy.rules with the real UID (file not published in the repository)
+// 2) Publish: Firebase Console → Firestore → Rules → paste firestore.deploy.rules → Publish
+//    (or: firebase deploy --only firestore:rules)
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      return request.auth != null && request.auth.uid == "INSERISCI_UID_ADMIN";
+      return request.auth != null && request.auth.uid == "INSERT_ADMIN_UID";
     }
-    // §28 R-SEZ-4: una sezione spenta dal pannello (settings/site.sections.<k> == false) non si legge dall'esterno.
-    // Senza la mappa "sections" tutto resta acceso.
-    // Se settings/site non esiste ancora (database appena creato) è tutto acceso.
+    // §28 R-SEZ-4: a section switched off in the panel (settings/site.sections.<k> == false) can't be read from outside.
+    // Without the "sections" map everything stays on.
+    // If settings/site doesn't exist yet (database just created) everything is on.
     function on(k) {
       let site = /databases/$(database)/documents/settings/site;
       return !exists(site) || get(site).data.get("sections", {}).get(k, true) != false;
     }
 
-    // §39 R-BOT-1/2: contatore dei messaggi del giorno (giorno UTC = millisecondi / 86400000).
+    // §39 R-BOT-1/2: counter of the day's messages (UTC day = milliseconds / 86400000).
     function today() {
-      return string(request.time.toMillis() / 86400000); // divisione tra interi: già arrotondata per difetto
+      return string(request.time.toMillis() / 86400000); // integer division: already rounded down
     }
-    // §39 R-BOT-5: niente link nei messaggi
+    // §39 R-BOT-5: no links in messages
     function noLinks(s) {
       return !s.matches('(?is).*(https?://|www\\.).*');
     }
 
-    // Contenuti: tutti leggono, solo l'admin scrive.
+    // Content: everyone reads, only the admin writes.
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /videos/{id}   { allow read: if isAdmin() || on("video"); allow write: if isAdmin(); }
     match /posts/{id}    { allow read: if isAdmin() || on("news"); allow write: if isAdmin(); }
@@ -37,19 +37,19 @@ service cloud.firestore {
     match /releases/{id} { allow read: if isAdmin() || on("music"); allow write: if isAdmin(); }
 
     match /events/{id}   { allow read: if isAdmin() || on("events"); allow write: if isAdmin(); }
-    // Timeline dell'evoluzione e premi (spec §25)
+    // Evolution timeline and awards (spec §25)
     match /timeline/{id} { allow read: if isAdmin() || on("bio"); allow write: if isAdmin(); }
     match /awards/{id}   { allow read: if isAdmin() || on("bio"); allow write: if isAdmin(); }
-    // Cinema e photocard (spec §27)
+    // Cinema and photocards (spec §27)
     match /screen/{id}     { allow read: if isAdmin() || on("cinema"); allow write: if isAdmin(); }
     match /photocards/{id} { allow read: if isAdmin() || on("photocard"); allow write: if isAdmin(); }
-    // Giochi (spec §38): foto del Memory, domande del quiz, test "Che membro sei?"
+    // Games (spec §38): Memory photos, quiz questions, "Che membro sei?" test
     match /memory/{id}  { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
     match /quiz/{id}    { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
     match /persona/{id} { allow read: if isAdmin() || on("games"); allow write: if isAdmin(); }
 
-    // §39 R-BOT-1…4: un messaggio ogni 20 secondi da tutto il sito, al massimo 300 al giorno.
-    // Il sito aggiorna throttle/<giorno> nella stessa operazione del messaggio (vedi comments → create).
+    // §39 R-BOT-1…4: one message every 20 seconds across the whole site, 300 a day at most.
+    // The site updates throttle/<day> in the same operation as the message (see comments → create).
     match /throttle/{d} {
       allow read, delete: if isAdmin();
       allow create: if d == today() &&
@@ -63,30 +63,30 @@ service cloud.firestore {
         request.resource.data.count <= 300;
     }
 
-    // Cartina dei fan (spec §19): un solo documento con il numero di messaggi pubblicati per paese.
+    // Fan map (spec §19): a single document with the number of published messages per country.
     match /stats/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Destinatari della bacheca (spec §21, R-LY-11): lists/recipients = { items: [...], ids: [...] }.
-    // Lo crea il pannello admin al primo accesso.
+    // Board recipients (spec §21, R-LY-11): lists/recipients = { items: [...], ids: [...] }.
+    // Created by the admin panel on the first sign-in.
     match /lists/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Commenti anonimi: chiunque può crearne uno (in attesa di approvazione),
-    // il pubblico vede solo quelli approvati, l'admin modera.
+    // Anonymous comments: anyone can create one (waiting for approval),
+    // the public sees only approved ones, the admin moderates.
     match /comments/{id} {
       allow read: if isAdmin() || (resource.data.approved == true &&
         (resource.data.target != "guestbook" || on("board")));
       allow create: if
-        // §28: niente messaggi nuovi nelle sezioni spente
+        // §28: no new messages in sections switched off
         (request.resource.data.target != "guestbook" || on("board")) &&
         (!request.resource.data.target.matches("^post:.*") || on("news")) &&
         request.resource.data.keys().hasOnly(["target", "name", "text", "country", "to", "createdAt", "approved"]) &&
-        // bacheca: "to" obbligatorio e presente nell'elenco dei destinatari (R-LY-14); news: niente "to" (R-LY-16); sui singoli eventi non si scrive più (R-DOO-19)
+        // board: "to" required and present in the recipient list (R-LY-14); news: no "to" (R-LY-16); single events take no more messages (R-DOO-19)
         ((request.resource.data.target == "guestbook" && "to" in request.resource.data && request.resource.data.to is string &&
           request.resource.data.to in get(/databases/$(database)/documents/lists/recipients).data.ids) ||
          (request.resource.data.target != "guestbook" && !("to" in request.resource.data))) &&
@@ -98,14 +98,14 @@ service cloud.firestore {
         request.resource.data.name is string && request.resource.data.name.size() <= 40 &&
         request.resource.data.text is string && request.resource.data.text.size() >= 2 &&
         request.resource.data.text.size() <= 1000 &&
-        // §39 R-BOT-5: niente link
+        // §39 R-BOT-5: no links
         noLinks(request.resource.data.text) && noLinks(request.resource.data.name) &&
-        // §39 R-BOT-1: il contatore del giorno è aggiornato nello stesso istante (stessa operazione)
+        // §39 R-BOT-1: the day counter is updated at the same instant (same operation)
         getAfter(/databases/$(database)/documents/throttle/$(today())).data.last == request.time;
       allow update, delete: if isAdmin();
     }
 
-    // Tutto il resto è chiuso.
+    // Everything else is closed.
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -1,5 +1,5 @@
-// Pannello admin (spec §24): login unico, menu a tutto schermo, dashboard, liste con filtri, modifica in un riquadro a parte.
-// Dopo ogni salvataggio aggiorna settings/meta.updatedAt: la build oraria lo usa per sapere se rigenerare il sito.
+// Admin panel (spec §24): single sign-in, full-screen menu, dashboard, lists with filters, editing in a separate drawer.
+// After every save it updates settings/meta.updatedAt: the hourly build uses it to know whether to rebuild the site.
 import { CONFIG, DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
 import { esc, fmtDate, slugify, eventSlug, TINTS, personColors } from "../lib/util.js";
@@ -14,7 +14,7 @@ import { INLINE, openCell } from "./admin-cell.js";
 const $main = document.getElementById("main-in");
 const $sec = document.getElementById("sec");
 const $tools = document.getElementById("top-tools");
-// §44 R-TAB-8: le intestazioni delle tabelle si fermano subito sotto il menu, qualunque sia la sua altezza
+// §44 R-TAB-8: the table headers stop right below the menu, whatever its height
 new ResizeObserver(([e]) => document.documentElement.style.setProperty("--top-h", `${Math.round(e.target.getBoundingClientRect().height)}px`)).observe(document.querySelector("header.top"));
 const BASE = import.meta.env.BASE_URL;
 
@@ -22,7 +22,7 @@ const SEO_FIELDS = [
   ["seoTitle", "Titolo SEO (facoltativo, max 60 caratteri: vuoto = automatico)", "text", false, 60],
   ["seoDescription", "Descrizione SEO (facoltativa, max 155 caratteri: vuoto = automatica)", "textarea-short", false, 155],
 ];
-// Versione inglese (spec §18.3, R-I18N-9): tutti facoltativi. Se vuoti, la pagina inglese mostra il testo italiano.
+// English version (spec §18.3, R-I18N-9): all optional. If empty, the English page shows the Italian text.
 const EN = (label) => `🇬🇧 ${label} in inglese (facoltativo)`;
 const SEO_EN = [
   ["seoTitleEn", EN("Titolo SEO"), "text", false, 60],
@@ -30,11 +30,11 @@ const SEO_EN = [
 ];
 
 const PEOPLE = CONFIG.people || [];
-const MEMBERS = PEOPLE.filter(([id]) => id !== "lykn"); // i cinque membri, senza il gruppo
+const MEMBERS = PEOPLE.filter(([id]) => id !== "lykn"); // the five members, without the group
 const personName = (id) => PEOPLE.find(([p]) => p === id)?.[1] || id;
 const has = (text, q) => String(text || "").toLowerCase().includes(q.trim().toLowerCase());
 
-// Piattaforma dei video (R-ADM-6)
+// Video platform (R-ADM-6)
 const PLATFORMS = [["youtube", "YouTube"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["other", "Altro"]];
 const platformOf = (url = "") => /youtu\.?be/i.test(url) ? "youtube" : /instagram\.com/i.test(url) ? "instagram" : /tiktok\.com/i.test(url) ? "tiktok" : "other";
 const ytId = (url = "") => url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
@@ -42,7 +42,7 @@ const ytId = (url = "") => url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\
 const MONTH_YEAR = new Intl.DateTimeFormat("it", { month: "long", year: "numeric", timeZone: ROME });
 const dateLabel = (d) => !d.date ? "" : d.precision === "year" ? String(d.date.getFullYear()) : d.precision === "month" ? MONTH_YEAR.format(d.date) : fmtDate(d.date);
 
-// Contenuti a cui manca la versione inglese (dashboard, R-ADM-15)
+// Content missing the English version (dashboard, R-ADM-15)
 function missingEn(col, d) {
   if (col === "events") return !d.titleEn || (!!d.description && !d.descriptionEn);
   if (col === "posts") return !d.titleEn || !d.bodyEn;
@@ -51,9 +51,9 @@ function missingEn(col, d) {
   return false;
 }
 
-// Definizione delle sezioni editabili. Aggiungere un campo qui = compare nel riquadro di modifica.
-// slug: come generarlo alla creazione. Dopo resta fisso (R-SEO-3).
-// Discografia: icone dei link presenti nella riga (Spotify, YouTube, altro), cliccabili
+// Definition of the editable sections. A field added here shows up in the edit drawer.
+// slug: how to generate it on creation. Afterwards it never changes (R-SEO-3).
+// Discography: icons of the links in the row (Spotify, YouTube, other), clickable
 const REL_LINKS = [["spotifyUrl", "spotify", "Spotify"], ["youtubeUrl", "youtube", "YouTube"], ["otherUrl", "link", "altro link"]];
 const relLinks = (d) => {
   const a = REL_LINKS.filter(([k]) => d[k]).map(([k, i, n]) => `<a class="rel-link ${i}" href="${esc(d[k])}" target="_blank" rel="noopener" aria-label="Apri &quot;${esc(d.title)}&quot; su ${n}" title="${n}">${ico(i)}</a>`);
@@ -62,7 +62,7 @@ const relLinks = (d) => {
 
 const SECTIONS = {
   events: {
-    label: "Eventi", one: "evento", nuovo: "Nuovo evento", orderBy: ["date", "desc"], slug: eventSlug, path: "eventi",
+    label: "Eventi", one: "evento", newLabel: "Nuovo evento", orderBy: ["date", "desc"], slug: eventSlug, path: "events",
     fields: [
       ["title", "Titolo", "text", true], ["date", "Data e ora (come te la passano)", "datetime-tz", true],
       ["kind", "Tipologia", "select:concert=Concerto|official=Evento ufficiale (fan meeting, dirette, TV…)|fanclub=Evento fanpage", true],
@@ -78,7 +78,7 @@ const SECTIONS = {
     ],
   },
   videos: {
-    label: "Video", one: "video", nuovo: "Nuovo video", orderBy: ["date", "desc"],
+    label: "Video", one: "video", newLabel: "Nuovo video", orderBy: ["date", "desc"],
     fields: [
       ["title", "Titolo", "text", true],
       ["url", "Link (YouTube, Instagram post/reel, TikTok video)", "url", true],
@@ -94,7 +94,7 @@ const SECTIONS = {
     ],
   },
   releases: {
-    label: "Discografia", one: "uscita", nuovo: "Nuova uscita", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "musica",
+    label: "Discografia", one: "uscita", newLabel: "Nuova uscita", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "music",
     fields: [
       ["title", "Titolo (inglese ufficiale, es. You Shine I Choose)", "text", true],
       ["titleTh", "Titolo thai (es. ล็อกมง; vuoto se il titolo è solo inglese)"],
@@ -115,7 +115,7 @@ const SECTIONS = {
     ],
   },
   posts: {
-    label: "News", one: "news", nuovo: "Nuova news", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "news",
+    label: "News", one: "news", newLabel: "Nuova news", orderBy: ["date", "desc"], slug: (d) => slugify(d.title), path: "news",
     fields: [
       ["title", "Titolo", "text", true], ["date", "Data", "datetime", true],
       ["imageUrl", "Immagine (URL)", "url"], ["imageAlt", "Descrizione dell'immagine (testo alternativo)"],
@@ -126,7 +126,7 @@ const SECTIONS = {
     ],
   },
   pages: {
-    label: "Biografia", one: "pagina", nuovo: "Nuova pagina", orderBy: ["order", "asc"], slug: (d) => slugify(d.title), path: "bio",
+    label: "Biografia", one: "pagina", newLabel: "Nuova pagina", orderBy: ["order", "asc"], slug: (d) => slugify(d.title), path: "bio",
     fields: [
       ["title", "Titolo / Nome", "text", true],
       ["type", "Tipo", "select:band=Pagina band|member=Membro", true],
@@ -144,9 +144,9 @@ const SECTIONS = {
       ...SEO_EN,
     ],
   },
-  // Timeline dell'evoluzione dei LYKN (spec §25.3, R-EVO-2)
+  // LYKN evolution timeline (spec §25.3, R-EVO-2)
   timeline: {
-    label: "Timeline", one: "tappa", nuovo: "Nuova tappa", orderBy: ["date", "asc"],
+    label: "Timeline", one: "tappa", newLabel: "Nuova tappa", orderBy: ["date", "asc"],
     fields: [
       ["title", "Titolo della tappa", "text", true],
       ["date", "Data (se sai solo l'anno metti il 1° gennaio)", "date", true],
@@ -158,9 +158,9 @@ const SECTIONS = {
       ["titleEn", EN("Titolo")], ["descriptionEn", EN("Testo breve"), "textarea-short"], ["imageAltEn", EN("Descrizione dell'immagine")],
     ],
   },
-  // Premi e nomination (spec §25.4, R-AWD-3)
+  // Awards and nominations (spec §25.4, R-AWD-3)
   awards: {
-    label: "Premi", one: "premio", nuovo: "Nuovo premio", orderBy: ["year", "desc"],
+    label: "Premi", one: "premio", newLabel: "Nuovo premio", orderBy: ["year", "desc"],
     fields: [
       ["title", "Nome del premio (es. \"Nome del premio 2025\")", "text", true],
       ["category", "Categoria (es. Miglior gruppo)"],
@@ -173,7 +173,7 @@ const SECTIONS = {
   },
   // Cinema (spec §27.1, R-CIN-1/2)
   screen: {
-    label: "Cinema", one: "titolo", nuovo: "Nuovo titolo", orderBy: ["date", "desc"],
+    label: "Cinema", one: "titolo", newLabel: "Nuovo titolo", orderBy: ["date", "desc"],
     fields: [
       ["kind", "Tipo", "select:series=Serie|film=Film", true],
       ["title", "Titolo", "text", true],
@@ -186,9 +186,9 @@ const SECTIONS = {
     ],
     validate: (v) => (v.cast.length ? "" : "Segna almeno un membro presente nel cast."),
   },
-  // Photocard (spec §27.2, R-PC-1/2)
+  // Photocards (spec §27.2, R-PC-1/2)
   photocards: {
-    label: "Photocard", one: "edizione", nuovo: "Nuova edizione", orderBy: ["year", "desc"],
+    label: "Photocard", one: "edizione", newLabel: "Nuova edizione", orderBy: ["year", "desc"],
     fields: [
       ["title", "Nome dell'edizione", "text", true],
       ["year", "Anno di uscita", "number", true],
@@ -203,7 +203,7 @@ const SECTIONS = {
     ],
   },
   memory: {
-    label: "Giochi: Memory", one: "foto", nuovo: "Nuova foto", orderBy: ["person", "asc"],
+    label: "Giochi: Memory", one: "foto", newLabel: "Nuova foto", orderBy: ["person", "asc"],
     fields: [
       ["imageUrl", "Foto (URL; meglio quadrata, si vede bene il viso)", "url", true],
       ["person", "Membro", `select:${MEMBERS.map(([id, n]) => `${id}=${n}`).join("|")}`, true],
@@ -211,7 +211,7 @@ const SECTIONS = {
     ],
   },
   quiz: {
-    label: "Giochi: Quiz", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"],
+    label: "Giochi: Quiz", one: "domanda", newLabel: "Nuova domanda", orderBy: ["question", "asc"],
     fields: [
       ["question", "Domanda", "text", true],
       ["a1", "Risposta 1", "text", true], ["a1En", EN("Risposta 1")],
@@ -224,7 +224,7 @@ const SECTIONS = {
     ],
   },
   persona: {
-    label: "Giochi: Che membro sei?", one: "domanda", nuovo: "Nuova domanda", orderBy: ["question", "asc"], sort: (a, b) => (a.order ?? 99) - (b.order ?? 99),
+    label: "Giochi: Che membro sei?", one: "domanda", newLabel: "Nuova domanda", orderBy: ["question", "asc"], sort: (a, b) => (a.order ?? 99) - (b.order ?? 99),
     fields: [
       ["order", "Ordine", "number"],
       ["question", "Domanda", "text", true],
@@ -263,7 +263,7 @@ const SECTIONS = {
   dashboard: { label: "Dashboard" },
 };
 
-// Menu a tutto schermo (R-ADM-1)
+// Full-screen menu (R-ADM-1)
 const MENU = [
   ["", ["dashboard"]],
   ["Contenuti", ["events", "videos", "releases", "posts", "pages", "timeline", "awards", "screen", "photocards"]],
@@ -278,12 +278,12 @@ const REGION = new Intl.DisplayNames(["it"], { type: "region" });
 const countryName = (code) => { try { return REGION.of(code) || code; } catch { return code; } };
 const stateOf = (c) => (c.approved ? "approved" : c.hidden ? "hidden" : "pending");
 
-// Indirizzo con #sezione cambiato a mano o con indietro/avanti: apre quella sezione
+// Address with #section changed by hand or with back/forward: opens that section
 addEventListener("hashchange", () => { const k = location.hash.slice(1); if (user && SECTIONS[k] && k !== current) go(k); });
 
 async function start() {
   if (DEMO_MODE) {
-    // Anteprima: stesso pannello, ma con un finto database in memoria (niente viene salvato).
+    // Preview: same panel, but with a fake in-memory database (nothing is saved).
     fb = (await import("./fake-firebase.js")).fakeFirebase();
     document.querySelector("header.top").insertAdjacentHTML("afterend", `<aside class="demo admin-demo" aria-label="Anteprima">Anteprima del pannello con i dati di esempio: le modifiche non vengono salvate e spariscono ricaricando la pagina. Per usarlo davvero configura Firebase in <code>site.config.mjs</code>.</aside>`);
   } else fb = await firebase();
@@ -314,8 +314,8 @@ function renderLogin(err = "") {
   });
 }
 
-// ---------- Conferma prima di ogni azione (R-ADM-17) ----------
-/** Chiede conferma in un piccolo riquadro. Restituisce true solo se si preme ✓. */
+// ---------- Confirmation before every action (R-ADM-17) ----------
+/** Asks for confirmation in a small box. Returns true only if ✓ is pressed. */
 function ask(question, okLabel = "Conferma", icon = "check") {
   return new Promise((resolve) => {
     const dlg = document.createElement("dialog");
@@ -327,15 +327,15 @@ function ask(question, okLabel = "Conferma", icon = "check") {
     document.body.append(dlg);
     dlg.addEventListener("close", () => { resolve(dlg.returnValue === "ok"); dlg.remove(); if (opener?.isConnected) opener.focus(); });
     dlg.showModal();
-    dlg.querySelector("[data-no]").focus(); // il fuoco su "Annulla": Invio per sbaglio non fa danni
+    dlg.querySelector("[data-no]").focus(); // focus on "Annulla" (cancel): Enter by mistake does no harm
   });
 }
 
-// ---------- Guscio: barra in alto, menu, riquadro di modifica, barra di pubblicazione ----------
+// ---------- Shell: top bar, menu, edit drawer, publish bar ----------
 
 function renderShell(u) {
   user = u;
-  // R-ADM-2: dopo il login la Dashboard; ricaricando, la sezione in cui eri (salvata nell'indirizzo, es. #events)
+  // R-ADM-2: after sign-in the Dashboard; on reload, the section you were in (kept in the address, e.g. #events)
   const fromHash = location.hash.slice(1);
   current = !justLoggedIn && SECTIONS[fromHash] ? fromHash : "dashboard";
   $tools.innerHTML = `${lt("external", "Vai al sito", BASE, 'target="_blank" rel="noopener"', "ghost", "Apre il sito in una nuova scheda")}${bt("logout", "Esci", "data-logout")}`;
@@ -352,13 +352,13 @@ function renderShell(u) {
   fb.fs.getDoc(fb.fs.doc(fb.db, "settings", "site")).then((d) => { siteSettings = d.exists() ? d.data() : {}; if (user) renderNav(); }).catch(() => {});
   go(current);
 }
-// Sezione del sito di ogni sezione del pannello: se è spenta, nel menu compare "spenta" (R-SEZ-6)
+// Site section of each panel section: when it is off, the menu shows "spenta" (R-SEZ-6)
 const SITE_KEY = { events: "events", videos: "video", releases: "music", posts: "news", pages: "bio", timeline: "bio", awards: "bio", screen: "cinema", photocards: "photocard", memory: "games", quiz: "games", persona: "games" };
 let siteSettings = {};
 const offTag = (k) => (SITE_KEY[k] && !isOn(siteSettings, SITE_KEY[k]) ? ' <span class="badge off">spenta</span>' : "");
 
-// ---------- Menu del pannello come quello del sito (§32 R-AM-1…3) ----------
-// PC: barra a pillole con le tendine "Contenuti" e "Impostazioni". iPad verticale e telefono: dock in basso con i riquadri.
+// ---------- Panel menu like the site's (§32 R-AM-1…3) ----------
+// PC: pill bar with the "Contenuti" and "Impostazioni" dropdowns. Vertical iPad and phone: dock at the bottom with the boxes.
 const NAV_GROUPS = {
   content: ["videos", "releases", "posts", "pages", "timeline", "awards", "screen", "photocards", "memory", "quiz", "persona"],
   site: ["settings", "recipients"],
@@ -423,7 +423,7 @@ function renderNav() {
   document.querySelectorAll("[data-sub]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openSubBtn === b ? closeSub() : openSub(b); }));
 }
 
-/** Apre una sezione. preset: filtri già impostati (es. dalla dashboard "solo senza inglese"). */
+/** Opens a section. preset: filters already set (e.g. from the dashboard "only without English"). */
 function go(sec, preset) {
   if (saved) { saved = null; renderPublish(); }
   current = sec;
@@ -451,8 +451,8 @@ async function getBuilt() {
   try { return await (await fetch(new URL("build.json", new URL(BASE, location.origin)), { cache: "no-store" })).json(); } catch { return null; }
 }
 
-/** Box "Pubblicazione": ricorda che il sito si aggiorna entro l'ora e offre "Pubblica ora". */
-let saved = null; // §48 R-INL-7: ultima modifica fatta in una cella { text, undo }
+/** "Pubblicazione" box: reminds that the site updates within the hour and offers "Pubblica ora". */
+let saved = null; // §48 R-INL-7: last edit made in a cell { text, undo }
 async function renderPublish(justSaved = false) {
   const box = document.getElementById("publish");
   if (!box) return;
@@ -488,13 +488,13 @@ async function renderPanel() {
     await renderSection(panel, current);
   } catch (err) {
     console.error(err);
-    // L'UID compare solo qui: serve quando le regole di Firestore non riconoscono l'admin
+    // The UID shows only here: needed when the Firestore rules don't recognise the admin
     const perm = /permission/i.test(err.message);
     panel.innerHTML = `<p>Errore: ${esc(err.message)}</p>${perm ? `<p class="muted">Le regole di Firestore non riconoscono questo account. Il tuo UID è <code>${esc(user?.uid || "")}</code>: mettilo in .env come ADMIN_UID, lancia npm run rules e pubblica le regole nella console Firebase.</p>` : ""}`;
   }
 }
 
-// ---------- Dati ----------
+// ---------- Data ----------
 
 let docsCache = [];
 const toPlain = (d) => { const x = d.data(); return { id: d.id, ...x, date: x.date?.toDate?.(), createdAt: x.createdAt?.toDate?.() }; };
@@ -509,7 +509,7 @@ async function load(col) {
   return SECTIONS[col].sort ? rows.sort(SECTIONS[col].sort) : rows;
 }
 
-// ---------- Filtri (R-ADM-4) ----------
+// ---------- Filters (R-ADM-4) ----------
 
 const fstate = {};
 const defaults = (col) => Object.fromEntries((SECTIONS[col].filters || []).map((f) => [f.k, f.def ?? (f.type === "check" ? false : "")]));
@@ -529,7 +529,7 @@ function filterHtml(col, docs) {
     const options = f.type === "people" ? PEOPLE : f.options(docs);
     return `<label for="${id}">${f.label}<select id="${id}" name="${f.k}">${opt("", f.all || "Tutti", st[f.k])}${options.map(([v, t]) => opt(v, t, st[f.k])).join("")}</select></label>`;
   };
-  return `<form class="fbar scheda" id="fbar" role="search" aria-label="Filtri di ${SECTIONS[col].label}">
+  return `<form class="fbar panel" id="fbar" role="search" aria-label="Filtri di ${SECTIONS[col].label}">
     <div class="fbar-head"><h2>Filtri</h2>${bt("check", "Mostra i risultati", "data-fbar-close", "")}</div>
     ${SECTIONS[col].filters.map(field).join("")}
     <span class="fbar-reset">${bt("reset", "Azzera filtri", "data-reset")}</span></form>`;
@@ -545,26 +545,26 @@ function bindFilters(panel, col, draw) {
     }
     draw();
   };
-  form.addEventListener("input", update); // non anche "change": ridisegnerebbe la lista mentre si clicca, perdendo il clic
+  form.addEventListener("input", update); // not "change" too: it would redraw the list during the click, losing it
   form.addEventListener("submit", (e) => e.preventDefault());
   form.querySelector("[data-reset]").onclick = () => {
     fstate[col] = Object.fromEntries(SECTIONS[col].filters.map((f) => [f.k, f.type === "check" ? false : ""]));
     for (const f of SECTIONS[col].filters) { const el = form.elements[f.k]; if (f.type === "check") el.checked = false; else el.value = ""; }
     draw();
   };
-  // Telefono: i filtri si aprono a tutto schermo (R-ADM-10)
+  // Phone: the filters open full screen (R-ADM-10)
   const close = () => { form.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); toggle.focus(); };
   toggle.onclick = () => { form.classList.add("open"); toggle.setAttribute("aria-expanded", "true"); form.querySelector("input, select")?.focus(); };
   form.querySelector("[data-fbar-close]").onclick = close;
   form.addEventListener("keydown", (e) => { if (e.key === "Escape" && form.classList.contains("open")) close(); });
 }
 
-// ---------- Sezioni con lista (eventi, video, discografia, news, biografia, messaggi) ----------
+// ---------- Sections with a list (events, videos, discography, news, biography, messages) ----------
 
 let eventsView = (() => { try { return localStorage.getItem("adminEventsView") || "list"; } catch { return "list"; } })();
 let calMonth = null, calSel = null, colorsCache = {};
 
-// §38 R-GAME-23: cosa manca perché ogni gioco compaia sul sito (stesse soglie di src/scripts/games.js)
+// §38 R-GAME-23: what is missing for each game to show on the site (same thresholds as src/scripts/games.js)
 const GAME_COLS = ["memory", "quiz", "persona"];
 async function gamesStatus(box) {
   const { fs, db } = fb;
@@ -591,7 +591,7 @@ async function renderSection(panel, col) {
     isEv ? `<span class="seg" role="group" aria-label="Vista">${ib("list", "Vista a lista", `data-view="list" aria-pressed="${eventsView === "list"}"`)}${ib("calendar", "Vista a calendario", `data-view="cal" aria-pressed="${eventsView === "cal"}"`)}</span>` : "",
     col !== "comments" ? bt("upload", "Importa da Excel", "data-import") : "", // §37 R-MASS-9
     col === "comments" ? bt("refresh", "Ricalcola cartina", "data-recount", "ghost", "button", "Ricalcola la cartina dei fan (solo se i numeri sembrano sbagliati)") : "",
-    col !== "comments" ? bt("plus", s.nuovo, "data-new", "") : "",
+    col !== "comments" ? bt("plus", s.newLabel, "data-new", "") : "",
   ].join("");
   panel.innerHTML = `<div class="toolbar ${table ? "tb-tools" : ""}">
       ${table ? "" : `<button type="button" class="btn wi ghost fbar-toggle" data-fbar-open aria-expanded="false" aria-controls="fbar">${ico("filter")}<span>Filtri</span></button>
@@ -599,7 +599,7 @@ async function renderSection(panel, col) {
       <span class="row-actions">${tools}</span></div>
     ${table ? `<div class="tb-info" id="tb-info"></div>` : filterHtml(col, docsCache)}
     <p class="muted form-msg" id="list-msg" role="status" aria-live="polite"></p>
-    ${GAME_COLS.includes(col) ? `<div class="game-status scheda" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
+    ${GAME_COLS.includes(col) ? `<div class="game-status panel" id="game-status"><p class="muted">Controllo i giochi…</p></div>` : ""}
     <div id="results"></div>
     ${col === "comments" ? `<p class="muted">I messaggi compaiono sul sito subito dopo l'approvazione: non serve pubblicare. "Nascondi" li toglie dal sito e dalla lista da approvare, senza cancellarli.</p>` : ""}`;
   const results = panel.querySelector("#results");
@@ -607,7 +607,7 @@ async function renderSection(panel, col) {
   const drawCards = () => {
     const list = filtered(col, docsCache);
     selShown = list;
-    selReset(); // R-SEL-5: cambiando filtri o vista la selezione si azzera
+    selReset(); // R-SEL-5: changing filters or view resets the selection
     const active = Object.entries(fstate[col]).filter(([, v]) => v).length;
     panel.querySelector("#fcount").textContent = `${list.length} di ${docsCache.length}${active ? ` · ${active} ${active === 1 ? "filtro attivo" : "filtri attivi"}` : ""}`;
     panel.querySelector("[data-fbar-open]").classList.toggle("on", !!active);
@@ -618,7 +618,7 @@ async function renderSection(panel, col) {
   const live = table && mountTable(results, {
     col, def: table, st: fstate[col], docs: docsCache, info: panel.querySelector("#tb-info"), openDialog,
     selBox: (d) => selBox(d, `"${rowName(d)}"`), actions: (d) => rowActions(col, d), nameOf: rowName, emptyMsg: () => empty(noneMsg()),
-    onList: (list) => { selShown = list; selReset(); syncSelAll(); }, // R-SEL-5; nel calendario non c'è selezione (R-MASS-3)
+    onList: (list) => { selShown = list; selReset(); syncSelAll(); }, // R-SEL-5; the calendar has no selection (R-MASS-3)
     onRows: (body) => { bindResults(body, col, () => live.draw()); syncSelAll(); },
     onCell: (btn, d, c) => editCell(results, live, col, btn, d, c),
   });
@@ -644,7 +644,7 @@ async function renderSection(panel, col) {
 
 const empty = (txt) => `<p class="muted empty">${txt}</p>`;
 const noneMsg = () => (docsCache.length ? "Nessun risultato con questi filtri." : "Ancora vuoto: usa + per aggiungere il primo.");
-// §37: nomi per i conteggi e campi cambiabili in blocco (R-MASS-4, D81)
+// §37: names for the counts and fields that can be changed in bulk (R-MASS-4, D81)
 const MANY = { events: "eventi", videos: "video", releases: "uscite", posts: "news", pages: "pagine", timeline: "tappe", awards: "premi", screen: "titoli", photocards: "edizioni", comments: "messaggi", memory: "foto", quiz: "domande", persona: "domande" };
 const oneOf = (col) => (col === "comments" ? "messaggio" : SECTIONS[col].one);
 const countOf = (col, n) => `${n} ${n === 1 ? oneOf(col) : MANY[col]}`;
@@ -654,15 +654,15 @@ const BULK = {
   photocards: ["year", "country", "city", "scope"], memory: ["person"], quiz: [], persona: [],
 };
 const selBox = (d, name) => `<label class="sel-box"><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Seleziona ${esc(name)}"></label>`;
-// R-SEL-1: "Seleziona tutti" subito sopra la lista, allineato alle caselle delle righe
+// R-SEL-1: "Seleziona tutti" right above the list, aligned with the row checkboxes
 const selHead = (list) => (list.length ? `<label class="sel-all sel-head"><input type="checkbox" data-sel-all> Seleziona tutti <span class="muted">(${list.length})</span></label>` : "");
 const editDel = (d, name) => `${ib("edit", `Modifica ${name}`, `data-edit="${d.id}"`)}${ib("trash", `Elimina ${name}`, `data-del="${d.id}"`)}`;
 
-// §44: le liste a righe sono tabelle (colonne in admin-table.js); video e messaggi restano a card
+// §44: row lists are tables (columns in admin-table.js); videos and messages stay as cards
 const TABLES = tableDefs({ PEOPLE, MEMBERS, personName, missingEn, relLinks, pcTotal: (d) => pcTotal(d), dateLabel });
 Object.keys(TABLES).forEach((col) => {
   TABLES[col].label = SECTIONS[col].label;
-  TABLES[col].cols.forEach((c) => (c.edit = INLINE[col]?.[c.k])); // §48: campi modificabili nella cella
+  TABLES[col].cols.forEach((c) => (c.edit = INLINE[col]?.[c.k])); // §48: fields editable in the cell
 });
 const rowName = (d) => d.title || d.question || (d.person ? `la foto di ${personName(d.person)}` : "");
 function rowActions(col, d) {
@@ -680,7 +680,7 @@ function videosHtml(list) {
     const p = platformOf(v.url), id = ytId(v.url);
     const pname = PLATFORMS.find(([k]) => k === p)[1];
     const thumb = id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="vthumb-icon ${p}" aria-hidden="true">${pname}</span>`;
-    return `<article class="adm-card vcard scheda">${selBox(v, `"${v.title || ""}"`)}<div class="vthumb">${thumb}</div>
+    return `<article class="adm-card vcard panel">${selBox(v, `"${v.title || ""}"`)}<div class="vthumb">${thumb}</div>
       <div class="adm-card-body"><h3>${esc(v.title)}</h3><p class="muted">${fmtDate(v.date)} · ${pname}</p>${peopleChips(v.people)}</div>
       <div class="row-actions">${il("external", `Apri "${v.title}" su ${pname}`, v.url, 'target="_blank" rel="noopener"')}${editDel(v, `"${esc(v.title)}"`)}</div></article>`;
   };
@@ -692,7 +692,7 @@ function commentsHtml(list) {
   const where = (t = "") => t === "guestbook" ? "Bacheca" : t.startsWith("event:") ? "Evento" : t.startsWith("post:") ? "News" : t;
   const card = (c) => {
     const st = stateOf(c);
-    return `<article class="adm-card mcard scheda ${st}">${selBox(c, `il messaggio ${c.name ? `di ${c.name}` : "anonimo"}`)}
+    return `<article class="adm-card mcard panel ${st}">${selBox(c, `il messaggio ${c.name ? `di ${c.name}` : "anonimo"}`)}
       <div class="adm-card-body"><p class="mc-who"><strong>${esc(c.name || "Anonimo")}</strong>${c.target === "guestbook" ? ` → ${esc(name(c.to || GROUP))}` : ""}</p>
       <p class="muted mc-meta">${c.country ? `${esc(countryName(c.country))} · ` : ""}${where(c.target)} · ${c.createdAt ? fmtDate(c.createdAt) : ""} · <span class="mc-state">${{ pending: "Da approvare", approved: "Pubblicato", hidden: "Nascosto" }[st]}</span></p>
       <p class="mc-text">${esc(c.text)}</p></div>
@@ -701,7 +701,7 @@ function commentsHtml(list) {
   return list.length ? `${selHead(list)}<div class="adm-grid">${list.map(card).join("")}</div>` : empty(docsCache.length ? (fstate.comments.state === "pending" ? "Niente da approvare ✓" : "Nessun risultato con questi filtri.") : "Ancora nessun messaggio.");
 }
 
-// Calendario degli eventi (R-ADM-5): un mese per volta, il giorno è quello del fuso dell'evento.
+// Event calendar (R-ADM-5): one month at a time, the day is the one in the event's zone.
 const MONTHS = new Intl.DateTimeFormat("it", { month: "long", year: "numeric" });
 const DAYLONG = new Intl.DateTimeFormat("it", { weekday: "long", day: "numeric", month: "long" });
 const ymd = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -712,7 +712,7 @@ function calendarHtml(list) {
   calMonth ||= { y: now.getFullYear(), m: now.getMonth() };
   const { y, m } = calMonth;
   const days = new Date(y, m + 1, 0).getDate();
-  const lead = (new Date(y, m, 1).getDay() + 6) % 7; // lunedì prima
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7; // Monday first
   const byDay = {};
   for (const e of list) (byDay[fmtIn(e.date, "it", "key", evTz(e))] ||= []).push(e);
   Object.values(byDay).forEach((a) => a.sort((a, b) => a.date - b.date));
@@ -729,12 +729,12 @@ function calendarHtml(list) {
       <div class="ac-evs">${evs.map((e) => `<button type="button" class="ac-ev" data-edit="${e.id}" title="${esc(e.title)}">${dots(e.people)}<span class="t">${e.noTime ? "—" : fmtIn(e.date, "it", "time", evTz(e))} ${esc(e.title)}</span></button>`).join("")}</div>
       ${evs.length ? `<span class="ac-dots" aria-hidden="true">${evs.slice(0, 4).map((e) => dots(e.people.length ? [e.people[0]] : [])).join("")}</span>` : ""}</div>`);
   }
-  // Telefono: sotto il calendario la lista del giorno toccato
+  // Phone: below the calendar the list of the day tapped
   let dayList = "";
   if (phone && calSel?.startsWith(ymd(y, m, 1).slice(0, 7))) {
     const evs = byDay[calSel] || [];
     const [yy, mm, dd] = calSel.split("-").map(Number);
-    dayList = `<div class="ac-daylist scheda"><div class="row-between"><h3>${DAYLONG.format(new Date(yy, mm - 1, dd))}</h3>${bt("plus", "Nuovo evento", `data-new-day="${calSel}"`, "", "button", "Nuovo evento in questo giorno")}</div>
+    dayList = `<div class="ac-daylist panel"><div class="row-between"><h3>${DAYLONG.format(new Date(yy, mm - 1, dd))}</h3>${bt("plus", "Nuovo evento", `data-new-day="${calSel}"`, "", "button", "Nuovo evento in questo giorno")}</div>
       ${evs.length ? `<ul class="list">${evs.map((e) => `<li><span>${dots(e.people)} ${e.noTime ? "orario da definire" : fmtIn(e.date, "it", "time", evTz(e))} <span class="muted">(${tzName(evTz(e))})</span> — <strong>${esc(e.title)}</strong></span><span class="row-actions">${editDel(e, `"${esc(e.title)}"`)}</span></li>`).join("")}</ul>` : `<p class="muted">Nessun evento in questo giorno.</p>`}</div>`;
   }
   return `<div class="acal-head"><h2>${MONTHS.format(new Date(y, m, 1))}</h2>
@@ -743,9 +743,9 @@ function calendarHtml(list) {
     ${dayList}`;
 }
 
-// ---------- Selezione multipla degli eventi (§32 R-SEL-1…6) ----------
+// ---------- Multiple selection of events (§32 R-SEL-1…6) ----------
 const sel = new Set();
-let selShown = []; // eventi visibili nella lista con i filtri attuali
+let selShown = []; // events visible in the list with the current filters
 function selectAllShown() {
   selShown.forEach((d) => sel.add(d.id));
   document.querySelectorAll("#results [data-sel]").forEach((c) => (c.checked = sel.has(c.dataset.sel)));
@@ -766,7 +766,7 @@ function renderSelbar() {
   bar.hidden = !n;
   if (!n) { bar.innerHTML = ""; return; }
   const col = current;
-  // §37 R-MASS-1/8: Modifica in blocco (o Approva/Nascondi per i messaggi) ed Elimina
+  // §37 R-MASS-1/8: bulk Edit (or Approve/Hide for messages) and Delete
   const extra = col === "comments"
     ? `${bt("check", `Approva (${n})`, "data-sel-ok")}${bt("hide", `Nascondi (${n})`, "data-sel-hide")}`
     : BULK[col]?.length ? bt("edit", `Modifica (${n})`, "data-sel-edit") : "";
@@ -785,7 +785,7 @@ const selBusy = (on, key) => {
   bar?.querySelectorAll("button").forEach((b) => (b.disabled = on));
   if (on) bar?.querySelector(key)?.setAttribute("aria-busy", "true");
 };
-// Scritture a gruppi: Firestore accetta fino a 500 operazioni per volta (R-SEL-4)
+// Writes in batches: Firestore takes up to 500 operations at a time (R-SEL-4)
 async function inBatches(items, fn) {
   const { fs, db } = fb;
   for (let i = 0; i < items.length; i += 400) {
@@ -818,7 +818,7 @@ async function deleteSelected() {
   }
 }
 
-// §37 R-MASS-8: messaggi approvati, nascosti o eliminati in blocco; la cartina dei fan si aggiorna insieme (R-MAP-5)
+// §37 R-MASS-8: messages approved, hidden or deleted in bulk; the fan map updates with them (R-MAP-5)
 async function bulkComments(state) {
   const docs = docsCache.filter((d) => sel.has(d.id));
   const n = docs.length;
@@ -850,7 +850,7 @@ async function bulkComments(state) {
   }
 }
 
-// §37 R-MASS-4…7: modifica in blocco. Si cambiano solo i campi con la spunta "Cambia".
+// §37 R-MASS-4…7: bulk edit. Only the fields ticked "Cambia" are changed.
 function openBulkEdit() {
   const col = current, s = SECTIONS[col];
   const docs = docsCache.filter((d) => sel.has(d.id));
@@ -906,7 +906,7 @@ function openBulkEdit() {
             const mode = form.elements[`${k}_mode`].value, cur = d[k] || [];
             patch[k] = mode === "set" ? pick : mode === "add" ? [...cur, ...pick.filter((p) => !cur.includes(p))] : cur.filter((p) => !pick.includes(p));
           }
-          if (type === "tz") { // stessa ora scritta, nuovo fuso (R-TZ-1)
+          if (type === "tz") { // same written time, new zone (R-TZ-1)
             const tz = form.elements.tz.value, local = toZonedInput(d.date, evTz(d));
             patch.tz = tz;
             patch.date = fs.Timestamp.fromDate(zonedToDate(local.slice(0, 10), d.noTime ? "12:00" : local.slice(11, 16), tz));
@@ -947,7 +947,7 @@ function bindResults(box, col, draw) {
     await touchMeta();
     renderPanel();
   }));
-  // Calendario
+  // Calendar
   box.querySelectorAll("[data-cal]").forEach((b) => (b.onclick = () => {
     const n = +b.dataset.cal, now = new Date();
     calMonth = n ? (({ y, m }) => ({ y: y + Math.floor((m + n) / 12), m: (m + n + 12) % 12 }))(calMonth) : { y: now.getFullYear(), m: now.getMonth() };
@@ -961,7 +961,7 @@ function bindResults(box, col, draw) {
   }));
   box.querySelectorAll(".ac-cell[data-key]").forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("button") && !isPhone()) newOn(c.dataset.key); }));
   box.querySelector("[data-new-day]")?.addEventListener("click", (e) => newOn(e.currentTarget.dataset.newDay));
-  // Messaggi
+  // Messages
   const byId = Object.fromEntries(docsCache.map((c) => [c.id, c]));
   const act = (sel, fn) => box.querySelectorAll(sel).forEach((b) => (b.onclick = async () => { if ((await fn(byId[b.getAttribute(sel.slice(1, -1))])) !== false) { await refreshBadge(); renderPanel(); } }));
   const who = (c) => (c.name ? `di ${c.name}` : "anonimo");
@@ -970,7 +970,7 @@ function bindResults(box, col, draw) {
   act("[data-cdel]", async (c) => ((await ask(`Eliminare il messaggio ${who(c)}? Non si può annullare.`, "Elimina", "trash")) ? setCommentState(c, "delete") : false));
 }
 
-// Stato di un messaggio. Cartina dei fan (spec §19, R-MAP-5): il conteggio per paese sta in stats/countries e cambia insieme al messaggio.
+// State of a message. Fan map (spec §19, R-MAP-5): the count per country is in stats/countries and changes with the message.
 function setCommentState(c, state) {
   const { fs, db } = fb;
   const batch = fs.writeBatch(db);
@@ -982,7 +982,7 @@ function setCommentState(c, state) {
   return batch.commit();
 }
 
-// Ricalcola da zero la cartina contando tutti i messaggi pubblicati con un paese.
+// Recomputes the map from scratch counting all published messages with a country.
 async function recountCountries() {
   const { fs, db } = fb;
   const snap = await fs.getDocs(fs.query(fs.collection(db, "comments"), fs.where("approved", "==", true)));
@@ -992,9 +992,9 @@ async function recountCountries() {
   alert(`Cartina aggiornata: ${Object.keys(counts).length} paesi, ${snap.size} messaggi pubblicati.`);
 }
 
-// ---------- Riquadro di modifica (R-ADM-8) ----------
+// ---------- Edit drawer (R-ADM-8) ----------
 
-// Fuso dell'orario (spec §23.1): l'ora si scrive come arriva, il calcolo dell'istante si fa al salvataggio (R-TZ-1).
+// Time zone of the time (spec §23.1): the time is written as it comes, the instant is computed on saving (R-TZ-1).
 const lastTz = () => { try { return localStorage.getItem("adminTz") || BANGKOK; } catch { return BANGKOK; } }; // D45
 function tzOptions(sel) {
   const others = allTz().filter((z) => !QUICK_TZ.includes(z) && z.includes("/")).map((z) => [z, `${cityOf(z)} (${gmtLabel(z)})`]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -1002,7 +1002,7 @@ function tzOptions(sel) {
   return [[BANGKOK, "Bangkok (ora thailandese)"], [ROME, "Roma (ora italiana)"]].map(o).join("")
     + `<optgroup label="Altro fuso…">${others.map(o).join("")}</optgroup>`;
 }
-// conversione mostrata sotto il campo, per controllo (R-TZ-2)
+// conversion shown below the field, as a check (R-TZ-2)
 function tzPreview(form) {
   const out = form.querySelector("[data-tz-preview]");
   if (!out) return;
@@ -1021,7 +1021,7 @@ function tzPreview(form) {
 
 const pcTotal = (d) => Object.values(d.counts || {}).reduce((a, n) => a + (Number(n) || 0), 0);
 
-// Righe ripetibili (piattaforme, immagini, template): "rows:chiave=Etichetta[:tipo]|…" (spec §27)
+// Repeatable rows (platforms, images, templates): "rows:key=Label[:type]|…" (spec §27)
 const rowCols = (type) => type.slice(5).split("|").map((c) => { const [k, rest] = c.split("="); const [label, t = "text"] = rest.split(":"); return { k, label, t }; });
 function rowsInner(cols, items) {
   return `<ol class="rows-list">${items.map((it, i) => `<li class="rows-item" data-row="${i}">
@@ -1086,9 +1086,9 @@ function fieldHtml([name, label, type = "text", required, max], value, doc, pres
   if (type === "blocks") return `<fieldset class="blocks-ed"><legend>${label}</legend><p class="muted">Ogni blocco ha titolo, immagine, testo e link per approfondire. Sul sito le immagini si alternano a sinistra e a destra.</p><div data-blocks></div></fieldset>`;
   if (type === "datetime") return `<label>${label}<input type="datetime-local" name="${name}" value="${value ? toLocalInput(value) : ""}" ${req}></label>`;
   if (type === "datetime-tz") {
-    const tz = doc ? evTz(doc) : lastTz(); // un evento esistente si riapre nel suo fuso (R-TZ-3)
+    const tz = doc ? evTz(doc) : lastTz(); // an existing event reopens in its own zone (R-TZ-3)
     const v = value ? toZonedInput(value, tz) : preset[name] || "";
-    const nt = !!doc?.noTime; // §30 R-NT-1: evento senza orario
+    const nt = !!doc?.noTime; // §30 R-NT-1: event without a time
     return `<div class="dt-tz"><label>Data<input type="date" name="${name}_day" value="${v.slice(0, 10)}" ${req}></label>
       <label>Ora (come te la passano)<input type="time" name="${name}_time" value="${nt ? "" : v.slice(11, 16)}" ${nt ? "disabled" : req}></label>
       <label class="check dt-notime"><input type="checkbox" name="noTime" ${nt ? "checked" : ""}> Orario non ancora comunicato</label>
@@ -1104,7 +1104,7 @@ function readForm(form, fields) {
     if (type === "people") { out[name] = [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value); continue; }
     if (type === "blocks") {
       out[name] = form._readBlocks();
-      // testo unito dei blocchi: serve per la descrizione su Google e per le pagine create prima dei blocchi
+      // joined text of the blocks: used for the Google description and for pages created before blocks
       out.body = out[name].map((b) => b.body).filter(Boolean).join("\n\n");
       out.bodyEn = out[name].map((b) => b.bodyEn).filter(Boolean).join("\n\n");
       continue;
@@ -1119,7 +1119,7 @@ function readForm(form, fields) {
     if (type === "sections") { out[name] = Object.fromEntries([...SITE_SECTIONS, ...HOME_BLOCKS].map((x) => [x.key, form.elements[`sec_${x.key}`].checked])); continue; }
     if (type === "datetime-tz") {
       const tz = form.elements.tz.value, noTime = form.elements.noTime.checked;
-      // senza orario: mezzogiorno del giorno dell'evento nel suo fuso (R-NT-4)
+      // without a time: noon of the event's day in its zone (R-NT-4)
       out[name] = fb.fs.Timestamp.fromDate(zonedToDate(form.elements[`${name}_day`].value, noTime ? "12:00" : form.elements[`${name}_time`].value, tz));
       out.tz = tz;
       out.noTime = noTime;
@@ -1141,7 +1141,7 @@ function uniqueSlug(base, selfId, extra = []) {
   return s;
 }
 
-/** Apre il riquadro (dialog) con titolo, corpo e piede. Restituisce l'elemento. */
+/** Opens the drawer (dialog) with title, body and footer. Returns the element. */
 function openDialog(title, body, foot, { guard } = {}) {
   const dlg = document.getElementById("editor");
   const opener = document.activeElement;
@@ -1158,24 +1158,24 @@ function openDialog(title, body, foot, { guard } = {}) {
   return dlg;
 }
 
-/** Campi scritti da soli a ogni salvataggio, dalla finestra e dalle celle. */
+/** Fields written automatically at every save, from the dialog and from the cells. */
 function addAutoFields(col, doc, val) {
   const s = SECTIONS[col], { fs } = fb;
   if (s.slug && !doc?.slug) {
-    const plain = { ...doc, ...val, date: val.date?.toDate?.() ?? doc?.date }; // con val.tz: la data del luogo (R-TZ-6)
+    const plain = { ...doc, ...val, date: val.date?.toDate?.() ?? doc?.date }; // with val.tz: the venue's date (R-TZ-6)
     val.slug = uniqueSlug(s.slug(plain), doc?.id);
   }
   val.updatedAt = fs.serverTimestamp();
-  // §43 R-AGG-10: un "da annunciare" che diventa un evento vero torna tra le novità
+  // §43 R-AGG-10: a "to be announced" that becomes a real event goes back among the news
   if (col === "events" && doc && val.title && isPlaceholder(doc.title) && !isPlaceholder(val.title)) val.createdAt = fs.serverTimestamp();
 }
 
-// ---------- Modifica nelle celle (§48) ----------
+// ---------- Editing in the cells (§48) ----------
 function editCell(results, live, col, btn, d, c) {
   const { fs, db } = fb, s = SECTIONS[col];
   const fields = c.edit.map((k) => s.fields.find((f) => f[0] === k));
   const label = (doc) => `${c.label} di "${rowName(doc)}"`;
-  // scrive nel database e nella riga già a video, senza ricaricare la sezione (la pagina non si sposta)
+  // writes to the database and to the row already on screen, without reloading the section (the page doesn't move)
   const write = async (patch, plain, note) => {
     await fs.updateDoc(fs.doc(db, col, d.id), patch);
     const before = live.indexOf(d.id);
@@ -1223,7 +1223,7 @@ function openEditor(col, doc, preset = {}) {
     ? `<p class="muted">Indirizzo della pagina: ${doc?.slug ? `<code>/${s.path}/${esc(doc.slug)}/</code> (fisso, per non rompere i link già indicizzati)` : "generato al primo salvataggio dal titolo"}</p>`
     : "";
   let dirty = false;
-  const dlg = openDialog(doc ? `Modifica ${s.one}` : s.nuovo,
+  const dlg = openDialog(doc ? `Modifica ${s.one}` : s.newLabel,
     slugInfo + s.fields.map((f) => fieldHtml(f, doc?.[f[0]], doc, preset)).join(""),
     `${bt("close", "Annulla", "data-ed-cancel")}${bt("save", "Salva", "data-save", "", "submit")}`,
     { guard: async () => !dirty || ask("Chiudere senza salvare le modifiche?", "Chiudi senza salvare", "close") });
@@ -1239,7 +1239,7 @@ function openEditor(col, doc, preset = {}) {
     const msg = form.querySelector(".form-msg");
     if (!form.reportValidity()) return;
     const name = form.elements.title?.value.trim();
-    if (!(await ask(doc ? `Salvare le modifiche${name ? ` a "${name}"` : ""}?` : `Creare: ${s.nuovo.toLowerCase()}${name ? ` "${name}"` : ""}?`, "Salva", "save"))) return;
+    if (!(await ask(doc ? `Salvare le modifiche${name ? ` a "${name}"` : ""}?` : `Creare: ${s.newLabel.toLowerCase()}${name ? ` "${name}"` : ""}?`, "Salva", "save"))) return;
     const { fs, db } = fb;
     const val = readForm(form, s.fields);
     const bad = s.validate?.(val);
@@ -1265,18 +1265,18 @@ function openEditor(col, doc, preset = {}) {
   };
 }
 
-// Totale delle photocard aggiornato mentre si scrive (R-PC-2)
+// Photocard total updated while typing (R-PC-2)
 function bindCounts(form) {
   const out = form.querySelector("[data-count-total]");
   if (!out) return;
   form.addEventListener("input", (e) => { if (e.target.name?.startsWith("count_")) out.textContent = [...form.querySelectorAll('[name^="count_"]')].reduce((a, i) => a + (Number(i.value) || 0), 0); });
 }
 
-// Editor dei blocchi della Biografia (spec §25.1, R-BIO-1/2)
+// Editor of the Biography blocks (spec §25.1, R-BIO-1/2)
 const B_FIELDS = [["title", "Titolo del blocco"], ["imageUrl", "Immagine (URL, facoltativa)", "url"], ["imageAlt", "Descrizione dell'immagine"], ["body", "Testo (riga vuota = nuovo paragrafo, **grassetto**)", "textarea"],
   ["titleEn", EN("Titolo")], ["bodyEn", EN("Testo"), "textarea"], ["imageAltEn", EN("Descrizione dell'immagine")]];
 function bindBlocks(form, box, doc, touched) {
-  // pagine create prima dei blocchi: il vecchio testo diventa il primo blocco
+  // pages created before blocks: the old text becomes the first block
   let blocks = Array.isArray(doc?.blocks) && doc.blocks.length ? structuredClone(doc.blocks)
     : doc?.body ? [{ title: "", body: doc.body, bodyEn: doc.bodyEn || "", links: [] }] : [{ title: "", body: "", links: [] }];
   const read = () => {
@@ -1313,7 +1313,7 @@ function bindBlocks(form, box, doc, touched) {
   draw();
 }
 
-// Import massivo da Excel: eventi (spec §22), discografia (§36 R-SPOT-8) e tutte le altre liste (§37 R-MASS-9…12)
+// Bulk import from Excel: events (spec §22), discography (§36 R-SPOT-8) and all the other lists (§37 R-MASS-9…12)
 async function openImportDialog(e) {
   const col = e?.currentTarget?.hasAttribute?.("data-import") && SECTIONS[current]?.fields && current !== "comments" ? current : "events";
   if (current !== col) await go(col);
@@ -1341,58 +1341,58 @@ async function renderDashboard(panel) {
   const now = new Date();
   const todo = [], info = [];
 
-  // Eventi del mese (R-ADM-12)
+  // Events of the month (R-ADM-12)
   const inMonth = (y, m) => events.some((e) => e.date && e.date.getFullYear() === y && e.date.getMonth() === m);
   const missing = [];
   if (!inMonth(now.getFullYear(), now.getMonth())) missing.push(now);
   const nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   if (now.getDate() >= 20 && !inMonth(nextM.getFullYear(), nextM.getMonth())) missing.push(nextM);
-  if (missing.length) todo.push(`<section class="dcard todo scheda"><h2>Carica gli eventi del mese</h2>
+  if (missing.length) todo.push(`<section class="dcard todo panel"><h2>Carica gli eventi del mese</h2>
     <p>${missing.map((d) => cap(MONTH.format(d))).join(" e ")} ${missing.length > 1 ? "non hanno" : "non ha"} ancora eventi.</p>
     <div class="row-actions">${bt("plus", "Aggiungi evento", "data-d-new", "")}${bt("upload", "Importa da Excel", "data-d-import")}</div></section>`);
 
-  // Messaggi da approvare (R-ADM-13)
+  // Messages to approve (R-ADM-13)
   const pending = comments.filter((c) => stateOf(c) === "pending").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   pendingCount = pending.length;
   const rname = (id) => recipients.find((r) => r.id === id)?.name || id;
-  if (pending.length) todo.push(`<section class="dcard todo scheda"><h2>Messaggi da approvare <span class="badge">${pending.length}</span></h2>
+  if (pending.length) todo.push(`<section class="dcard todo panel"><h2>Messaggi da approvare <span class="badge">${pending.length}</span></h2>
     <ul class="list dlist">${pending.slice(0, 3).map((c) => `<li><span><strong>${esc(c.name || "Anonimo")}</strong>${c.target === "guestbook" ? ` → ${esc(rname(c.to || GROUP))}` : ""}<br><span class="muted">${esc(c.text.length > 90 ? c.text.slice(0, 90) + "…" : c.text)}</span></span>
       <span class="row-actions">${ib("check", `Approva il messaggio di ${c.name || "Anonimo"}`, `data-d-ok="${c.id}"`, "")}${ib("hide", `Nascondi il messaggio di ${c.name || "Anonimo"}`, `data-d-hide="${c.id}"`)}</span></li>`).join("")}</ul>
     <div class="row-actions">${bt("arrow", "Vedi tutti", "data-d-go=comments", "ghost", "button", "Vedi tutti i messaggi da approvare")}</div></section>`);
 
-  // Modifiche non ancora online (R-ADM-15)
+  // Changes not online yet (R-ADM-15)
   const updated = metaSnap.exists() ? metaSnap.data().updatedAt?.toDate?.() : null;
   const builtAt = built?.builtAt ? new Date(built.builtAt) : null;
-  if (updated && (!builtAt || updated > builtAt)) todo.push(`<section class="dcard todo scheda"><h2>Modifiche non ancora online</h2>
+  if (updated && (!builtAt || updated > builtAt)) todo.push(`<section class="dcard todo panel"><h2>Modifiche non ancora online</h2>
     <p>Hai salvato alle ${updated.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} del ${updated.toLocaleDateString("it-IT")}, dopo l'ultima pubblicazione${builtAt ? ` (${builtAt.toLocaleString("it-IT")})` : ""}. Vanno online da sole entro un'ora.</p>
     <div class="row-actions">${lt("publish", "Pubblica ora", publishUrl, 'target="_blank" rel="noopener"', "", "Pubblica ora (apre GitHub)")}</div></section>`);
 
-  // Prossimo evento
+  // Next event
   const next = events.filter((e) => (e.noTime ? e.date.getTime() + 12 * 3600e3 : e.date) > now && e.status !== "cancelled").sort((a, b) => a.date - b.date)[0];
   if (next) {
     const days = Math.round((new Date(next.date).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-    info.push(`<section class="dcard scheda"><h2>Prossimo evento</h2>
+    info.push(`<section class="dcard panel"><h2>Prossimo evento</h2>
       <p><strong>${esc(next.title)}</strong><br>${fmtDate(next.date, "it", evTz(next))}, ${next.noTime ? "orario da definire" : "ore " + fmtIn(next.date, "it", "time", evTz(next))} <span class="muted">(${tzName(evTz(next))})</span></p>
       <p class="big-num">${days === 0 ? "Oggi" : days === 1 ? "Domani" : `Tra ${days} giorni`}</p>
       <div class="row-actions">${bt("edit", "Modifica", `data-d-edit="${next.id}"`, "ghost", "button", `Modifica "${next.title}"`)}</div></section>`);
-  } else info.push(`<section class="dcard scheda"><h2>Prossimo evento</h2><p class="muted">Nessun evento in programma.</p></section>`);
+  } else info.push(`<section class="dcard panel"><h2>Prossimo evento</h2><p class="muted">Nessun evento in programma.</p></section>`);
 
-  // Visite (R-ADM-14)
-  info.push(`<section class="dcard scheda" id="d-visits"><h2>Visite al sito</h2><p class="muted">Caricamento…</p></section>`);
+  // Visits (R-ADM-14)
+  info.push(`<section class="dcard panel" id="d-visits"><h2>Visite al sito</h2><p class="muted">Caricamento…</p></section>`);
 
-  // Messaggi di questa settimana
+  // This week's messages
   const week = comments.filter((c) => c.createdAt && now - c.createdAt < 7 * 864e5);
   const nCountries = new Set(week.map((c) => c.country).filter(Boolean)).size;
-  info.push(`<section class="dcard scheda"><h2>Messaggi di questa settimana</h2>
+  info.push(`<section class="dcard panel"><h2>Messaggi di questa settimana</h2>
     <p class="big-num">${week.length}</p><p class="muted">${week.length ? `da ${nCountries} ${nCountries === 1 ? "paese" : "paesi"}` : "Ancora nessuno negli ultimi 7 giorni."}</p></section>`);
 
-  // Contenuti senza inglese
+  // Content without English
   const noEn = [["events", events, "eventi"], ["posts", posts, "news"], ["releases", releases, "uscite"]].map(([col, list, word]) => [col, list.filter((d) => missingEn(col, d)).length, word]);
-  info.push(`<section class="dcard scheda"><h2>Contenuti senza inglese</h2>
+  info.push(`<section class="dcard panel"><h2>Contenuti senza inglese</h2>
     ${noEn.some(([, n]) => n) ? `<ul class="list dlist">${noEn.filter(([, n]) => n).map(([col, n, word]) => `<li><span><strong>${n}</strong> ${word}</span><span class="row-actions">${ib("arrow", `Vedi ${word} senza inglese`, `data-d-noen="${col}"`)}</span></li>`).join("")}</ul>` : `<p class="muted">Tutto tradotto ✓</p>`}</section>`);
 
   panel.innerHTML = `<h2 class="d-title">Da fare</h2>
-    <div class="dgrid">${todo.join("") || `<section class="dcard ok scheda"><h2>Tutto in ordine ✓</h2><p class="muted">Niente da fare per ora.</p></section>`}</div>
+    <div class="dgrid">${todo.join("") || `<section class="dcard ok panel"><h2>Tutto in ordine ✓</h2><p class="muted">Niente da fare per ora.</p></section>`}</div>
     <h2 class="d-title">Panoramica</h2><div class="dgrid">${info.join("")}</div>`;
 
   panel.querySelector("[data-d-new]")?.addEventListener("click", async () => { await go("events"); openEditor("events", null); });
@@ -1414,8 +1414,8 @@ async function renderDashboard(panel) {
   renderVisits(panel.querySelector("#d-visits"));
 }
 
-// GoatCounter (D52): i conteggi pubblici si leggono senza chiavi se nel sito GoatCounter è attiva
-// "Allow adding visitor counts on your website". Le visite di 7 e 30 giorni si mostrano solo se GoatCounter le dà.
+// GoatCounter (D52): public counts can be read without keys if on the GoatCounter site this is enabled:
+// "Allow adding visitor counts on your website". 7 and 30 day visits show only if GoatCounter gives them.
 async function renderVisits(box) {
   const { provider, id } = CONFIG.analytics || {};
   const h = `<h2>Visite al sito</h2>`;
@@ -1430,7 +1430,7 @@ async function renderVisits(box) {
   try {
     const total = await get();
     const [w, m] = await Promise.all([get(ago(7)).catch(() => null), get(ago(30)).catch(() => null)]);
-    const useful = (v) => v !== null && v < total; // se GoatCounter ignora la data restituisce il totale: non lo mostriamo
+    const useful = (v) => v !== null && v < total; // if GoatCounter ignores the date it returns the total: we don't show it
     box.innerHTML = `${h}<p class="big-num">${total.toLocaleString("it-IT")}</p><p class="muted">visite in totale</p>
       ${useful(w) || useful(m) ? `<p>${useful(w) ? `<strong>${w.toLocaleString("it-IT")}</strong> negli ultimi 7 giorni` : ""}${useful(w) && useful(m) ? " · " : ""}${useful(m) ? `<strong>${m.toLocaleString("it-IT")}</strong> negli ultimi 30` : ""}</p>` : ""}
       <div class="row-actions">${lt("external", "Statistica completa", base, 'target="_blank" rel="noopener"', "ghost", "Apri la statistica completa su GoatCounter")}</div>`;
@@ -1440,8 +1440,8 @@ async function renderVisits(box) {
   }
 }
 
-// ---------- Imp. messaggi (spec §21.4, R-LY-11..13): documento lists/recipients ----------
-// Le modifiche valgono subito sul sito (il modulo legge l'elenco all'apertura della pagina), senza "Pubblica".
+// ---------- Message settings (spec §21.4, R-LY-11..13): document lists/recipients ----------
+// Changes apply to the site at once (the form reads the list when the page opens), without publishing.
 
 async function loadRecipients() {
   const { fs, db } = fb;
@@ -1452,7 +1452,7 @@ async function memberPages() {
   const { fs, db } = fb;
   return (await fs.getDocs(fs.collection(db, "pages"))).docs.map((d) => d.data());
 }
-// Al primo accesso crea l'elenco di partenza: senza, le regole non accetterebbero nessun messaggio della bacheca.
+// On the first sign-in it creates the initial list: without it, the rules would accept no board message.
 async function ensureRecipients() {
   const { fs, db } = fb;
   const ref = fs.doc(db, ...RECIPIENTS_DOC);
@@ -1494,7 +1494,7 @@ async function renderRecipients(panel) {
       const name = form.querySelector("#newName").value.trim();
       if (!name) return;
       read();
-      // l'aggiunta resta in bozza finché non premi "Salva i destinatari", che chiede conferma
+      // the addition stays a draft until you press "Salva i destinatari", which asks for confirmation
       let id = slugify(name).replace(/-/g, "") || "dest", n = 2;
       while (items.some((r) => r.id === id)) id = `${slugify(name).replace(/-/g, "")}${n++}`;
       items.push({ id, name, color: "", hidden: false });
@@ -1513,7 +1513,7 @@ async function renderRecipients(panel) {
   draw();
 }
 
-// ---------- Impostazioni (documento unico settings/site) ----------
+// ---------- Settings (single document settings/site) ----------
 
 async function renderSettings(panel) {
   const { fs, db } = fb;
@@ -1528,8 +1528,8 @@ async function renderSettings(panel) {
     if (!(await ask("Salvare le impostazioni del sito?", "Salva", "save"))) return;
     const val = readForm(e.target, fields);
     const turnedOff = [...SITE_SECTIONS, ...HOME_BLOCKS].filter((x) => isOn(cur, x.key) && !val.sections[x.key]).map((x) => x.label.split(" (")[0]);
-    const soloBlocchi = !SITE_SECTIONS.some((x) => isOn(cur, x.key) && !val.sections[x.key]); // §50: i blocchi della home non hanno pagine né dati
-    if (turnedOff.length && !(await ask(soloBlocchi ? `Spegnere ${turnedOff.join(", ")}? Sparisce dalla home alla prossima pubblicazione. Si può riaccendere quando vuoi.` : `Spegnere ${turnedOff.join(", ")}? Spariscono dal sito e i loro dati non si leggono più dall'esterno. Le pagine vengono tolte alla prossima pubblicazione. Non si cancella nulla.`, "Spegni", "hide"))) return;
+    const blocksOnly = !SITE_SECTIONS.some((x) => isOn(cur, x.key) && !val.sections[x.key]); // §50: the home blocks have no pages or data
+    if (turnedOff.length && !(await ask(blocksOnly ? `Spegnere ${turnedOff.join(", ")}? Sparisce dalla home alla prossima pubblicazione. Si può riaccendere quando vuoi.` : `Spegnere ${turnedOff.join(", ")}? Spariscono dal sito e i loro dati non si leggono più dall'esterno. Le pagine vengono tolte alla prossima pubblicazione. Non si cancella nulla.`, "Spegni", "hide"))) return;
     await fs.setDoc(ref, val, { merge: true });
     Object.assign(cur, val);
     siteSettings = { ...siteSettings, ...val };
@@ -1538,7 +1538,7 @@ async function renderSettings(panel) {
   };
 }
 
-// ---------- utility ----------
+// ---------- utilities ----------
 const toLocalInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 start();

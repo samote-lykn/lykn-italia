@@ -1,13 +1,13 @@
 ---
-// Premi e nomination (spec §25.4, R-AWD-1/2): una fila di card da scorrere di lato,
-// frecce ‹ › su computer, trascinamento col dito su telefono, filtri Tutti · Vinti · Nomination.
+// Awards and nominations (spec §25.4, R-AWD-1/2): a row of cards that scrolls sideways,
+// ‹ › arrows on computers, finger drag on phones, filters Tutti · Vinti · Nomination.
 import { CONFIG } from "../../site.config.mjs";
 import { langOf, T, L } from "../lib/i18n.js";
 interface Props { awards: any[]; person?: string }
 const { awards, person } = Astro.props;
 const lang = langOf(Astro);
 const t = T(lang);
-// nella Bio di un membro solo i suoi premi; in quella della band tutti (D56: anche le nomination)
+// in a member's Bio only their awards; in the band's one all of them (D56: nominations too)
 const list = awards.filter((a) => !person || (a.people || []).includes(person)).map((a) => L(a, lang));
 const name = (id: string) => (CONFIG.people || []).find(([p]: [string, string]) => p === id)?.[1] || id;
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
@@ -26,11 +26,11 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
         <button type="button" class="cal-arrow" data-dir="1" aria-label={t("awd.next")} hidden>›</button>
       </div>
     </div>
-    <!-- fila che scorre di lato: il contenitore prende il focus da tastiera, la lista resta una lista -->
+    <!-- sideways row: the container takes keyboard focus, the list stays a list -->
     <div class="awd-scroll x-fade" role="region" aria-label={t("awd.list")} tabindex="0">
     <ul class="awd-row">
       {list.map((a) => (
-        <li class={`awd scheda ${a.result === "won" ? "won" : "nom"}`} data-result={a.result === "won" ? "won" : "nominated"}>
+        <li class={`awd panel ${a.result === "won" ? "won" : "nom"}`} data-result={a.result === "won" ? "won" : "nominated"}>
           <p class="awd-res">{a.result === "won" ? <>🏆 {t("awd.wonOne")}</> : t("awd.nomOne")}</p>
           <p class="awd-year">{a.year}</p>
           <h3>{a.title}</h3>
@@ -45,7 +45,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
 )}
 
 <script>
-  // filtri e frecce: senza JavaScript la fila resta comunque scorrevole
+  // filters and arrows: without JavaScript the row still scrolls
   for (const box of document.querySelectorAll<HTMLElement>("[data-awards]")) {
     const row = box.querySelector<HTMLElement>(".awd-scroll")!;
     const arrows = box.querySelectorAll<HTMLButtonElement>("[data-dir]");
@@ -61,7 +61,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
       row.querySelectorAll<HTMLElement>(".awd-row > li").forEach((li) => (li.hidden = b.dataset.f !== "all" && li.dataset.result !== b.dataset.f));
       row.scrollLeft = 0;
       sync();
-      row.dispatchEvent(new Event("scroll")); // aggiorna la sfumatura dei bordi
+      row.dispatchEvent(new Event("scroll")); // updates the fade at the edges
     }));
     sync();
   }

@@ -1,4 +1,4 @@
-// Finestra "Crea il tuo ticket" (spec §49). Tutto succede nel browser: il nome non esce da qui (R-TCK-11).
+// "Create your ticket" dialog (spec §49). Everything happens in the browser: the name never leaves it (R-TCK-11).
 import { T, pageLang } from "../lib/i18n.js";
 import { ticketData } from "../lib/ticket.js";
 import { imagePdf } from "../lib/pdf.js";
@@ -10,27 +10,27 @@ if (dlg) init(dlg);
 function init(dlg) {
   const lang = pageLang(), t = T(lang), form = dlg.querySelector("form"), canvas = dlg.querySelector("canvas");
   const info = JSON.parse(dlg.querySelector("[data-ticket-ev]").textContent);
-  const { nome, colore, lupo } = form.elements, msg = dlg.querySelector("[data-ticket-msg]"), err = dlg.querySelector("[data-ticket-err]");
+  const { name, color, wolf } = form.elements, msg = dlg.querySelector("[data-ticket-msg]"), err = dlg.querySelector("[data-ticket-err]");
   let art = null, turn = 0, ev, fixed;
-  const who = () => nome.value.replace(/\s+/g, " ").trim();
+  const who = () => name.value.replace(/\s+/g, " ").trim();
 
-  /** Disegna; se intanto è partito un disegno più nuovo, lascia a lui. */
+  /** Draws; if a newer drawing has started in the meantime, leaves it to that one. */
   async function draw(file) {
     const me = file ? turn : ++turn, name = who() || t("tk.you");
-    const pick = form.querySelector("[name=colore]:checked");
-    dlg.querySelector("[data-ticket-color]").textContent = pick.dataset.nome;
+    const pick = form.querySelector("[name=color]:checked");
+    dlg.querySelector("[data-ticket-color]").textContent = pick.dataset.colorname;
     [art] = await Promise.all([art || loadArt(ev.logo), loadFonts(fixed + name)]);
     if (!file && me !== turn) return;
     canvas.parentElement.style.aspectRatio = `${FULL_W} / ${fullHeight(ev)}`;
-    form.style.setProperty("--ticket", colore.value); // i disegni della scelta di LYKYOU hanno il colore del ticket
-    const opt = { name, color: colore.value, lupo: lupo.value };
+    form.style.setProperty("--ticket", color.value); // the drawings of the LYKYOU choice have the ticket's colour
+    const opt = { name, color: color.value, wolf: wolf.value };
     if (file) return drawTicket(file, ev, art, opt);
     drawTicket(canvas, ev, art, opt, Math.min(1.5, (canvas.parentElement.clientWidth * (devicePixelRatio || 1)) / FULL_W));
     canvas.setAttribute("aria-label", t("tk.alt", { title: ev.title, name }));
   }
   const show = () => draw().catch(() => { msg.textContent = t("tk.fail"); });
 
-  // il biglietto della home si ridisegna: si ascolta il documento, e l'evento è quello del pulsante premuto
+  // the home ticket gets redrawn: we listen to the document, and the event is that of the button pressed
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ticket-open]");
     if (!b) return;
@@ -38,7 +38,7 @@ function init(dlg) {
     ev = ticketData(list.find((x) => x.s === b.dataset.ticketOpen), info, lang);
     fixed = [ev.title, ev.kind, ev.day, ev.month, ev.warn, ev.credits, ev.owner, ev.site, t("tk.you"), ...ev.cols.flatMap((k) => [k.label, k.value, k.note])].join(" ");
     msg.textContent = err.textContent = "";
-    nome.removeAttribute("aria-invalid");
+    name.removeAttribute("aria-invalid");
     dlg.showModal();
     show();
   });
@@ -47,13 +47,13 @@ function init(dlg) {
   addEventListener("resize", () => { if (dlg.open) show(); });
   form.addEventListener("input", () => {
     msg.textContent = "";
-    if (who()) { err.textContent = ""; nome.removeAttribute("aria-invalid"); }
+    if (who()) { err.textContent = ""; name.removeAttribute("aria-invalid"); }
     show();
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!who()) {
-      err.textContent = t("tk.need"); nome.setAttribute("aria-invalid", "true"); nome.focus();
+      err.textContent = t("tk.need"); name.setAttribute("aria-invalid", "true"); name.focus();
       return;
     }
     const type = e.submitter?.value === "pdf" ? "pdf" : "png";

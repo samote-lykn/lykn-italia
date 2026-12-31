@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Vuoto from "../components/Vuoto.astro";
+import Empty from "../components/Empty.astro";
 import VideoCard from "../components/VideoCard.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getVideos } from "../lib/data.js";
@@ -12,5 +12,5 @@ const videos = await getVideos();
 ---
 <Layout title={t("video.title")} description={t("video.desc", { band: CONFIG.bandName })} path="/video/" jsonLd={[breadcrumbs([[t("video.title"), "/video/"]], lang)]}>
   <h1>{t("video.title")}</h1>
-  {videos.length ? <div class="videos">{videos.map((v) => <VideoCard v={v} level={2} />)}</div> : <Vuoto text={t("video.none")} />}
+  {videos.length ? <div class="videos">{videos.map((v) => <VideoCard v={v} level={2} />)}</div> : <Empty text={t("video.none")} />}
 </Layout>

@@ -12,7 +12,7 @@ const r = L(Astro.props.r, lang);
 const type = (r.type ? t(`type.${r.type}`) : t("type.release"));
 const typeLow = type === "EP" ? type : type.toLowerCase();
 const vars = { title: r.title, type: typeLow, band: CONFIG.bandName, site: CONFIG.siteName };
-const path = `/musica/${r.slug}/`;
+const path = `/music/${r.slug}/`;
 ---
 <Layout
   fullTitle={r.seoTitle || t("rel.title", vars)}
@@ -21,8 +21,8 @@ const path = `/musica/${r.slug}/`;
   imageAlt={r.imageAlt || t("rel.cover", { t: r.title })}
   path={path}
   ogType="music.album"
-  jsonLd={[release(r, lang), breadcrumbs([[t("music.title"), "/musica/"], [r.title, path]], lang)]}
+  jsonLd={[release(r, lang), breadcrumbs([[t("music.title"), "/music/"], [r.title, path]], lang)]}
 >
-  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/musica/"))}>{t("music.title")}</a></nav>
+  <nav class="crumbs" aria-label={t("crumbs")}><a href={u(lp(lang, "/music/"))}>{t("music.title")}</a></nav>
   <ReleaseCard r={Astro.props.r} full />
 </Layout>

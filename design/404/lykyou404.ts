@@ -1,5 +1,5 @@
 // LYKYOU, half erased. HB pencil and pan watercolour on a taped sheet; clear outside the sheet.
-// Reference: the site's own mascot (design/lykyou-mascotte.svg), control points placed over it, 900x1100 space.
+// Reference: the site's own mascot (design/lykyou-mascot.svg), control points placed over it, 900x1100 space.
 import { Gfx, PENCIL, line, oval, rng, sample, tube, heart, type Ctx, type Env, type P } from "./core";
 import { Film } from "./film";
 

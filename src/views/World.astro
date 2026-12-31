@@ -1,6 +1,6 @@
 ---
-// Il mondo di LYKYOU (spec §51): prato, baita e giochi in 3D. Il 3D arriva da src/scripts/mondo/, solo in questa pagina.
-// data-stato: "" (senza JavaScript) | "attesa" | "tocco" (si avvia a richiesta) | "vivo" | "fermo" (il 3D non è disponibile)
+// LYKYOU's world (spec §51): meadow, cabin and games in 3D. The 3D comes from src/scripts/world/, only on this page.
+// data-state: "" (no JavaScript) | "loading" | "tap" (starts on request) | "live" | "still" (3D not available)
 import Layout from "../layouts/Layout.astro";
 import "../styles/lykyou-fx.css";
 import { CONFIG } from "../../site.config.mjs";
@@ -10,182 +10,182 @@ import { ico } from "../lib/icons.js";
 import { getGames, getPages } from "../lib/data.js";
 import { personColors } from "../lib/util.js";
 import { u } from "../lib/seo.js";
-import ferma from "../assets/lykyou/mondo.webp";
+import stillImage from "../assets/lykyou/world.webp";
 const lang = langOf(Astro), t = T(lang);
-const COSE = ["passeggia", "vai", "siedi", "ciao", "annusa", "fiori", "farfalle", "naso", "pallone", "casa", "te", "ops", "sassi", "bagno", "luna", "ulula", "aquilone", "vola", "temporale", "letto", "calmo", "sereno", "arco", "dentro", "balla", "notte", "giorno"];
-const frasi = Object.fromEntries(COSE.map((k) => [k, t(`mo.s.${k}`)]));
-const FARE: [string, string, string][] = [["fiori", "fiore", "mo.flowers"], ["farfalle", "farfalla", "mo.butter"], ["pallone", "palla", "mo.ball"], ["te", "te", "mo.tea"], ["sassi", "sasso", "mo.stones"], ["luna", "piena", "mo.moon"], ["aquilone", "aquilone", "mo.kite"], ["balla", "music", "mo.dance"], ["casa", "home", "mo.home"]];
-// quadretti nella baita (R-MON-14): le foto dei membri già nel sito; se mancano, nome e cuore nel suo colore
+const LINES = ["stroll", "goTo", "sit", "hello", "sniff", "flowers", "butterflies", "nose", "football", "home", "tea", "oops", "stones", "soak", "moon", "howl", "kite", "fly", "storm", "bed", "calm", "clear", "rainbow", "inside", "dance", "night", "day"];
+const lines = Object.fromEntries(LINES.map((k) => [k, t(`mo.s.${k}`)]));
+const ACTIONS: [string, string, string][] = [["flowers", "flower", "mo.flowers"], ["butterflies", "butterfly", "mo.butter"], ["football", "ball", "mo.ball"], ["tea", "tea", "mo.tea"], ["stones", "stone", "mo.stones"], ["moon", "fullMoon", "mo.moon"], ["kite", "kite", "mo.kite"], ["dance", "music", "mo.dance"], ["home", "home", "mo.home"]];
+// pictures in the cabin (R-MON-14): the members' photos already on the site; if missing, name and heart in their colour
 const [pages, games] = await Promise.all([getPages(), getGames()]);
-const colori: Record<string, string> = { lykn: "#ffcb45", ...personColors(CONFIG.people, pages) };
+const colors: Record<string, string> = { lykn: "#ffcb45", ...personColors(CONFIG.people, pages) };
 const src = (x = "") => (x.startsWith("/") ? u(x) : x);
-const quadri = (CONFIG.people as [string, string][]).map(([id, n]) => {
-  const pagina: any = pages.find((p: any) => p.slug === id && (id === "lykn" || p.type === "member"));
-  const foto = pagina?.imageUrl || games.memory.find((m: any) => m.person === id)?.imageUrl || "";
-  return { n, col: colori[id], img: src(foto) };
+const pictures = (CONFIG.people as [string, string][]).map(([id, n]) => {
+  const page: any = pages.find((p: any) => p.slug === id && (id === "lykn" || p.type === "member"));
+  const photo = page?.imageUrl || games.memory.find((m: any) => m.person === id)?.imageUrl || "";
+  return { n, col: colors[id], img: src(photo) };
 });
 ---
-<Layout title={t("mo.title")} description={t("mo.desc", { band: CONFIG.bandName })} path="/mondo/" jsonLd={[breadcrumbs([[t("mo.title"), "/mondo/"]], lang)]}>
-  <section class="mondo" aria-labelledby="mondo-titolo" data-mondo data-stato="" data-etciu={t("l3.achoo")} data-uff={t("l3.phew")} data-ops={t("mo.oops")} data-auuu={t("mo.howl")} data-brr={t("mo.brr")} data-aiuto={t("mo.help")} data-uooo={t("mo.whoa")} data-casa={t("mo.home")} data-esci={t("mo.out")} data-quadri={JSON.stringify(quadri)} data-frasi={JSON.stringify(frasi)}>
-    <div class="mondo-scena" role="img" aria-label={t("mo.alt")}>
-      <img src={ferma.src} width={ferma.width} height={ferma.height} alt="" decoding="async" />
+<Layout title={t("mo.title")} description={t("mo.desc", { band: CONFIG.bandName })} path="/world/" jsonLd={[breadcrumbs([[t("mo.title"), "/world/"]], lang)]}>
+  <section class="world" aria-labelledby="world-title" data-world data-state="" data-achoo={t("l3.achoo")} data-phew={t("l3.phew")} data-oops={t("mo.oops")} data-awoo={t("mo.howl")} data-brr={t("mo.brr")} data-help={t("mo.help")} data-whoa={t("mo.whoa")} data-hometext={t("mo.home")} data-exittext={t("mo.out")} data-pictures={JSON.stringify(pictures)} data-lines={JSON.stringify(lines)}>
+    <div class="world-scene" role="img" aria-label={t("mo.alt")}>
+      <img src={stillImage.src} width={stillImage.width} height={stillImage.height} alt="" decoding="async" />
       <canvas></canvas>
     </div>
-    <div class="mondo-testa">
-      <h1 id="mondo-titolo">{t("mo.title")}</h1>
-      <p class="mondo-come">{t("mo.how")}</p>
+    <div class="world-head">
+      <h1 id="world-title">{t("mo.title")}</h1>
+      <p class="world-how">{t("mo.how")}</p>
     </div>
-    <p class="mondo-avviso mondo-consiglio">{t("mo.pet")}</p>
-    <div class="mondo-velo"></div>
-    <p class="mondo-avviso mondo-attesa">{t("mo.wait")}</p>
-    <p class="mondo-avviso mondo-no">{t("mo.off")}</p>
-    <button class="btn mondo-avvia" type="button" data-avvia>{t("mo.start")}</button>
-    <div class="mondo-cielo" role="group" aria-label={t("mo.sky")}>
-      <button type="button" data-cielo data-giorno={t("mo.day")} data-notte={t("mo.night")}><span class="m-luna"><Fragment set:html={ico("luna")} /></span><span class="m-sole"><Fragment set:html={ico("sole")} /></span><b>{t("mo.night")}</b></button>
-      <button type="button" data-tempesta data-temporale={t("mo.storm")} data-sereno={t("mo.clear")}><span class="m-pioggia"><Fragment set:html={ico("tempesta")} /></span><span class="m-sereno"><Fragment set:html={ico("arco")} /></span><b>{t("mo.storm")}</b></button>
-      <button type="button" data-suoni aria-pressed="false"><span class="m-muto"><Fragment set:html={ico("muto")} /></span><span class="m-suono"><Fragment set:html={ico("suono")} /></span><b>{t("mo.sound")}</b></button>
+    <p class="world-notice world-hint">{t("mo.pet")}</p>
+    <div class="world-veil"></div>
+    <p class="world-notice world-loading">{t("mo.wait")}</p>
+    <p class="world-notice world-off">{t("mo.off")}</p>
+    <button class="btn world-start" type="button" data-start>{t("mo.start")}</button>
+    <div class="world-sky" role="group" aria-label={t("mo.sky")}>
+      <button type="button" data-sky data-daytext={t("mo.day")} data-nighttext={t("mo.night")}><span class="m-moon"><Fragment set:html={ico("moon")} /></span><span class="m-sun"><Fragment set:html={ico("sun")} /></span><b>{t("mo.night")}</b></button>
+      <button type="button" data-weather data-stormtext={t("mo.storm")} data-cleartext={t("mo.clear")}><span class="m-rain"><Fragment set:html={ico("weather")} /></span><span class="m-clear"><Fragment set:html={ico("rainbow")} /></span><b>{t("mo.storm")}</b></button>
+      <button type="button" data-sounds aria-pressed="false"><span class="m-mute"><Fragment set:html={ico("mute")} /></span><span class="m-sound"><Fragment set:html={ico("sound")} /></span><b>{t("mo.sound")}</b></button>
     </div>
-    {/* i giochi stanno in un menu: chiuso, resta solo il pulsante "Gioca", che non si sposta mai */}
-    <button class="mondo-gioca" type="button" data-menu aria-expanded="false" aria-controls="mondo-fare" data-apri={t("mo.play")} data-chiudi={t("mo.close")}><span class="m-apri"><Fragment set:html={ico("game")} /></span><span class="m-chiudi"><Fragment set:html={ico("chiudi")} /></span><b>{t("mo.play")}</b></button>
-    <div class="mondo-fare" id="mondo-fare" role="group" aria-label={t("mo.bar")} hidden>
-      {FARE.map(([k, i, l]) => <button type="button" data-fa={k}><Fragment set:html={ico(i)} /><b>{t(l)}</b></button>)}
+    {/* the games are in a menu: closed, only the "Gioca" button stays, and it never moves */}
+    <button class="world-play" type="button" data-menu aria-expanded="false" aria-controls="world-games" data-opentext={t("mo.play")} data-closetext={t("mo.close")}><span class="m-open"><Fragment set:html={ico("game")} /></span><span class="m-close"><Fragment set:html={ico("close")} /></span><b>{t("mo.play")}</b></button>
+    <div class="world-games" id="world-games" role="group" aria-label={t("mo.bar")} hidden>
+      {ACTIONS.map(([k, i, l]) => <button type="button" data-act={k}><Fragment set:html={ico(i)} /><b>{t(l)}</b></button>)}
     </div>
-    {/* la musica del ballo (R-BAL-5): il video ufficiale si carica solo dopo il consenso */}
-    <div class="mondo-ballo" role="group" aria-label={t("mo.d.title")} data-ballo data-titolo="ฉ่ำ (CHARM), dance practice" hidden>
-      <div class="ballo-testa"><p><b lang="th">ฉ่ำ (CHARM)</b><a href="https://www.youtube.com/watch?v=tffNejYFJH0" target="_blank" rel="noopener">{t("mo.d.orig")}</a></p><button type="button" data-basta aria-label={t("mo.close")} title={t("mo.close")}><Fragment set:html={ico("chiudi")} /></button></div>
-      <div class="ballo-scelta" data-scelta>
-        <button class="btn" type="button" data-con>{t("mo.d.with")}</button>
-        <button class="btn ghost" type="button" data-senza>{t("mo.d.no")}</button>
-        <label><input type="checkbox" data-ricorda /> {t("embed.remember")}</label>
+    {/* the dance music (R-BAL-5): the official video loads only after consent */}
+    <div class="world-dancing" role="group" aria-label={t("mo.d.title")} data-dancebox data-track="ฉ่ำ (CHARM), dance practice" hidden>
+      <div class="dancing-head"><p><b lang="th">ฉ่ำ (CHARM)</b><a href="https://www.youtube.com/watch?v=tffNejYFJH0" target="_blank" rel="noopener">{t("mo.d.orig")}</a></p><button type="button" data-stopdance aria-label={t("mo.close")} title={t("mo.close")}><Fragment set:html={ico("close")} /></button></div>
+      <div class="dancing-choice" data-choice>
+        <button class="btn" type="button" data-with>{t("mo.d.with")}</button>
+        <button class="btn ghost" type="button" data-without>{t("mo.d.no")}</button>
+        <label><input type="checkbox" data-rememberchoice /> {t("embed.remember")}</label>
         <small>{t("mo.d.cookies")} <a href={u(lp(lang, "/privacy/"))}>Privacy</a></small>
       </div>
-      <div class="ballo-video" data-video hidden></div>
-      <p class="ballo-tocca" data-tocca hidden>{t("mo.d.tap")}</p>
+      <div class="dancing-video" data-video hidden></div>
+      <p class="dancing-touch" data-taphint hidden>{t("mo.d.tap")}</p>
     </div>
-    <p class="sr-only" aria-live="polite" data-voce></p>
+    <p class="sr-only" aria-live="polite" data-voice></p>
   </section>
 </Layout>
 
 <style is:global>
-  /* il mondo occupa tutto lo schermo tra il menu in alto e quello in basso */
-  main:has(> .mondo) { width: 100%; max-width: none; padding: 0; }
-  .mondo { --giu: 0px; position: relative; margin: 0; height: calc(100svh - var(--alto, 74px) - var(--giu)); min-height: 236px; overflow: hidden; background: var(--cielo); isolation: isolate; }
-  .mondo-scena, .mondo-scena > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .mondo-scena { overflow: hidden; }
-  .mondo-scena > img { object-fit: cover; object-position: 50% 60%; transition: opacity .5s; }
-  .mondo canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  .mondo:not([data-stato="vivo"]) canvas { visibility: hidden; }
-  .mondo[data-stato="vivo"] .mondo-scena > img { opacity: 0; pointer-events: none; }
-  .mondo-testa { position: absolute; left: max(20px, calc((100% - 1160px) / 2)); top: 16px; max-width: min(24rem, calc(100% - 200px)); pointer-events: none; }
-  .mondo-testa h1 { width: fit-content; margin: 0; padding: 6px 16px 8px; background: var(--sole); border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
-  .mondo-come { width: fit-content; margin: 10px 0 0; padding: 8px 14px; background: var(--carta); border: 2px solid var(--blu); border-radius: 12px; font-size: .95rem; line-height: 1.4; transition: opacity .6s, visibility 0s .6s; }
-  .mondo:not([data-stato="vivo"]) .mondo-come, .mondo[data-giocato] .mondo-come, .mondo[data-dentro] .mondo-come { opacity: 0; visibility: hidden; }
-  .mondo-cielo { position: absolute; display: flex; gap: 8px; }
-  .mondo-gioca { position: absolute; right: max(20px, calc((100% - 1160px) / 2)); bottom: 24px; }
-  /* il menu si apre sopra il pulsante */
-  .mondo-fare { position: absolute; right: max(20px, calc((100% - 1160px) / 2)); bottom: 98px; display: grid; grid-template-columns: repeat(3, 84px); gap: 4px; padding: 8px; background: var(--carta); border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; animation: mondo-apre .16s ease-out; }
-  .mondo-fare[hidden] { display: none; }
-  @keyframes mondo-apre { from { opacity: 0; translate: 0 8px; } }
-  .mondo-cielo { right: max(20px, calc((100% - 1160px) / 2)); top: 16px; }
-  .mondo :is(.mondo-gioca, .mondo-fare button, .mondo-cielo button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 88px; min-height: 64px; padding: 6px 4px; background: var(--carta); border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; color: var(--blu); font: 400 .88rem/1.2 var(--body); cursor: pointer; }
-  .mondo .mondo-fare button { width: auto; border: 0; border-image: none; background: none; }
-  .mondo button.mondo-gioca { background: var(--sole); }
-  .mondo button.mondo-gioca[aria-expanded="true"] { background: var(--carta); }
-  @media (hover: hover) { .mondo :is(.mondo-fare button, .mondo-cielo button, button.mondo-gioca[aria-expanded="true"]):hover { background: var(--sole2); } }
-  .mondo :is(.mondo-gioca, .mondo-fare, .mondo-cielo) .ico { display: block; width: 26px; height: 26px; }
-  .mondo button[aria-pressed="true"] { background: var(--sole2); }
-  .mondo-cielo button { width: 76px; }
-  .mondo:not([data-stato="vivo"]) :is(.mondo-gioca, .mondo-fare, .mondo-cielo) { visibility: hidden; }
-  .mondo:not([data-ora="notte"]) .m-sole, .mondo[data-ora="notte"] .m-luna, .mondo [aria-pressed="true"] .m-muto, .mondo [aria-pressed="false"] .m-suono, .mondo [aria-expanded="true"] .m-apri, .mondo [aria-expanded="false"] .m-chiudi { display: none; }
-  /* passaggio dalla porta della baita */
-  .mondo-velo { position: absolute; inset: 0; background: var(--carta); opacity: 0; pointer-events: none; transition: opacity .38s; }
-  .mondo[data-velo] .mondo-velo { opacity: 1; }
-  .mondo:not([data-burrasca]) .m-sereno, .mondo[data-burrasca] .m-pioggia { display: none; }
-  .mondo-avviso, .mondo-avvia { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; visibility: hidden; }
-  .mondo-avviso { width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 10px 18px; background: var(--carta); border: 2px solid var(--blu); border-radius: 12px; text-align: center; }
-  .mondo[data-stato="attesa"] .mondo-attesa, .mondo[data-stato="fermo"] .mondo-no, .mondo[data-stato="tocco"] .mondo-avvia, .mondo[data-letto] .mondo-consiglio, html:not(.js) .mondo-no { visibility: visible; }
-  /* il riquadro per scegliere se mettere la musica */
-  .mondo-ballo { position: absolute; left: max(20px, calc((100% - 1160px) / 2)); bottom: 24px; width: 264px; box-sizing: border-box; padding: 8px; background: var(--carta); border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; animation: mondo-apre .16s ease-out; }
-  .mondo-ballo [hidden], .mondo-ballo[hidden], .mondo:not([data-stato="vivo"]) .mondo-ballo { display: none; }
-  .ballo-testa { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
-  .ballo-testa p { margin: 0; padding-left: 4px; font-size: .88rem; line-height: 1.35; }
-  .ballo-testa :is(b, a) { display: block; }
-  .ballo-testa button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -4px 0 0; padding: 0; background: none; border: 0; color: var(--blu); cursor: pointer; }
-  .ballo-testa .ico { width: 22px; height: 22px; }
-  .ballo-scelta { display: grid; gap: 8px; }
-  .ballo-scelta .btn { width: 100%; margin: 0; }
-  .ballo-scelta :is(label, small) { padding: 0 4px; font-size: .88rem; line-height: 1.35; }
-  .mondo .ballo-scelta label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-  .ballo-scelta input { flex: none; width: 20px; height: 20px; margin: 0; }
-  .ballo-video { height: 200px; border-radius: 6px; overflow: hidden; background: var(--sole2); }
-  .ballo-video iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .ballo-tocca { margin: 8px 4px 0; font-size: .88rem; line-height: 1.35; }
-  /* mentre suona, il video sta in una fascia sua, fuori dalla scena: sotto se lo schermo è in verticale, di lato se è in orizzontale.
-     La scena si restringe; "Gioca" e i pulsanti del cielo non si spostano */
-  .mondo[data-musica] .mondo-ballo { width: auto; border: 0 solid var(--blu); border-image: none; border-radius: 0; background: var(--cielo); animation: none; }
-  .mondo[data-musica] .ballo-testa p { padding: 0; }
-  .mondo[data-musica] :is(.mondo-gioca, .mondo-fare) { z-index: 1; }
-  .mondo[data-musica] .ballo-testa button { margin: -8px 0 0; }
+  /* the world takes the whole screen between the top and bottom menus */
+  main:has(> .world) { width: 100%; max-width: none; padding: 0; }
+  .world { --bottom-bar: 0px; position: relative; margin: 0; height: calc(100svh - var(--top-bar, 74px) - var(--bottom-bar)); min-height: 236px; overflow: hidden; background: var(--sky); isolation: isolate; }
+  .world-scene, .world-scene > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .world-scene { overflow: hidden; }
+  .world-scene > img { object-fit: cover; object-position: 50% 60%; transition: opacity .5s; }
+  .world canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .world:not([data-state="live"]) canvas { visibility: hidden; }
+  .world[data-state="live"] .world-scene > img { opacity: 0; pointer-events: none; }
+  .world-head { position: absolute; left: max(20px, calc((100% - 1160px) / 2)); top: 16px; max-width: min(24rem, calc(100% - 200px)); pointer-events: none; }
+  .world-head h1 { width: fit-content; margin: 0; padding: 6px 16px 8px; background: var(--sun); border: 2px solid var(--navy); border-radius: 13px; border-image: var(--frame-small) 60 / 20px / 2px; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+  .world-how { width: fit-content; margin: 10px 0 0; padding: 8px 14px; background: var(--paper); border: 2px solid var(--navy); border-radius: 12px; font-size: .95rem; line-height: 1.4; transition: opacity .6s, visibility 0s .6s; }
+  .world:not([data-state="live"]) .world-how, .world[data-played] .world-how, .world[data-inside] .world-how { opacity: 0; visibility: hidden; }
+  .world-sky { position: absolute; display: flex; gap: 8px; }
+  .world-play { position: absolute; right: max(20px, calc((100% - 1160px) / 2)); bottom: 24px; }
+  /* the menu opens above the button */
+  .world-games { position: absolute; right: max(20px, calc((100% - 1160px) / 2)); bottom: 98px; display: grid; grid-template-columns: repeat(3, 84px); gap: 4px; padding: 8px; background: var(--paper); border: 2px solid var(--navy); border-radius: 13px; border-image: var(--frame-small) 60 / 20px / 2px; animation: world-open .16s ease-out; }
+  .world-games[hidden] { display: none; }
+  @keyframes world-open { from { opacity: 0; translate: 0 8px; } }
+  .world-sky { right: max(20px, calc((100% - 1160px) / 2)); top: 16px; }
+  .world :is(.world-play, .world-games button, .world-sky button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 88px; min-height: 64px; padding: 6px 4px; background: var(--paper); border: 2px solid var(--navy); border-radius: 13px; border-image: var(--frame-small) 60 / 20px / 2px; color: var(--navy); font: 400 .88rem/1.2 var(--body); cursor: pointer; }
+  .world .world-games button { width: auto; border: 0; border-image: none; background: none; }
+  .world button.world-play { background: var(--sun); }
+  .world button.world-play[aria-expanded="true"] { background: var(--paper); }
+  @media (hover: hover) { .world :is(.world-games button, .world-sky button, button.world-play[aria-expanded="true"]):hover { background: var(--sun2); } }
+  .world :is(.world-play, .world-games, .world-sky) .ico { display: block; width: 26px; height: 26px; }
+  .world button[aria-pressed="true"] { background: var(--sun2); }
+  .world-sky button { width: 76px; }
+  .world:not([data-state="live"]) :is(.world-play, .world-games, .world-sky) { visibility: hidden; }
+  .world:not([data-time="night"]) .m-sun, .world[data-time="night"] .m-moon, .world [aria-pressed="true"] .m-mute, .world [aria-pressed="false"] .m-sound, .world [aria-expanded="true"] .m-open, .world [aria-expanded="false"] .m-close { display: none; }
+  /* going through the cabin door */
+  .world-veil { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .38s; }
+  .world[data-veil] .world-veil { opacity: 1; }
+  .world:not([data-stormy]) .m-clear, .world[data-stormy] .m-rain { display: none; }
+  .world-notice, .world-start { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; visibility: hidden; }
+  .world-notice { width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 10px 18px; background: var(--paper); border: 2px solid var(--navy); border-radius: 12px; text-align: center; }
+  .world[data-state="loading"] .world-loading, .world[data-state="still"] .world-off, .world[data-state="tap"] .world-start, .world[data-inbed] .world-hint, html:not(.js) .world-off { visibility: visible; }
+  /* the box to choose whether to play the music */
+  .world-dancing { position: absolute; left: max(20px, calc((100% - 1160px) / 2)); bottom: 24px; width: 264px; box-sizing: border-box; padding: 8px; background: var(--paper); border: 2px solid var(--navy); border-radius: 13px; border-image: var(--frame-small) 60 / 20px / 2px; animation: world-open .16s ease-out; }
+  .world-dancing [hidden], .world-dancing[hidden], .world:not([data-state="live"]) .world-dancing { display: none; }
+  .dancing-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  .dancing-head p { margin: 0; padding-left: 4px; font-size: .88rem; line-height: 1.35; }
+  .dancing-head :is(b, a) { display: block; }
+  .dancing-head button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -4px 0 0; padding: 0; background: none; border: 0; color: var(--navy); cursor: pointer; }
+  .dancing-head .ico { width: 22px; height: 22px; }
+  .dancing-choice { display: grid; gap: 8px; }
+  .dancing-choice .btn { width: 100%; margin: 0; }
+  .dancing-choice :is(label, small) { padding: 0 4px; font-size: .88rem; line-height: 1.35; }
+  .world .dancing-choice label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .dancing-choice input { flex: none; width: 20px; height: 20px; margin: 0; }
+  .dancing-video { height: 200px; border-radius: 6px; overflow: hidden; background: var(--sun2); }
+  .dancing-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .dancing-touch { margin: 8px 4px 0; font-size: .88rem; line-height: 1.35; }
+  /* while playing, the video has its own strip, outside the scene: below on vertical screens, at the side on horizontal ones.
+     The scene shrinks; "Gioca" and the sky buttons don't move */
+  .world[data-music] .world-dancing { width: auto; border: 0 solid var(--navy); border-image: none; border-radius: 0; background: var(--sky); animation: none; }
+  .world[data-music] .dancing-head p { padding: 0; }
+  .world[data-music] :is(.world-play, .world-games) { z-index: 1; }
+  .world[data-music] .dancing-head button { margin: -8px 0 0; }
   @media (orientation: portrait) {
-    .mondo { --fascia: 234px; }
-    .mondo[data-musica] .mondo-scena { bottom: var(--fascia); height: auto; }
-    .mondo[data-musica] .mondo-ballo { inset: auto 0 0; height: var(--fascia); padding: 10px max(20px, calc((100% - 1160px) / 2)) 22px; border-top-width: 2px; display: grid; grid-template: auto 1fr / min(356px, 55%) minmax(0, 1fr); gap: 0 16px; }
-    .mondo[data-musica] .ballo-video { grid-row: 1 / 3; }
-    .mondo[data-musica] :is(.ballo-testa, .ballo-tocca) { grid-column: 2; align-self: start; margin: 0; }
-    .mondo[data-musica] .ballo-tocca { font-size: .8rem; line-height: 1.25; }
-    .mondo[data-musica] .ballo-testa { grid-row: 1; margin-top: 6px; }
-    .mondo[data-musica] .mondo-fare { bottom: calc(var(--fascia) + 10px); }
+    .world { --strip: 234px; }
+    .world[data-music] .world-scene { bottom: var(--strip); height: auto; }
+    .world[data-music] .world-dancing { inset: auto 0 0; height: var(--strip); padding: 10px max(20px, calc((100% - 1160px) / 2)) 22px; border-top-width: 2px; display: grid; grid-template: auto 1fr / min(356px, 55%) minmax(0, 1fr); gap: 0 16px; }
+    .world[data-music] .dancing-video { grid-row: 1 / 3; }
+    .world[data-music] :is(.dancing-head, .dancing-touch) { grid-column: 2; align-self: start; margin: 0; }
+    .world[data-music] .dancing-touch { font-size: .8rem; line-height: 1.25; }
+    .world[data-music] .dancing-head { grid-row: 1; margin-top: 6px; }
+    .world[data-music] .world-games { bottom: calc(var(--strip) + 10px); }
   }
   @media (orientation: landscape) {
-    .mondo { --fascia: clamp(300px, 30vw, 440px); }
-    .mondo[data-musica] .mondo-scena { left: var(--fascia); width: auto; }
-    .mondo[data-musica] .mondo-testa { left: calc(var(--fascia) + 20px); max-width: min(24rem, calc(100% - var(--fascia) - 200px)); }
-    .mondo[data-musica] .mondo-ballo { inset: 0 auto 0 0; width: var(--fascia); padding: 16px 20px; border-right-width: 2px; display: flex; flex-direction: column; justify-content: center; }
-    .mondo[data-musica] .ballo-video { flex: none; height: max(200px, calc((var(--fascia) - 42px) * .5625)); }
+    .world { --strip: clamp(300px, 30vw, 440px); }
+    .world[data-music] .world-scene { left: var(--strip); width: auto; }
+    .world[data-music] .world-head { left: calc(var(--strip) + 20px); max-width: min(24rem, calc(100% - var(--strip) - 200px)); }
+    .world[data-music] .world-dancing { inset: 0 auto 0 0; width: var(--strip); padding: 16px 20px; border-right-width: 2px; display: flex; flex-direction: column; justify-content: center; }
+    .world[data-music] .dancing-video { flex: none; height: max(200px, calc((var(--strip) - 42px) * .5625)); }
   }
-  @media (max-width: 999.98px) { .mondo { --giu: calc(69px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 999.98px) { .world { --bottom-bar: calc(69px + env(safe-area-inset-bottom)); } }
   @media (max-width: 760px) {
-    .mondo-testa { left: 16px; top: 12px; max-width: calc(100% - 172px); }
-    .mondo-testa h1 { padding: 5px 12px 6px; font-size: 1.15rem; }
-    .mondo-come { font-size: .88rem; padding: 7px 11px; }
-    .mondo-gioca { right: 16px; bottom: 20px; }
-    .mondo-fare { right: 16px; bottom: 92px; width: min(300px, calc(100% - 32px)); grid-template-columns: repeat(3, 1fr); }
-    .mondo-cielo { right: 16px; top: 12px; }
-    .mondo-ballo { left: 16px; bottom: 20px; width: min(264px, calc(100% - 132px)); padding: 6px; }
-    .mondo-consiglio { bottom: 20px; left: 16px; translate: none; max-width: calc(100% - 136px); padding: 8px 12px; font-size: .88rem; text-align: left; }
-    .mondo-cielo button { width: 60px !important; min-height: 58px !important; }
-    .mondo :is(.mondo-fare, .mondo-cielo) button { font-size: .8rem; }
-    .mondo .mondo-fare button { padding: 6px 0; }
+    .world-head { left: 16px; top: 12px; max-width: calc(100% - 172px); }
+    .world-head h1 { padding: 5px 12px 6px; font-size: 1.15rem; }
+    .world-how { font-size: .88rem; padding: 7px 11px; }
+    .world-play { right: 16px; bottom: 20px; }
+    .world-games { right: 16px; bottom: 92px; width: min(300px, calc(100% - 32px)); grid-template-columns: repeat(3, 1fr); }
+    .world-sky { right: 16px; top: 12px; }
+    .world-dancing { left: 16px; bottom: 20px; width: min(264px, calc(100% - 132px)); padding: 6px; }
+    .world-hint { bottom: 20px; left: 16px; translate: none; max-width: calc(100% - 136px); padding: 8px 12px; font-size: .88rem; text-align: left; }
+    .world-sky button { width: 60px !important; min-height: 58px !important; }
+    .world :is(.world-games, .world-sky) button { font-size: .8rem; }
+    .world .world-games button { padding: 6px 0; }
   }
-  /* telefono in verticale: video 200 x 200, il minimo chiesto da YouTube, e accanto titolo e "Gioca" */
-  @media (max-width: 760px) and (orientation: portrait) { .mondo[data-musica] .mondo-ballo { padding: 10px 16px 22px; grid-template-columns: 200px minmax(0, 1fr); gap: 0 12px; } }
-  @media (max-width: 349.98px) { .mondo[data-musica] .mondo-ballo { padding-inline: 6px 14px; gap: 0 8px; } .mondo[data-musica] .ballo-testa { gap: 0; margin-top: 0; } .mondo[data-musica] .ballo-testa p { font-size: .76rem; } .mondo[data-musica] .ballo-testa button { width: 36px; margin: -6px -10px 0 0; } .mondo .mondo-fare button { min-height: 54px; } }
-  /* telefono in verticale: i pulsanti del cielo stanno in colonna, per lasciare posto al titolo */
+  /* vertical phone: 200 x 200 video, YouTube's minimum, with title and "Gioca" next to it */
+  @media (max-width: 760px) and (orientation: portrait) { .world[data-music] .world-dancing { padding: 10px 16px 22px; grid-template-columns: 200px minmax(0, 1fr); gap: 0 12px; } }
+  @media (max-width: 349.98px) { .world[data-music] .world-dancing { padding-inline: 6px 14px; gap: 0 8px; } .world[data-music] .dancing-head { gap: 0; margin-top: 0; } .world[data-music] .dancing-head p { font-size: .76rem; } .world[data-music] .dancing-head button { width: 36px; margin: -6px -10px 0 0; } .world .world-games button { min-height: 54px; } }
+  /* vertical phone: the sky buttons are in a column, to leave room for the title */
   @media (max-width: 760px) and (min-height: 480.02px) {
-    .mondo-cielo { flex-direction: column; }
-    .mondo .mondo-cielo button { width: 74px !important; min-height: 54px !important; }
-    .mondo-testa { max-width: calc(100% - 122px); }
+    .world-sky { flex-direction: column; }
+    .world .world-sky button { width: 74px !important; min-height: 54px !important; }
+    .world-head { max-width: calc(100% - 122px); }
   }
-  /* telefono in orizzontale: resta solo il titolo, per lasciare spazio a LYKYOU */
-  @media (max-height: 480px) { .mondo-come { display: none; } .mondo-consiglio { bottom: 16px; left: 20px; translate: none; } 
-    .mondo :is(.mondo-gioca, .mondo-fare button, .mondo-cielo button) { min-height: 56px; }
-    .mondo-gioca { bottom: 16px; }
-    /* qui il menu si apre di lato, su una riga sola */
-    .mondo-fare { right: calc(max(20px, (100% - 1160px) / 2) + 96px); bottom: 14px; width: auto; max-width: calc(100% - 132px); padding: 2px 6px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 84px); }
-    .mondo:has(.mondo-ballo:not([hidden])) .mondo-testa { visibility: hidden; }
-    .mondo:not([data-musica]) .mondo-ballo:not([hidden]) { bottom: 12px; display: flex; gap: 8px; width: auto; }
-    .mondo { --fascia: 300px; }
-    .mondo[data-musica] .mondo-ballo { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 6px 0 0 6px; }
-    .mondo .mondo-ballo .ballo-testa { order: 2; align-items: flex-start; flex-direction: column-reverse; justify-content: flex-end; width: 82px; margin: 0; }
-    .mondo[data-musica] .ballo-testa { padding-top: 4px; }
-    .mondo-ballo .ballo-scelta { width: 210px; gap: 4px; }
-    .mondo-ballo .ballo-scelta .btn { min-height: 48px; padding-block: 6px; }
-    .mondo .mondo-ballo .ballo-video { width: 200px; height: 200px; }
-    .mondo-ballo .ballo-tocca { position: absolute; right: 4px; bottom: 12px; width: 82px; margin: 0; }
+  /* horizontal phone: only the title stays, to leave room for LYKYOU */
+  @media (max-height: 480px) { .world-how { display: none; } .world-hint { bottom: 16px; left: 20px; translate: none; } 
+    .world :is(.world-play, .world-games button, .world-sky button) { min-height: 56px; }
+    .world-play { bottom: 16px; }
+    /* here the menu opens sideways, on a single row */
+    .world-games { right: calc(max(20px, (100% - 1160px) / 2) + 96px); bottom: 14px; width: auto; max-width: calc(100% - 132px); padding: 2px 6px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 84px); }
+    .world:has(.world-dancing:not([hidden])) .world-head { visibility: hidden; }
+    .world:not([data-music]) .world-dancing:not([hidden]) { bottom: 12px; display: flex; gap: 8px; width: auto; }
+    .world { --strip: 300px; }
+    .world[data-music] .world-dancing { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 6px 0 0 6px; }
+    .world .world-dancing .dancing-head { order: 2; align-items: flex-start; flex-direction: column-reverse; justify-content: flex-end; width: 82px; margin: 0; }
+    .world[data-music] .dancing-head { padding-top: 4px; }
+    .world-dancing .dancing-choice { width: 210px; gap: 4px; }
+    .world-dancing .dancing-choice .btn { min-height: 48px; padding-block: 6px; }
+    .world .world-dancing .dancing-video { width: 200px; height: 200px; }
+    .world-dancing .dancing-touch { position: absolute; right: 4px; bottom: 12px; width: 82px; margin: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .mondo-come, .mondo-scena > img { transition: none; } .mondo-fare, .mondo-ballo { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .world-how, .world-scene > img { transition: none; } .world-games, .world-dancing { animation: none; } }
 </style>
 
 <script>
-  import "../scripts/mondo.js";
+  import "../scripts/world.js";
 </script>

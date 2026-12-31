@@ -9,32 +9,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --abisso: #04080A;     /* sfondo: nero con un filo di verde-acqua, come il poster */
-    --lastra: #0C1A1E;     /* pannelli */
-    --vetro: rgba(127,214,217,.08);
-    --bordo: rgba(190,235,240,.22);
-    --ghiaccio: #8FE3E8;   /* bordi del vetro, focus, fulmini */
-    --lilla: #C8B8FF;      /* coriandoli, luci del palco */
-    --rosa: #FF8FD8;       /* luci del palco, accenti */
-    --testo: #EEF6F7;
-    --muto: #9FB3B7;
-    --cromo: linear-gradient(180deg, #FFFFFF 0%, #DDE7EA 30%, #7E8E96 48%, #F6FBFC 55%, #AEBBC1 75%, #FFFFFF 100%);
-    --olo: conic-gradient(from 210deg, #FFD36E, #FF6FA8, #B07CFF, #5EC8FF, #5CF0B0, #FFD36E);
+    --abyss: #04080A;     /* background: black with a hint of teal, like the poster */
+    --pane: #0C1A1E;     /* panels */
+    --glass: rgba(127,214,217,.08);
+    --edge: rgba(190,235,240,.22);
+    --ice: #8FE3E8;   /* glass edges, focus, lightning */
+    --lilac: #C8B8FF;      /* confetti, stage lights */
+    --pink: #FF8FD8;       /* stage lights, accents */
+    --text: #EEF6F7;
+    --muted: #9FB3B7;
+    --chrome: linear-gradient(180deg, #FFFFFF 0%, #DDE7EA 30%, #7E8E96 48%, #F6FBFC 55%, #AEBBC1 75%, #FFFFFF 100%);
+    --holo: conic-gradient(from 210deg, #FFD36E, #FF6FA8, #B07CFF, #5EC8FF, #5CF0B0, #FFD36E);
     --display: "Unbounded", "Arial Black", sans-serif;
     --body: "Instrument Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
-  body { margin: 0; background: var(--abisso); color: var(--testo); font-family: var(--body); font-size: 17px; line-height: 1.6; overflow-x: hidden; }
-  a { color: var(--ghiaccio); text-underline-offset: 3px; }
+  body { margin: 0; background: var(--abyss); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.6; overflow-x: hidden; }
+  a { color: var(--ice); text-underline-offset: 3px; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-  .note { color: var(--muto); font-size: .92rem; max-width: 66ch; }
+  .note { color: var(--muted); font-size: .92rem; max-width: 66ch; }
   h2 { font-family: var(--display); font-weight: 900; font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1; margin: 96px 0 12px; letter-spacing: -.02em;
-    background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-  /* ================= HERO: il vetro esplode nella tempesta ================= */
+  /* ================= HERO: the glass explodes in the storm ================= */
   .hero { position: relative; height: min(94vh, 800px); min-height: 560px; overflow: hidden; display: grid; place-items: center; isolation: isolate; perspective: 900px;
-    background: radial-gradient(90% 70% at 50% 35%, #12333A 0%, #081417 45%, var(--abisso) 80%); }
+    background: radial-gradient(90% 70% at 50% 35%, #12333A 0%, #081417 45%, var(--abyss) 80%); }
   #rain, #bolt { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #rain { z-index: 1; } #bolt { z-index: 2; }
   .flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
@@ -42,7 +42,7 @@
   .flash.on { animation: flash .6s ease-out; }
   @keyframes flash { 0% { opacity: 0 } 8% { opacity: .85 } 20% { opacity: .2 } 30% { opacity: .55 } 100% { opacity: 0 } }
 
-  /* schegge di vetro sospese, in profondità */
+  /* glass shards hanging in depth */
   .float { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-style: preserve-3d; }
   .fs { position: absolute; width: var(--w); aspect-ratio: 1; left: var(--x); top: var(--y);
     background: linear-gradient(135deg, rgba(220,250,255,.55), rgba(127,214,217,.10) 40%, rgba(10,30,34,.35) 70%, rgba(220,250,255,.4));
@@ -56,10 +56,10 @@
 
   .title { position: relative; z-index: 4; text-align: center; padding: 0 16px; }
   .title h1 { position: relative; margin: 0; font-family: var(--display); font-weight: 900; line-height: .82; letter-spacing: -.03em;
-    font-size: clamp(4.4rem, 22vw, 15rem); background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-size: clamp(4.4rem, 22vw, 15rem); background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 2px 0 #3A4A50) drop-shadow(0 0 30px rgba(143,227,232,.25)); }
   .lit .title h1 { filter: drop-shadow(0 2px 0 #3A4A50) drop-shadow(0 0 50px rgba(200,245,250,.9)) brightness(1.25); }
-  /* riflesso a stella (lens flare) */
+  /* star-shaped flare (lens flare) */
   .star { position: absolute; z-index: 5; top: 8%; right: 12%; width: 120px; height: 120px; pointer-events: none; animation: twinkle 4s ease-in-out infinite; }
   .star::before, .star::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 99px;
     background: radial-gradient(closest-side, #fff, rgba(200,184,255,.7) 40%, transparent); }
@@ -72,87 +72,87 @@
   @keyframes shatter { 0%, 12% { transform: none; opacity: 1 } 100% { transform: translate3d(var(--tx), var(--ty), 300px) rotate3d(1, 1, 0, var(--r)); opacity: 0 } }
 
   .countdown { position: absolute; z-index: 6; bottom: 28px; left: 50%; translate: -50% 0; display: flex; gap: 10px; align-items: baseline;
-    background: rgba(12,26,30,.55); border: 1px solid var(--bordo); backdrop-filter: blur(12px); padding: 10px 18px; border-radius: 14px; white-space: nowrap; }
-  .countdown small { color: var(--muto); }
-  .countdown b { font-family: var(--display); font-size: 1.35rem; font-variant-numeric: tabular-nums; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: rgba(12,26,30,.55); border: 1px solid var(--edge); backdrop-filter: blur(12px); padding: 10px 18px; border-radius: 14px; white-space: nowrap; }
+  .countdown small { color: var(--muted); }
+  .countdown b { font-family: var(--display); font-size: 1.35rem; font-variant-numeric: tabular-nums; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-  /* ================= Pulsanti ================= */
-  .btn { position: relative; font: 700 1rem var(--body); color: #0B1416; background: var(--cromo); border: 0; border-radius: 10px; padding: 12px 22px;
+  /* ================= Buttons ================= */
+  .btn { position: relative; font: 700 1rem var(--body); color: #0B1416; background: var(--chrome); border: 0; border-radius: 10px; padding: 12px 22px;
     cursor: pointer; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; transition: transform .15s ease, box-shadow .3s ease;
     box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
   .btn:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(200,245,250,.45), inset 0 -2px 0 rgba(0,0,0,.25); }
   .btn:active { transform: scale(.96); }
-  .btn:focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 3px; }
-  .btn.glass { color: var(--testo); background: var(--vetro); border: 1px solid var(--bordo); backdrop-filter: blur(8px); box-shadow: none; }
+  .btn:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+  .btn.glass { color: var(--text); background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(8px); box-shadow: none; }
   .btn.glass:hover { box-shadow: 0 0 22px rgba(143,227,232,.35); }
-  /* "Ci sarò!" ha il bordo olografico */
-  .btn.holo { color: var(--testo); background: var(--lastra); }
-  .btn.holo::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 12px; background: var(--olo); filter: saturate(1.2); }
+  /* "Ci sarò!" has the holographic border */
+  .btn.holo { color: var(--text); background: var(--pane); }
+  .btn.holo::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 12px; background: var(--holo); filter: saturate(1.2); }
   .btn.holo:hover::before { animation: hue 2s linear infinite; }
   @keyframes hue { to { filter: hue-rotate(360deg) saturate(1.2) } }
-  .btn.holo b { background: var(--olo); color: #120A1A; border-radius: 99px; padding: 0 9px; font-variant-numeric: tabular-nums; }
+  .btn.holo b { background: var(--holo); color: #120A1A; border-radius: 99px; padding: 0 9px; font-variant-numeric: tabular-nums; }
 
-  /* ================= Eventi: lastre di vetro che si incrinano ================= */
+  /* ================= Events: cracking glass sheets ================= */
   .events { display: grid; gap: 18px; }
   .event { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: 22px; align-items: center; padding: 22px;
-    background: linear-gradient(120deg, rgba(143,227,232,.10), rgba(255,255,255,.02) 60%); border: 1px solid var(--bordo); border-radius: 6px 22px 6px 22px;
+    background: linear-gradient(120deg, rgba(143,227,232,.10), rgba(255,255,255,.02) 60%); border: 1px solid var(--edge); border-radius: 6px 22px 6px 22px;
     backdrop-filter: blur(6px); overflow: hidden; transition: border-color .3s, transform .3s; }
-  .event:hover { border-color: var(--ghiaccio); transform: translateY(-3px); }
+  .event:hover { border-color: var(--ice); transform: translateY(-3px); }
   .crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
   .crack path { fill: none; stroke: rgba(220,250,255,.85); stroke-width: 1.2; stroke-dasharray: 500; stroke-dashoffset: 500; }
   .event:hover .crack { opacity: 1; } .event:hover .crack path { animation: crack .45s ease-out forwards; }
   @keyframes crack { to { stroke-dashoffset: 0 } }
   .date { text-align: center; line-height: 1; }
-  .date b { display: block; font-family: var(--display); font-weight: 900; font-size: 3.4rem; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .date span { font-family: var(--display); letter-spacing: .3em; font-size: .8rem; color: var(--ghiaccio); }
+  .date b { display: block; font-family: var(--display); font-weight: 900; font-size: 3.4rem; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .date span { font-family: var(--display); letter-spacing: .3em; font-size: .8rem; color: var(--ice); }
   .event h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
-  .event p { margin: 4px 0 14px; color: var(--muto); }
+  .event p { margin: 4px 0 14px; color: var(--muted); }
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  /* ================= Membri: carte olografiche ================= */
+  /* ================= Members: holographic cards ================= */
   .members { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px; perspective: 800px; }
   .card { position: relative; aspect-ratio: 3/4; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.35);
     background: linear-gradient(160deg, var(--tint), #0B1416 75%); transform: rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .2s ease-out;
-    display: flex; align-items: flex-end; padding: 14px; text-decoration: none; color: var(--testo); }
-  .card::before { content: ""; position: absolute; inset: 0; background: var(--olo); mix-blend-mode: color-dodge; opacity: .0; transition: opacity .3s;
+    display: flex; align-items: flex-end; padding: 14px; text-decoration: none; color: var(--text); }
+  .card::before { content: ""; position: absolute; inset: 0; background: var(--holo); mix-blend-mode: color-dodge; opacity: .0; transition: opacity .3s;
     background-size: 200% 200%; background-position: var(--mx, 50%) var(--my, 50%); }
   .card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.45), transparent 45%); opacity: 0; transition: opacity .3s; }
   .card:hover::before { opacity: .55; } .card:hover::after { opacity: 1; }
   .card .ph { position: absolute; inset: 18% 22% 30%; border-radius: 50% 50% 40% 40%; background: rgba(255,255,255,.12); }
   .card strong { position: relative; z-index: 1; font-family: var(--display); font-weight: 700; display: block; }
-  .card span { position: relative; z-index: 1; color: var(--muto); font-size: .9rem; }
+  .card span { position: relative; z-index: 1; color: var(--muted); font-size: .9rem; }
 
-  /* ================= Pannelli e video ================= */
+  /* ================= Panels and video ================= */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
-  .panel { background: var(--lastra); border: 1px solid var(--bordo); border-radius: 18px; padding: 16px; position: relative; overflow: hidden; }
+  .panel { background: var(--pane); border: 1px solid var(--edge); border-radius: 18px; padding: 16px; position: relative; overflow: hidden; }
   .panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: conic-gradient(from var(--a, 0deg), transparent 0 70%, var(--ghiaccio) 80%, var(--lilla) 90%, transparent 100%);
+    background: conic-gradient(from var(--a, 0deg), transparent 0 70%, var(--ice) 80%, var(--lilac) 90%, transparent 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s; }
   .panel:hover::before { opacity: 1; animation: spin 2.4s linear infinite; }
   @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @keyframes spin { to { --a: 360deg } }
   .player { aspect-ratio: 16/9; border-radius: 10px; display: grid; place-items: center; font-weight: 700; margin-bottom: 12px;
-    background: radial-gradient(circle at 30% 30%, #1D4A52, #061012); border: 1px solid var(--bordo); }
-  .panel h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 700; font-size: 1.05rem; } .panel p { margin: 0; color: var(--muto); }
+    background: radial-gradient(circle at 30% 30%, #1D4A52, #061012); border: 1px solid var(--edge); }
+  .panel h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 700; font-size: 1.05rem; } .panel p { margin: 0; color: var(--muted); }
 
-  /* ================= Bacheca ================= */
+  /* ================= Board ================= */
   .msgs { display: grid; gap: 14px; max-width: 700px; }
-  .msg { background: var(--vetro); border: 1px solid var(--bordo); border-radius: 4px 16px 16px 16px; padding: 12px 18px; position: relative; }
-  .msg::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--olo); }
-  .msg strong { font-weight: 700; } .msg small { color: var(--muto); margin-left: 8px; } .msg p { margin: 4px 0 0; }
+  .msg { background: var(--glass); border: 1px solid var(--edge); border-radius: 4px 16px 16px 16px; padding: 12px 18px; position: relative; }
+  .msg::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--holo); }
+  .msg strong { font-weight: 700; } .msg small { color: var(--muted); margin-left: 8px; } .msg p { margin: 4px 0 0; }
   .compose { display: flex; gap: 10px; margin-top: 18px; max-width: 700px; }
-  .compose input { flex: 1; background: var(--lastra); border: 1px solid var(--bordo); color: var(--testo); border-radius: 10px; padding: 12px 14px; font: inherit; }
+  .compose input { flex: 1; background: var(--pane); border: 1px solid var(--edge); color: var(--text); border-radius: 10px; padding: 12px 14px; font: inherit; }
 
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity: 1; transform: none; }
 
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  .sw { border: 1px solid var(--bordo); border-radius: 12px; overflow: hidden; }
-  .sw div { height: 64px; } .sw p { margin: 0; padding: 8px 12px; font-size: .85rem; background: var(--lastra); }
+  .sw { border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
+  .sw div { height: 64px; } .sw p { margin: 0; padding: 8px 12px; font-size: .85rem; background: var(--pane); }
 
-  footer { margin-top: 110px; padding: 56px 16px; text-align: center; border-top: 1px solid var(--bordo);
+  footer { margin-top: 110px; padding: 56px 16px; text-align: center; border-top: 1px solid var(--edge);
     background: radial-gradient(60% 120% at 50% 100%, rgba(200,184,255,.16), transparent); }
-  footer .big { font-family: var(--display); font-weight: 900; font-size: clamp(1.8rem, 6vw, 3.6rem); margin: 0; background: var(--cromo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  footer .big { font-family: var(--display); font-weight: 900; font-size: clamp(1.8rem, 6vw, 3.6rem); margin: 0; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   #confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
 
@@ -253,7 +253,7 @@
 
   <h2 class="reveal">Tavolozza</h2>
   <div class="swatches">
-    <div class="sw"><div style="background:#04080A;border-bottom:1px solid var(--bordo)"></div><p><b>Abisso</b> #04080A</p></div>
+    <div class="sw"><div style="background:#04080A;border-bottom:1px solid var(--edge)"></div><p><b>Abisso</b> #04080A</p></div>
     <div class="sw"><div style="background:#0C1A1E"></div><p><b>Lastra</b> #0C1A1E</p></div>
     <div class="sw"><div style="background:#8FE3E8"></div><p><b>Ghiaccio</b> #8FE3E8</p></div>
     <div class="sw"><div style="background:#C8B8FF"></div><p><b>Lilla</b> #C8B8FF</p></div>
@@ -273,7 +273,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hero = document.getElementById("hero");
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-/* ---------- Pioggia ---------- */
+/* ---------- Rain ---------- */
 (function rain() {
   if (reduce) return;
   const c = document.getElementById("rain"), x = c.getContext("2d");
@@ -288,7 +288,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
   })();
 })();
 
-/* ---------- Schegge sospese con parallasse ---------- */
+/* ---------- Hanging shards with parallax ---------- */
 (function floaters() {
   const box = document.getElementById("float");
   const polys = ["polygon(10% 0,100% 20%,70% 100%,0 60%)", "polygon(0 0,100% 30%,40% 100%)", "polygon(30% 0,100% 50%,60% 100%,0 70%)", "polygon(0 20%,80% 0,100% 90%,20% 100%)"];
@@ -307,7 +307,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
   });
 })();
 
-/* ---------- Fulmini: un lampo alla volta, mai più di uno al secondo (sicuro per chi è fotosensibile) ---------- */
+/* ---------- Lightning: one flash at a time, never more than one per second (safe for photosensitive people) ---------- */
 function strike() {
   if (reduce) return;
   const svg = document.getElementById("bolt"), W = hero.clientWidth, H = hero.clientHeight;
@@ -322,7 +322,7 @@ function strike() {
   setTimeout(strike, rnd(5000, 11000));
 }
 
-/* ---------- Il nome esce da una lastra che si frantuma ---------- */
+/* ---------- The name comes out of a shattering sheet ---------- */
 (function shatter() {
   if (reduce) return;
   const box = document.getElementById("shards"), N = 7, M = 4;
@@ -341,7 +341,7 @@ function strike() {
   setTimeout(() => { box.innerHTML = ""; strike(); }, 2100);
 })();
 
-/* ---------- Conto alla rovescia ---------- */
+/* ---------- Countdown ---------- */
 const target = Date.now() + ((9 * 24 + 4) * 60 + 12) * 60000;
 (function cd() {
   const t = Math.max(0, target - Date.now()), z = (n) => String(n).padStart(2, "0");
@@ -352,7 +352,7 @@ const target = Date.now() + ((9 * 24 + 4) * 60 + 12) * 60000;
   setTimeout(cd, 1000);
 })();
 
-/* ---------- Coriandoli: lilla, azzurro, bianco, argento, rosa ---------- */
+/* ---------- Confetti: lilac, light blue, white, silver, pink ---------- */
 const cc = document.getElementById("confetti"), cx = cc.getContext("2d");
 let parts = [], running = false;
 function burst(el) {
@@ -381,7 +381,7 @@ document.querySelectorAll(".going").forEach((b) => b.addEventListener("click", (
   if (b.disabled) return; const n = b.querySelector("b"); n.textContent = Number(n.textContent) + 1; b.disabled = true; burst(b);
 }));
 
-/* ---------- Carte olografiche che seguono il mouse ---------- */
+/* ---------- Holographic cards that follow the mouse ---------- */
 document.querySelectorAll(".card").forEach((c) => {
   c.addEventListener("pointermove", (e) => {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -391,7 +391,7 @@ document.querySelectorAll(".card").forEach((c) => {
   c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", 0); c.style.setProperty("--ry", 0); });
 });
 
-/* ---------- Comparsa delle sezioni allo scroll ---------- */
+/* ---------- Sections appearing on scroll ---------- */
 if (reduce) document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
 document.querySelectorAll(".reveal").forEach((e) => io.observe(e));

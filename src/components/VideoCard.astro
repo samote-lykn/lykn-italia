@@ -6,8 +6,8 @@ interface Props { v: any; level?: 2 | 3 }
 const lang = langOf(Astro);
 const t = T(lang);
 const v = L(Astro.props.v, lang);
-const H = Astro.props.level === 2 ? "h2" : "h3"; // nella pagina Video i titoli vengono subito dopo l'h1
-// D49: le persone presenti nel video si vedono come piccole etichette sotto il titolo
+const H = Astro.props.level === 2 ? "h2" : "h3"; // on the Videos page the titles come right after the h1
+// D49: the people in the video appear as small labels under the title
 const people = (CONFIG.people || []).filter(([id]) => (v.people || []).includes(id));
 ---
 <article class="video">

@@ -1,5 +1,5 @@
-// PDF di una pagina con una sola immagine JPEG, scritto a mano: niente librerie (spec §49 R-TCK-10).
-/** jpeg: Uint8Array · w, h: pixel dell'immagine · width: larghezza della pagina in punti */
+// PDF of a page with a single JPEG image, written by hand: no libraries (spec §49 R-TCK-10).
+/** jpeg: Uint8Array · w, h: image pixels · width: page width in points */
 export function imagePdf(jpeg, w, h, title, width = 720) {
   const enc = new TextEncoder(), parts = [], at = [];
   let size = 0;
@@ -12,7 +12,7 @@ export function imagePdf(jpeg, w, h, title, width = 720) {
   };
   const height = +((width * h) / w).toFixed(2);
   const page = enc.encode(`q ${width} 0 0 ${height} 0 0 cm /T Do Q`);
-  // titolo in UTF-16, così regge accenti e thailandese
+  // title in UTF-16, so it handles accents and Thai
   const hex = "FEFF" + Array.from({ length: title.length }, (_, i) => title.charCodeAt(i).toString(16).padStart(4, "0")).join("");
   put("%PDF-1.4\n");
   put(new Uint8Array([37, 226, 227, 207, 211, 10]));

@@ -1,5 +1,5 @@
 ---
-// Layout comune: <head> con SEO (title, description, canonical, hreflang, Open Graph, JSON-LD), menu, selettore lingua e footer.
+// Shared layout: <head> with SEO (title, description, canonical, hreflang, Open Graph, JSON-LD), menu, language switcher and footer.
 import "../styles/global.css";
 import "../styles/doodle.css";
 import { CONFIG, DEMO_MODE } from "../../site.config.mjs";
@@ -7,21 +7,21 @@ import { getSettings, getPages } from "../lib/data.js";
 import { u, abs, absImg, bandChannels, memberChannels } from "../lib/seo.js";
 import Channels from "../components/Channels.astro";
 import Socials from "../components/Socials.astro";
-import { siVede, sectionOf } from "../lib/sections.js";
+import { isShown, sectionOf } from "../lib/sections.js";
 import { ico, flag } from "../lib/icons.js";
 import { langOf, otherLang, lp, T, L, OG_LOCALE } from "../lib/i18n.js";
 
 interface Props {
-  title?: string; // titolo della pagina (senza il nome band); vuoto = home
-  fullTitle?: string; // titolo completo già pronto (es. seoTitle inserito dall'admin)
+  title?: string; // page title (without the band name); empty = home
+  fullTitle?: string; // full title, ready to use (e.g. seoTitle written by the admin)
   description?: string;
   image?: string;
   imageAlt?: string;
-  path: string; // percorso canonico SENZA lingua, es. "/eventi/" (la versione inglese aggiunge /en da sola)
+  path: string; // canonical path WITHOUT language, e.g. "/events/" (the English version adds /en by itself)
   jsonLd?: object[];
   noindex?: boolean;
   ogType?: "website" | "article" | "music.album" | "profile";
-  noAlternate?: boolean; // pagina che esiste in una lingua sola (404)
+  noAlternate?: boolean; // page that exists in one language only (404)
 }
 
 const { title, fullTitle, description, image, imageAlt, path, jsonLd = [], noindex = false, ogType = "website", noAlternate = false } = Astro.props;
@@ -31,25 +31,25 @@ const LANG_NAME: Record<string, string> = { it: "Italiano", en: "English" };
 const t = T(lang);
 const rawSettings = await getSettings();
 const settings = L(rawSettings, lang);
-// §28 R-SEZ-2: le sezioni spente spariscono da menu, dock e footer
-const on = (href: string) => { const s = sectionOf(href); return !s || siVede(rawSettings, s.key); };
+// §28 R-SEZ-2: sections switched off disappear from menu, dock and footer
+const on = (href: string) => { const s = sectionOf(href); return !s || isShown(rawSettings, s.key); };
 const vars = { site: CONFIG.siteName, band: CONFIG.bandName };
-// R-FAN-9: i titoli dicono sempre che è un fan site.
+// R-FAN-9: titles always say this is a fan site.
 const pageTitle = fullTitle || (title ? t("title.page", { ...vars, title }) : t("title.home", vars));
 const desc = description || settings.tagline || t("site.desc", vars);
 const canonical = abs(lp(lang, path));
-// §33 R-LOGO-5: senza immagine della pagina né immagine principale, l'anteprima social usa il logo
+// §33 R-LOGO-5: without a page image or a main image, the social preview uses the logo
 const ogImage = absImg(image || settings.heroImage || "/og-default.png");
-// §26 (R-MENU-1…7): voci del menu. key = una delle tre voci principali, con il suo colore.
+// §26 (R-MENU-1…7): menu entries. key = one of the three main entries, with its colour.
 const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-const LINK_SUB: [string, string, string, string][] = ([["/video/", "nav.video", "play", "menu.videoSub"], ["/musica/", "nav.music", "music", "menu.musicSub"], ["/cinema/", "nav.cinema", "film", "menu.cinemaSub"], ["/photocard/", "nav.photocard", "card", "menu.photocardSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
-const MORE_SUB: [string, string, string, string][] = ([["/news/", "nav.news", "news", "menu.newsSub"], ["/giochi/", "nav.games", "game", "menu.gamesSub"], ["/mondo/", "nav.world", "mondo", "menu.worldSub"], ["/contatti/", "nav.fanpage", "users", "menu.fanpageSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
-// colonna Menu del footer: tutte le voci accese (f = in evidenza)
-const FOOT_MENU: [string, string, boolean][] = ([["/", "nav.home", false], ["/eventi/", "nav.live", true], ["/fan/", "nav.board", true], ["/bio/", "", false], ["/video/", "nav.video", true], ["/musica/", "nav.music", true], ["/cinema/", "nav.cinema", true], ["/photocard/", "nav.photocard", true], ["/news/", "nav.news", false], ["/giochi/", "nav.games", false], ["/mondo/", "nav.world", false], ["/contatti/", "nav.fanpage", false]] as [string, string, boolean][]).filter(([h]) => on(h));
+const LINK_SUB: [string, string, string, string][] = ([["/video/", "nav.video", "play", "menu.videoSub"], ["/music/", "nav.music", "music", "menu.musicSub"], ["/cinema/", "nav.cinema", "film", "menu.cinemaSub"], ["/photocard/", "nav.photocard", "card", "menu.photocardSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
+const MORE_SUB: [string, string, string, string][] = ([["/news/", "nav.news", "news", "menu.newsSub"], ["/games/", "nav.games", "game", "menu.gamesSub"], ["/world/", "nav.world", "world", "menu.worldSub"], ["/contacts/", "nav.fanpage", "users", "menu.fanpageSub"]] as [string, string, string, string][]).filter(([h]) => on(h));
+// Menu column of the footer: every entry that is on (f = highlighted)
+const FOOT_MENU: [string, string, boolean][] = ([["/", "nav.home", false], ["/events/", "nav.live", true], ["/fan/", "nav.board", true], ["/bio/", "", false], ["/video/", "nav.video", true], ["/music/", "nav.music", true], ["/cinema/", "nav.cinema", true], ["/photocard/", "nav.photocard", true], ["/news/", "nav.news", false], ["/games/", "nav.games", false], ["/world/", "nav.world", false], ["/contacts/", "nav.fanpage", false]] as [string, string, boolean][]).filter(([h]) => on(h));
 const onLink = LINK_SUB.some(([h]) => here(h));
 const onMore = MORE_SUB.some(([h]) => here(h));
 const cur = (href: string) => (here(href) ? "page" : undefined);
-// Footer (R-FOOT-1): profili dei membri dalle pagine Bio, come nella pagina Fanpage.
+// Footer (R-FOOT-1): member profiles from the Bio pages, as on the Fanpage page.
 const memberLinks = (await getPages()).filter((p: any) => p.type === "member").map((p: any) => [p.title, memberChannels(p)] as [string, any[]]).filter(([, l]) => l.length);
 const credits = settings.credits || t("foot.creditsDefault", vars);
 const ld = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c");
@@ -68,8 +68,8 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   {!noAlternate && <link rel="alternate" hreflang="en" href={abs(lp("en", path))}>}
   {!noAlternate && <link rel="alternate" hreflang="x-default" href={abs(lp("en", path))}>}
   {!noAlternate && (
-    /* R-I18N-3 (D30): alla prima visita italiano se il browser ha l'italiano, altrimenti inglese.
-       La scelta fatta con il selettore vince sempre. I motori di ricerca non vengono spostati. */
+    /* R-I18N-3 (D30): on the first visit Italian if the browser has it, otherwise English.
+       The choice made with the switcher always wins. Search engines are not moved. */
     <script is:inline>
       (function () {
         try {
@@ -85,12 +85,12 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </script>
   )}
   {noindex && <meta name="robots" content="noindex, follow">}
-  <!-- §42 R-DIA-6: solo tema chiaro. "only light" e darkreader-lock chiedono ai browser di non ricolorare il sito -->
+  <!-- §42 R-DIA-6: light theme only. "only light" and darkreader-lock ask browsers not to recolour the site -->
   <meta name="color-scheme" content="only light">
   <meta name="darkreader-lock">
   <meta name="theme-color" content="#d3edff">
   <script is:inline>
-    /* §34 R-LOAD-7: schermata di caricamento subito se si apre il sito da fuori o lo si ricarica */
+    /* §34 R-LOAD-7: loading screen at once when the site is opened from outside or reloaded */
     (function () {
       try {
         var n = performance.getEntriesByType("navigation")[0], r = document.referrer;
@@ -99,7 +99,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     })();
   </script>
   <link rel="preload" href={u("/logo.webp")} as="image" type="image/webp">
-  <!-- §46 R-LYK-1: icona della scheda e della schermata Home -->
+  <!-- §46 R-LYK-1: icon of the tab and of the Home screen -->
   <link rel="icon" href={u("/favicon-32.png")} type="image/png" sizes="32x32">
   <link rel="icon" href={u("/favicon-192.png")} type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")}>
@@ -128,16 +128,16 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsId })}></script>
   )}
   <style is:inline>
-    /* §29.1 + §34 R-LOAD-6…8: schermata di caricamento con il logo. Tra le pagine compare solo se lenta (dopo 0,4 s) */
+    /* §29.1 + §34 R-LOAD-6…8: loading screen with the logo. Between pages it shows only when slow (after 0.4 s) */
     .loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:14px;background:#d3edff;opacity:0;visibility:hidden;pointer-events:none;animation:ld-in .3s .4s forwards,ld-out .3s 8s forwards}
-    .ld-logo{width:120px;height:120px;animation:ld-su 1s ease-in-out infinite}
+    .ld-logo{width:120px;height:120px;animation:ld-rise 1s ease-in-out infinite}
     .ld-text{margin:0;color:#17305c;font:400 1.05rem/1.4 Mitr,system-ui,sans-serif}
-    /* §34 R-LOAD-7: all'apertura e alla ricarica compare subito */
+    /* §34 R-LOAD-7: on opening and reloading it shows at once */
     .ld-now .loader{opacity:1;visibility:visible;pointer-events:auto;animation:ld-out .3s 8s forwards}
     .ld-done .loader{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
     @keyframes ld-in{to{opacity:1;visibility:visible;pointer-events:auto}}
     @keyframes ld-out{from{opacity:1}to{opacity:0;visibility:hidden;pointer-events:none}}
-    @keyframes ld-su{50%{transform:rotate(-6deg)}}
+    @keyframes ld-rise{50%{transform:rotate(-6deg)}}
     @media (prefers-reduced-motion:reduce){.ld-logo{animation:none}}
   </style>
 </head>
@@ -157,11 +157,11 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   {DEMO_MODE && <aside class="demo" aria-label="Demo">{t("demo")} <code>site.config.mjs</code>.</aside>}
   <header class="top"><div class="top-in">
     <a class="logo" href={u(lp(lang, "/"))} translate="no"><img class="logo-mark" src={u("/logo-italia.webp")} alt="" width="50" height="50">{CONFIG.siteName}<small>fan site</small><span class="sr-only"> – {t("nav.home")}</span></a>
-    <!-- §26 R-MENU-3: su PC tutto il menu è visibile qui -->
+    <!-- §26 R-MENU-3: on PC the whole menu is visible here -->
     <nav class="mainnav" aria-label={t("nav.label")}>
       <ul>
         <li><a href={u(lp(lang, "/"))} aria-current={cur("/")}><Fragment set:html={ico("home")} />{t("nav.home")}</a></li>
-        {on("/eventi/") && <li><a href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><Fragment set:html={ico("cal")} />{t("nav.live")}</a></li>}
+        {on("/events/") && <li><a href={u(lp(lang, "/events/"))} aria-current={cur("/events/")}><Fragment set:html={ico("cal")} />{t("nav.live")}</a></li>}
         {on("/fan/") && <li><a href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><Fragment set:html={ico("heart")} />{t("nav.board")}</a></li>}
         {on("/bio/") && <li><a href={u(lp(lang, "/bio/"))} aria-current={cur("/bio/")}><Fragment set:html={ico("star")} /><span translate="no">LYKN</span></a></li>}
         {LINK_SUB.length > 0 && <li class="dd">
@@ -185,9 +185,9 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
       )}
     </div>
   </div></header>
-  <!-- §26 R-MENU-4: su iPad e telefono il menu è il dock in basso (Home si raggiunge dal logo) -->
+  <!-- §26 R-MENU-4: on iPad and phone the menu is the dock at the bottom (the logo leads Home) -->
   <nav class="dock" aria-label={t("nav.dock")}>
-    {on("/eventi/") && <a href={u(lp(lang, "/eventi/"))} aria-current={cur("/eventi/")}><span class="d-ic"><Fragment set:html={ico("cal")} /></span>{t("nav.live")}</a>}
+    {on("/events/") && <a href={u(lp(lang, "/events/"))} aria-current={cur("/events/")}><span class="d-ic"><Fragment set:html={ico("cal")} /></span>{t("nav.live")}</a>}
     {on("/fan/") && <a href={u(lp(lang, "/fan/"))} aria-current={cur("/fan/")}><span class="d-ic"><Fragment set:html={ico("heart")} /></span>{t("nav.board")}</a>}
     {on("/bio/") && <a href={u(lp(lang, "/bio/"))} aria-current={cur("/bio/")}><span class="d-ic"><Fragment set:html={ico("star")} /></span><span translate="no">LYKN</span></a>}
     {LINK_SUB.length > 0 && <button type="button" class={onLink ? "on" : undefined} aria-expanded="false" aria-controls="pop-link" data-sub="pop-link"><span class="d-ic"><Fragment set:html={ico("link")} /></span>{t("menu.link")}</button>}
@@ -200,7 +200,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     {MORE_SUB.map(([h, k, i, d]) => <a href={u(lp(lang, h))} aria-current={cur(h)}><i><Fragment set:html={ico(i)} /></i><b>{t(k)}</b><small>{t(d)}</small></a>)}
     <p class="pop-foot">{t("menu.unofficial")}</p>
   </div>
-  <!-- §26.3 R-CK-1…5: avviso informativo sui soli cookie tecnici; un pulsante, una volta chiuso non torna -->
+  <!-- §26.3 R-CK-1…5: notice about technical cookies only; one button, once closed it doesn't come back -->
   <aside class="ck" aria-label={t("ck.label")} data-cookie hidden>
     <span class="ck-ico" aria-hidden="true"></span>
     <p class="ck-title">{t("ck.title")}</p>
@@ -210,7 +210,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
   <main id="main" tabindex="-1">
     <slot />
   </main>
-  <!-- §26 R-FOOT-1…3: motto, tutto il menu, social ufficiali e della fanpage, credits -->
+  <!-- §26 R-FOOT-1…3: motto, the whole menu, official and fanpage socials, credits -->
   <footer class="site-foot">
     <div class="f-in">
     <p class="big" translate="no">{CONFIG.motto[0]} <span>{CONFIG.motto[1]}</span></p>
@@ -236,7 +236,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
       <section aria-labelledby="f-fp"><h2 id="f-fp">{t("foot.fanpage")}</h2>
         <Socials settings={settings} label={t("foot.fanpage")} small />
         <ul class="f-links">
-          {on("/contatti/") && <li><a href={u(lp(lang, "/contatti/"))}>{t("foot.contacts")}</a></li>}
+          {on("/contacts/") && <li><a href={u(lp(lang, "/contacts/"))}>{t("foot.contacts")}</a></li>}
           <li><a href={u(lp(lang, "/privacy/"))}>{t("foot.privacy")}</a></li>
           <li><a href={u(lp(lang, "/privacy/")) + "#cookie"}>{t("foot.cookie")}</a></li>
         </ul>
@@ -251,7 +251,7 @@ const { provider, id: analyticsId } = CONFIG.analytics || {};
     </div>
     </div>
   </footer>
-  <!-- R-V17-10: un solo pulsante per tornare in cima, compare quando si è scesi nella pagina -->
+  <!-- R-V17-10: a single button to go back to the top, shown after scrolling down -->
   <nav class="scroll-help" aria-label={t("scroll.label")}>
     <button type="button" data-scroll="top" aria-label={t("scroll.top")} title={t("scroll.top")}>↑</button>
   </nav>

@@ -1,5 +1,5 @@
-// Calendario mensile degli eventi (spec §16.2). Stessa funzione per la build (HTML statico) e per il browser.
-// I pallini mostrano chi c'è (R-CAL-2): un colore per membro, una stella per tutto il gruppo, un cerchio vuoto se non è indicato nessuno.
+// Monthly event calendar (spec §16.2). Same function for the build (static HTML) and for the browser.
+// The dots show who is there (R-CAL-2): a colour per member, a star for the whole group, an empty circle when nobody is given.
 import { T, LOCALE } from "./i18n.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -11,7 +11,7 @@ function months(lang) {
     new Intl.DateTimeFormat(LOCALE[lang], { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, m, 1)))));
 }
 function week(lang) {
-  // 1 gennaio 2024 è un lunedì
+  // 1 January 2024 is a Monday
   return (weekNames[lang] ||= Array.from({ length: 7 }, (_, i) => {
     const d = new Date(Date.UTC(2024, 0, 1 + i));
     const f = (o) => new Intl.DateTimeFormat(LOCALE[lang], { weekday: o, timeZone: "UTC" }).format(d).replace(".", "");
@@ -29,7 +29,7 @@ export function groupByDay(events) {
   return out;
 }
 
-/** Pallini di un giorno, senza ripetizioni: "lykn" (gruppo), poi i membri nell'ordine di people, poi "none". */
+/** Dots of a day, without repeats: "lykn" (group), then the members in people order, then "none". */
 export function dotsOf(evs, people) {
   const ids = new Set(evs.flatMap((e) => (e.p && e.p.length ? e.p : ["none"])));
   const order = [...people.map(([id]) => id), "none"];
@@ -37,13 +37,13 @@ export function dotsOf(evs, people) {
 }
 
 /**
- * Tabella del mese m (0–11) dell'anno y. today = "YYYY-MM-DD" (Roma). base = URL della pagina Live.
- * opts: { buttons: giorni come pulsanti (nel browser aprono l'elenco del giorno), lang, people: [[id, nome]], colors: { id: "#hex" } }
+ * Table of month m (0–11) of year y. today = "YYYY-MM-DD" (Rome). base = URL of the Live page.
+ * opts: { buttons: days as buttons (in the browser they open the day's list), lang, people: [[id, name]], colors: { id: "#hex" } }
  */
 export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], colors = {}, buttons = false } = {}) {
   const t = T(lang);
   const names = Object.fromEntries(people);
-  const startDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // lunedì = 0
+  const startDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // Monday = 0
   const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   let html = `<table class="cal-grid"><caption class="sr-only">${t("cal.caption", { m: monthLabel(y, m, lang) })}</caption><thead><tr>`;
   html += week(lang).map(([s, l]) => `<th scope="col" abbr="${l}">${s}</th>`).join("");
@@ -61,7 +61,7 @@ export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], 
       const who = ids.filter((id) => id !== "none").map((id) => names[id] || id);
       const label = [`${d} ${months(lang)[m]}`, evs.length === 1 ? t("cal.ev1") : t("cal.evN", { n: evs.length }), who.length && t("cal.with", { list: who.join(", ") })].filter(Boolean).join(", ");
       const inner = `data-key="${key}"${cur} aria-label="${label}"><span class="n">${d}</span><span class="dots" aria-hidden="true">${dots}</span>`;
-      html += buttons ? `<td><button type="button" class="${cls} has" aria-pressed="false" ${inner}</button></td>` : `<td><a class="${cls} has" href="${base}?giorno=${key}" ${inner}</a></td>`;
+      html += buttons ? `<td><button type="button" class="${cls} has" aria-pressed="false" ${inner}</button></td>` : `<td><a class="${cls} has" href="${base}?day=${key}" ${inner}</a></td>`;
     } else {
       html += `<td><span class="${cls}"${cur}><span class="n">${d}</span></span></td>`;
     }
@@ -71,7 +71,7 @@ export function monthHtml(y, m, byDay, today, base, { lang = "it", people = [], 
   return html + "</tr></tbody></table>";
 }
 
-/** Primo mese dopo (y, m) che ha eventi, oppure null. */
+/** First month after (y, m) with events, or null. */
 export function nextMonthWithEvents(y, m, events) {
   const after = monthKey(y, m);
   const keys = [...new Set(events.map((e) => e.d.slice(0, 7)))].filter((k) => k > after).sort();

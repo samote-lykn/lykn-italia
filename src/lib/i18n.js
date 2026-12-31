@@ -1,26 +1,26 @@
-// Lingue del sito (spec §18): italiano all'indirizzo principale, inglese sotto /en/.
-// Unico file con tutti i testi fissi del sito (R-I18N-5). Lo usano sia la build sia gli script nel browser.
+// Site languages (spec §18): Italian at the main address, English under /en/.
+// The only file with all the fixed texts of the site (R-I18N-5). Used by both the build and the browser scripts.
 
 export const LANGS = ["it", "en"];
 export const LOCALE = { it: "it-IT", en: "en-GB" };
 export const OG_LOCALE = { it: "it_IT", en: "en_GB" };
 
-/** Lingua della pagina in Astro (da Astro.currentLocale). */
+/** Page language in Astro (from Astro.currentLocale). */
 export const langOf = (astro) => (astro?.currentLocale === "en" ? "en" : "it");
-/** Lingua della pagina nel browser. */
+/** Page language in the browser. */
 export const pageLang = () => (document.documentElement.lang === "en" ? "en" : "it");
 export const otherLang = (l) => (l === "en" ? "it" : "en");
-/** Percorso nella lingua: lp("en", "/eventi/") → "/en/eventi/" (senza base: lo aggiunge u()). */
+/** Path in the language: lp("en", "/events/") → "/en/events/" (without base: u() adds it). */
 export const lp = (lang, p = "/") => (lang === "en" ? "/en" + p : p);
 
-// Campi dei contenuti del pannello che hanno una versione inglese facoltativa (R-I18N-9).
+// Fields of the panel content with an optional English version (R-I18N-9).
 const FIELDS = ["title", "description", "body", "imageAlt", "seoTitle", "seoDescription", "role", "tagline", "category", "label", "credits"];
-/** Contenuto nella lingua: in inglese usa i campi "...En" se compilati, altrimenti l'italiano (D31). */
+/** Content in the language: in English it uses the "...En" fields if filled in, otherwise Italian (D31). */
 export function L(item, lang) {
   if (!item || lang !== "en") return item;
   const out = { ...item };
   for (const f of FIELDS) if (item[f + "En"]) out[f] = item[f + "En"];
-  // nota "Available in Italian only" se il testo lungo non è tradotto
+  // "Available in Italian only" note if the long text isn't translated
   out.untranslated = Boolean((item.body && !item.bodyEn) || (item.description && !item.descriptionEn));
   return out;
 }
@@ -56,7 +56,7 @@ const S = {
     "untranslated": "",
     "crumbs": "Percorso", "home": "Home",
 
-    // §42: home con biglietto e mascotte
+    // §42: home with ticket and mascot
     "h.at": "ore {time} ({tz})", "h.today": "Oggi", "h.tomorrow": "Domani", "h.in": "Tra {n} giorni", "h.then": "Poi", "h.new": "Aggiunto di recente", "h.free": "Niente in programma", "h.noDate": "Nessuna data",
     "h.sing": "Oggi si canta! Io sono già pronto.", "h.awake": "Occhi aperti: oggi tocca a {who}!", "h.awakeAny": "Occhi aperti: oggi succede qualcosa!", "h.sleep": "Oggi si dorme. Ti sveglio io per il prossimo.", "h.wave": "Saluta la mascotte", "h.saved": "Salvato",
     "h.week": "I prossimi 7 giorni", "h.fresh1": "1 evento nuovo dall'ultima visita", "h.freshN": "{n} eventi nuovi dall'ultima visita", "h.members": "Quando li vediamo?", "h.dayNone": "Tocca un giorno colorato per vedere gli eventi.",
@@ -64,9 +64,9 @@ const S = {
     "h.latest": "Ultimi video e news",
     "nav.world": "Mondo", "menu.worldSub": "Il prato e la baita di LYKYOU", "mo.go": "Entra nel suo mondo", "mo.title": "Il mondo di LYKYOU", "mo.desc": "Il prato, la baita e il laghetto dove vive LYKYOU, il lupetto dei fan italiani dei {band}: corre tra i fiori, rincorre le farfalle e gioca a pallone.",
     "mo.how": "Tocca il prato e LYKYOU ci va. Trascina per guardarti intorno.", "mo.alt": "Un prato di montagna con una baita di legno dal tetto rosso e un laghetto. LYKYOU gironzola tra i fiori.", "mo.bar": "Cosa facciamo?", "mo.play": "Gioca", "mo.close": "Chiudi", "mo.sky": "Cielo e suoni",
-    "mo.dance": "Balla", "mo.d.title": "LYKYOU balla", "mo.d.with": "Balla con la musica", "mo.d.no": "Senza musica", "mo.d.orig": "Video originale", "mo.d.cookies": "La musica arriva da YouTube, che può usare cookie.", "mo.d.tap": "Tocca play sul video per cominciare.", "mo.s.balla": "LYKYOU balla il ritornello di Charm.",
+    "mo.dance": "Balla", "mo.d.title": "LYKYOU balla", "mo.d.with": "Balla con la musica", "mo.d.no": "Senza musica", "mo.d.orig": "Video originale", "mo.d.cookies": "La musica arriva da YouTube, che può usare cookie.", "mo.d.tap": "Tocca play sul video per cominciare.", "mo.s.dance": "LYKYOU balla il ritornello di Charm.",
     "mo.flowers": "Fiori", "mo.butter": "Farfalle", "mo.ball": "Pallone", "mo.tea": "Tè", "mo.stones": "Sassi", "mo.moon": "Luna", "mo.oops": "Ops!", "mo.howl": "Auuuu!", "mo.brr": "Brrr!", "mo.kite": "Aquilone", "mo.storm": "Temporale", "mo.clear": "Sereno", "mo.out": "Esci", "mo.help": "Aiuto!", "mo.whoa": "Uooo!", "mo.pet": "Accarezza la coperta per calmarlo.", "mo.home": "A casa", "mo.night": "Notte", "mo.day": "Giorno", "mo.sound": "Suoni", "mo.start": "Entra nel prato", "mo.wait": "LYKYOU sta arrivando…", "mo.off": "Su questo dispositivo il mondo in 3D non si può aprire. Con un browser aggiornato LYKYOU ti aspetta qui.",
-    "mo.s.passeggia": "LYKYOU passeggia nel prato.", "mo.s.vai": "LYKYOU va dove hai toccato.", "mo.s.siedi": "LYKYOU si siede a riposare.", "mo.s.ciao": "LYKYOU ti saluta.", "mo.s.annusa": "LYKYOU annusa un fiore.", "mo.s.fiori": "LYKYOU corre tra i fiori e alza il polline.", "mo.s.farfalle": "LYKYOU rincorre una farfalla.", "mo.s.naso": "Una farfalla si posa sul naso di LYKYOU.", "mo.s.pallone": "LYKYOU gioca a pallone.", "mo.s.casa": "LYKYOU torna alla baita.", "mo.s.te": "LYKYOU prepara il tè.", "mo.s.ops": "LYKYOU inciampa, rovescia il tè e fa finta di niente.", "mo.s.sassi": "LYKYOU tira sassi nel laghetto.", "mo.s.bagno": "Uno spruzzo bagna LYKYOU.", "mo.s.luna": "LYKYOU guarda la luna con una cioccolata calda.", "mo.s.ulula": "LYKYOU ulula alla luna. Da lontano qualcuno risponde.", "mo.s.aquilone": "LYKYOU fa volare l'aquilone.", "mo.s.vola": "Una raffica solleva LYKYOU da terra per un attimo.", "mo.s.temporale": "Arriva il temporale. LYKYOU ha paura dei tuoni e si nasconde sotto le coperte.", "mo.s.letto": "LYKYOU è nascosto sotto le coperte. Accarezza la coperta per calmarlo, oppure premi Sereno.", "mo.s.calmo": "LYKYOU si è calmato.", "mo.s.sereno": "Torna il sereno e LYKYOU esce dalla baita.", "mo.s.arco": "LYKYOU guarda l'arcobaleno.", "mo.s.dentro": "LYKYOU è nella baita, davanti al camino.", "mo.s.notte": "Scende la notte.", "mo.s.giorno": "È giorno.",
+    "mo.s.stroll": "LYKYOU passeggia nel prato.", "mo.s.goTo": "LYKYOU va dove hai toccato.", "mo.s.sit": "LYKYOU si siede a riposare.", "mo.s.hello": "LYKYOU ti saluta.", "mo.s.sniff": "LYKYOU annusa un fiore.", "mo.s.flowers": "LYKYOU corre tra i fiori e alza il polline.", "mo.s.butterflies": "LYKYOU rincorre una farfalla.", "mo.s.nose": "Una farfalla si posa sul naso di LYKYOU.", "mo.s.football": "LYKYOU gioca a pallone.", "mo.s.home": "LYKYOU torna alla baita.", "mo.s.tea": "LYKYOU prepara il tè.", "mo.s.oops": "LYKYOU inciampa, rovescia il tè e fa finta di niente.", "mo.s.stones": "LYKYOU tira sassi nel laghetto.", "mo.s.soak": "Uno spruzzo bagna LYKYOU.", "mo.s.moon": "LYKYOU guarda la luna con una cioccolata calda.", "mo.s.howl": "LYKYOU ulula alla luna. Da lontano qualcuno risponde.", "mo.s.kite": "LYKYOU fa volare l'aquilone.", "mo.s.fly": "Una raffica solleva LYKYOU da terra per un attimo.", "mo.s.storm": "Arriva il temporale. LYKYOU ha paura dei tuoni e si nasconde sotto le coperte.", "mo.s.bed": "LYKYOU è nascosto sotto le coperte. Accarezza la coperta per calmarlo, oppure premi Sereno.", "mo.s.calm": "LYKYOU si è calmato.", "mo.s.clear": "Torna il sereno e LYKYOU esce dalla baita.", "mo.s.rainbow": "LYKYOU guarda l'arcobaleno.", "mo.s.inside": "LYKYOU è nella baita, davanti al camino.", "mo.s.night": "Scende la notte.", "mo.s.day": "È giorno.",
     "l3.title": "Gioca con LYKYOU", "l3.how": "Grattagli la testa, prendi la coda, tocca la pancia o una zampa. E non farlo girare troppo!", "l3.alt": "LYKYOU, il lupetto dei LYKN: un occhio giallo con la stella, uno azzurro con il cuore e il collare nero a punte.", "l3.wave": "Saluta", "l3.jump": "Salta", "l3.scratch": "Gratta", "l3.spin": "Gira", "l3.dance": "Balla", "l3.start": "Fallo muovere", "l3.wait": "Arriva…", "l3.keys": "Con le frecce ← e → lo fai girare.", "l3.achoo": "Etciù!", "l3.phew": "Uff…", "h.board": "Scrivi ai LYKN",
     "hero.sr": "{band}: {site}, fan site non ufficiale",
     "cd.days": "giorni", "cd.hours": "ore", "cd.min": "min", "day": "giorno", "days": "giorni",
@@ -84,7 +84,7 @@ const S = {
     "btn.addCal": "Aggiungi al calendario", "btn.ticket": "Crea il tuo ticket",
     "tk.title": "Il tuo ticket", "tk.name": "Nome o nickname", "tk.you": "Il tuo nome", "tk.need": "Scrivi un nome o un nickname.",
     "tk.color": "Colore", "tk.c.yellow": "giallo", "tk.c.blue": "azzurro", "tk.c.red": "rosso", "tk.c.green": "verde", "tk.c.pink": "rosa", "tk.c.purple": "viola",
-    "tk.lupo": "LYKYOU sopra il ticket", "tk.none": "No", "tk.sleep": "Dorme", "tk.smile": "Sorriso chiuso", "tk.laugh": "Sorriso aperto",
+    "tk.wolf": "LYKYOU sopra il ticket", "tk.none": "No", "tk.sleep": "Dorme", "tk.smile": "Sorriso chiuso", "tk.laugh": "Sorriso aperto",
     "tk.png": "Scarica PNG", "tk.pdf": "Scarica PDF", "tk.wait": "Preparo il ticket…", "tk.done": "Ticket scaricato in {type}.", "tk.fail": "Non è stato possibile creare il ticket. Riprova.",
     "tk.when": "Quando", "tk.where": "Dove", "tk.with": "Con", "tk.time": "ore {time}, ora thailandese", "tk.noTime": "orario da definire", "tk.owner": "Ticket di",
     "tk.warn": "Non vale come biglietto d'ingresso per l'evento", "tk.credits": "Creato da fan per fan su {url}", "tk.alt": "Anteprima del ticket di {name} per {title}",
@@ -148,7 +148,7 @@ const S = {
       "<p><strong>Statistiche.</strong> Contiamo le visite con GoatCounter in forma anonima e aggregata, senza cookie e senza identificarti.</p>",
       "<p><strong>Preferenze.</strong> Il browser ricorda in locale la lingua che hai scelto e la tua scelta sui contenuti esterni. Queste informazioni restano sul tuo dispositivo.</p>",
       "<h2 id=\"cookie\">Cookie e contenuti esterni</h2>",
-      "<p>Il sito usa solo <strong>cookie tecnici</strong>, salvati nella memoria del tuo browser e mai inviati a noi né ad altri. Servono a far funzionare il sito e per questo non serve il tuo consenso:</p><ul><li><code>lang</code>: la lingua che hai scelto;</li><li><code>embedsOk</code>: se hai chiesto di ricordare la scelta di caricare i player esterni;</li><li><code>lastComment</code>: l'ora del tuo ultimo messaggio, per evitare invii a raffica;</li><li><code>games</code>: i tuoi record nei giochi;</li><li><code>cookieOk</code>: che hai già letto l'avviso sui cookie;</li><li><code>tz</code>: il fuso orario che hai scelto;</li><li><code>visita</code>: la data dell'ultima versione del sito che hai visto, per segnare con una stella gli eventi aggiunti dopo.</li></ul><p>Li puoi cancellare quando vuoi dalle impostazioni del browser. Niente pubblicità e niente tracciamento.</p>",
+      "<p>Il sito usa solo <strong>cookie tecnici</strong>, salvati nella memoria del tuo browser e mai inviati a noi né ad altri. Servono a far funzionare il sito e per questo non serve il tuo consenso:</p><ul><li><code>lang</code>: la lingua che hai scelto;</li><li><code>embedsOk</code>: se hai chiesto di ricordare la scelta di caricare i player esterni;</li><li><code>lastComment</code>: l'ora del tuo ultimo messaggio, per evitare invii a raffica;</li><li><code>games</code>: i tuoi record nei giochi;</li><li><code>cookieOk</code>: che hai già letto l'avviso sui cookie;</li><li><code>tz</code>: il fuso orario che hai scelto;</li><li><code>lastVisit</code>: la data dell'ultima versione del sito che hai visto, per segnare con una stella gli eventi aggiunti dopo.</li></ul><p>Li puoi cancellare quando vuoi dalle impostazioni del browser. Niente pubblicità e niente tracciamento.</p>",
       "<p>I video e i player di YouTube, Instagram, TikTok e Spotify sono forniti da queste piattaforme, che possono usare cookie secondo le proprie informative: per questo si caricano solo dopo che clicchi su \"Carica il contenuto\".</p>",
       "{recaptcha}",
       "<h2>I tuoi diritti</h2>",
@@ -187,7 +187,7 @@ const S = {
     "untranslated": "Available in Italian only",
     "crumbs": "Breadcrumb", "home": "Home",
 
-    // §42: home con biglietto e mascotte
+    // §42: home with ticket and mascot
     "h.at": "{time} ({tz})", "h.today": "Today", "h.tomorrow": "Tomorrow", "h.in": "In {n} days", "h.then": "Next up", "h.new": "Recently added", "h.free": "Nothing planned", "h.noDate": "No dates yet",
     "h.sing": "There's singing today! I'm ready.", "h.awake": "Eyes open: today it's {who}!", "h.awakeAny": "Eyes open: something's on today!", "h.sleep": "Nap day. I'll wake you for the next one.", "h.wave": "Say hi to the mascot", "h.saved": "Saved",
     "h.week": "The next 7 days", "h.fresh1": "1 new event since your last visit", "h.freshN": "{n} new events since your last visit", "h.members": "When do we see them?", "h.dayNone": "Tap a coloured day to see its events.",
@@ -195,9 +195,9 @@ const S = {
     "h.latest": "Latest videos and news",
     "nav.world": "World", "menu.worldSub": "LYKYOU's meadow and cabin", "mo.go": "Enter LYKYOU's world", "mo.title": "LYKYOU's World", "mo.desc": "The meadow, cabin and little lake where LYKYOU lives, the wolf cub of the Italian {band} fans: running through flowers, chasing butterflies and playing ball.",
     "mo.how": "Tap the meadow and LYKYOU goes there. Drag to look around.", "mo.alt": "A mountain meadow with a red-roofed wooden cabin and a little lake. LYKYOU wanders among the flowers.", "mo.bar": "What shall we do?", "mo.play": "Play", "mo.close": "Close", "mo.sky": "Sky and sounds",
-    "mo.dance": "Dance", "mo.d.title": "LYKYOU dances", "mo.d.with": "Dance to the music", "mo.d.no": "No music", "mo.d.orig": "Original video", "mo.d.cookies": "The music comes from YouTube, which may use cookies.", "mo.d.tap": "Tap play on the video to start.", "mo.s.balla": "LYKYOU dances the chorus of Charm.",
+    "mo.dance": "Dance", "mo.d.title": "LYKYOU dances", "mo.d.with": "Dance to the music", "mo.d.no": "No music", "mo.d.orig": "Original video", "mo.d.cookies": "The music comes from YouTube, which may use cookies.", "mo.d.tap": "Tap play on the video to start.", "mo.s.dance": "LYKYOU dances the chorus of Charm.",
     "mo.flowers": "Flowers", "mo.butter": "Butterflies", "mo.ball": "Ball", "mo.tea": "Tea", "mo.stones": "Stones", "mo.moon": "Moon", "mo.oops": "Oops!", "mo.howl": "Awooo!", "mo.brr": "Brrr!", "mo.kite": "Kite", "mo.storm": "Storm", "mo.clear": "Clear up", "mo.out": "Go out", "mo.help": "Eek!", "mo.whoa": "Whoaaa!", "mo.pet": "Stroke the blanket to calm LYKYOU down.", "mo.home": "Home", "mo.night": "Night", "mo.day": "Day", "mo.sound": "Sounds", "mo.start": "Enter the meadow", "mo.wait": "LYKYOU is on the way…", "mo.off": "The 3D world can't open on this device. With an up-to-date browser, LYKYOU will be waiting here.",
-    "mo.s.passeggia": "LYKYOU strolls through the meadow.", "mo.s.vai": "LYKYOU goes where you tapped.", "mo.s.siedi": "LYKYOU sits down to rest.", "mo.s.ciao": "LYKYOU waves at you.", "mo.s.annusa": "LYKYOU sniffs a flower.", "mo.s.fiori": "LYKYOU runs through the flowers, stirring up pollen.", "mo.s.farfalle": "LYKYOU chases a butterfly.", "mo.s.naso": "A butterfly lands on LYKYOU's nose.", "mo.s.pallone": "LYKYOU plays ball.", "mo.s.casa": "LYKYOU heads back to the cabin.", "mo.s.te": "LYKYOU makes tea.", "mo.s.ops": "LYKYOU trips, spills the tea and pretends nothing happened.", "mo.s.sassi": "LYKYOU skips stones on the lake.", "mo.s.bagno": "A splash soaks LYKYOU.", "mo.s.luna": "LYKYOU watches the moon with a hot chocolate.", "mo.s.ulula": "LYKYOU howls at the moon. Someone answers from afar.", "mo.s.aquilone": "LYKYOU flies a kite.", "mo.s.vola": "A gust lifts LYKYOU off the ground for a moment.", "mo.s.temporale": "A storm is coming. LYKYOU is scared of thunder and hides under the blankets.", "mo.s.letto": "LYKYOU is hidden under the blankets. Stroke the blanket to calm LYKYOU down, or press Clear up.", "mo.s.calmo": "LYKYOU has calmed down.", "mo.s.sereno": "The sky clears and LYKYOU comes out of the cabin.", "mo.s.arco": "LYKYOU looks at the rainbow.", "mo.s.dentro": "LYKYOU is in the cabin, by the fireplace.", "mo.s.notte": "Night falls.", "mo.s.giorno": "It's daytime.",
+    "mo.s.stroll": "LYKYOU strolls through the meadow.", "mo.s.goTo": "LYKYOU goes where you tapped.", "mo.s.sit": "LYKYOU sits down to rest.", "mo.s.hello": "LYKYOU waves at you.", "mo.s.sniff": "LYKYOU sniffs a flower.", "mo.s.flowers": "LYKYOU runs through the flowers, stirring up pollen.", "mo.s.butterflies": "LYKYOU chases a butterfly.", "mo.s.nose": "A butterfly lands on LYKYOU's nose.", "mo.s.football": "LYKYOU plays ball.", "mo.s.home": "LYKYOU heads back to the cabin.", "mo.s.tea": "LYKYOU makes tea.", "mo.s.oops": "LYKYOU trips, spills the tea and pretends nothing happened.", "mo.s.stones": "LYKYOU skips stones on the lake.", "mo.s.soak": "A splash soaks LYKYOU.", "mo.s.moon": "LYKYOU watches the moon with a hot chocolate.", "mo.s.howl": "LYKYOU howls at the moon. Someone answers from afar.", "mo.s.kite": "LYKYOU flies a kite.", "mo.s.fly": "A gust lifts LYKYOU off the ground for a moment.", "mo.s.storm": "A storm is coming. LYKYOU is scared of thunder and hides under the blankets.", "mo.s.bed": "LYKYOU is hidden under the blankets. Stroke the blanket to calm LYKYOU down, or press Clear up.", "mo.s.calm": "LYKYOU has calmed down.", "mo.s.clear": "The sky clears and LYKYOU comes out of the cabin.", "mo.s.rainbow": "LYKYOU looks at the rainbow.", "mo.s.inside": "LYKYOU is in the cabin, by the fireplace.", "mo.s.night": "Night falls.", "mo.s.day": "It's daytime.",
     "l3.title": "Play with LYKYOU", "l3.how": "Scratch LYKYOU's head, grab the tail, tap the belly or a paw. Just don't spin too much!", "l3.alt": "LYKYOU, the LYKN wolf cub: one yellow eye with a star, one blue eye with a heart and a spiky black collar.", "l3.wave": "Wave", "l3.jump": "Jump", "l3.scratch": "Scratch", "l3.spin": "Spin", "l3.dance": "Dance", "l3.start": "Make LYKYOU move", "l3.wait": "On the way…", "l3.keys": "Use ← and → to spin LYKYOU.", "l3.achoo": "Achoo!", "l3.phew": "Phew…", "h.board": "Write to LYKN",
     "hero.sr": "{band}: {site}, unofficial fan site",
     "cd.days": "days", "cd.hours": "hours", "cd.min": "min", "day": "day", "days": "days",
@@ -215,7 +215,7 @@ const S = {
     "btn.addCal": "Add to calendar", "btn.ticket": "Create your ticket",
     "tk.title": "Your ticket", "tk.name": "Name or nickname", "tk.you": "Your name", "tk.need": "Write a name or nickname.",
     "tk.color": "Colour", "tk.c.yellow": "yellow", "tk.c.blue": "light blue", "tk.c.red": "red", "tk.c.green": "green", "tk.c.pink": "pink", "tk.c.purple": "purple",
-    "tk.lupo": "LYKYOU on top of the ticket", "tk.none": "No", "tk.sleep": "Sleeping", "tk.smile": "Smiling", "tk.laugh": "Laughing",
+    "tk.wolf": "LYKYOU on top of the ticket", "tk.none": "No", "tk.sleep": "Sleeping", "tk.smile": "Smiling", "tk.laugh": "Laughing",
     "tk.png": "Download PNG", "tk.pdf": "Download PDF", "tk.wait": "Preparing your ticket…", "tk.done": "Ticket downloaded as {type}.", "tk.fail": "The ticket could not be created. Please try again.",
     "tk.when": "When", "tk.where": "Where", "tk.with": "With", "tk.time": "{time}, Thai time", "tk.noTime": "time to be announced", "tk.owner": "Ticket of",
     "tk.warn": "Not valid as an entry ticket for the event", "tk.credits": "Made by fans for fans on {url}", "tk.alt": "Preview of {name}'s ticket for {title}",
@@ -279,7 +279,7 @@ const S = {
       "<p><strong>Statistics.</strong> We count visits with GoatCounter anonymously and in aggregate, without cookies and without identifying you.</p>",
       "<p><strong>Preferences.</strong> Your browser stores locally the language you chose and your choice about external content. This information stays on your device.</p>",
       "<h2 id=\"cookie\">Cookies and external content</h2>",
-      "<p>The site only uses <strong>technical cookies</strong>, kept in your browser's storage and never sent to us or anyone else. They make the site work, so no consent is needed:</p><ul><li><code>lang</code>: the language you picked;</li><li><code>embedsOk</code>: whether you asked to remember loading external players;</li><li><code>lastComment</code>: when you last posted a message, to prevent spam bursts;</li><li><code>games</code>: your best scores in the games;</li><li><code>cookieOk</code>: that you have seen the cookie notice;</li><li><code>tz</code>: the time zone you picked;</li><li><code>visita</code>: the date of the last version of the site you saw, so we can put a star on events added since.</li></ul><p>You can delete them at any time from your browser settings. No ads, no tracking.</p>",
+      "<p>The site only uses <strong>technical cookies</strong>, kept in your browser's storage and never sent to us or anyone else. They make the site work, so no consent is needed:</p><ul><li><code>lang</code>: the language you picked;</li><li><code>embedsOk</code>: whether you asked to remember loading external players;</li><li><code>lastComment</code>: when you last posted a message, to prevent spam bursts;</li><li><code>games</code>: your best scores in the games;</li><li><code>cookieOk</code>: that you have seen the cookie notice;</li><li><code>tz</code>: the time zone you picked;</li><li><code>lastVisit</code>: the date of the last version of the site you saw, so we can put a star on events added since.</li></ul><p>You can delete them at any time from your browser settings. No ads, no tracking.</p>",
       "<p>Videos and players from YouTube, Instagram, TikTok and Spotify are provided by those platforms, which may use cookies under their own policies: that is why they load only after you click \"Load content\".</p>",
       "{recaptcha}",
       "<h2>Your rights</h2>",
@@ -289,8 +289,8 @@ const S = {
   },
 };
 
-/** t = T(lang); t("chiave", { var: valore }) → testo nella lingua, con {var} sostituite. */
-/** Tipo di evento (R-EV-12): "concert" | "official" | "fanclub". I dati vecchi senza tipo valgono come concerto. */
+/** t = T(lang); t("key", { var: value }) → text in the language, with {var} replaced. */
+/** Event type (R-EV-12): "concert" | "official" | "fanclub". Old data without a type counts as a concert. */
 export const kindOf = (ev) => (ev?.kind === "fanclub" ? "fanclub" : ev?.kind === "official" ? "official" : "concert");
 export const KIND_KEY = { concert: "kind.concert", official: "kind.official", fanclub: "kind.fan" };
 
@@ -304,7 +304,7 @@ export function T(lang) {
   };
 }
 
-// Paesi per il campo facoltativo dei messaggi (R-COM-1b): codici ISO a 2 lettere, nomi nella lingua della pagina.
+// Countries for the optional message field (R-COM-1b): 2-letter ISO codes, names in the page language.
 const NOT_COUNTRIES = new Set(["AC", "CP", "DG", "EA", "EU", "EZ", "IC", "QO", "TA", "UN", "XA", "XB", "ZZ"]);
 export function countries(lang) {
   const dn = new Intl.DisplayNames([LOCALE[lang] || LOCALE.it], { type: "region" });
@@ -318,7 +318,7 @@ export function countries(lang) {
   }
   return out.sort((x, y) => x[1].localeCompare(y[1], LOCALE[lang]));
 }
-/** "🇮🇹 Italia" dal codice. */
+/** "🇮🇹 Italia" from the code. */
 export function countryLabel(code, lang) {
   if (!/^[A-Z]{2}$/.test(code || "")) return "";
   const flag = String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));

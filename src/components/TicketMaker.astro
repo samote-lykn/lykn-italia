@@ -1,6 +1,6 @@
 ---
-// Finestra per creare il ticket ricordo (spec §49). La apre ogni [data-ticket-open]: nella pagina dell'evento il pulsante è in
-// EventCard; nella home è nel biglietto (lib/home.js) e l'evento si cerca tra quelli della home, con lo slug del pulsante.
+// Dialog to create the keepsake ticket (spec §49). Opened by any [data-ticket-open]: on the event page the button is in
+// EventCard; on the home page it is in the ticket (lib/home.js) and the event is looked up among the home ones by the button's slug.
 import { CONFIG } from "../../site.config.mjs";
 import { langOf, T, L, kindOf } from "../lib/i18n.js";
 import { compact } from "../lib/home.js";
@@ -13,7 +13,7 @@ const data = {
   url: new URL(u("/"), CONFIG.siteUrl).href.replace(/^https?:\/\/|\/$/g, ""),
 };
 const COLORS = [["yellow", "#ffce2e"], ["blue", "#a9d6ff"], ["red", "#ffa9ad"], ["green", "#a5e2c2"], ["pink", "#ffc2dc"], ["purple", "#d3c2f7"]];
-const LUPI = [["", "tk.none"], ["dorme", "tk.sleep"], ["chiuso", "tk.smile"], ["aperto", "tk.laugh"]];
+const WOLVES = [["", "tk.none"], ["asleep", "tk.sleep"], ["closed", "tk.smile"], ["opened", "tk.laugh"]];
 ---
 <dialog class="f-modal tk" data-ticket aria-labelledby="tk-title">
   <script type="application/json" data-ticket-ev set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
@@ -21,13 +21,13 @@ const LUPI = [["", "tk.none"], ["dorme", "tk.sleep"], ["chiuso", "tk.smile"], ["
     <div class="fm-head"><h2 id="tk-title">{t("tk.title")}</h2><button type="button" class="cal-arrow" data-ticket-close aria-label={t("f.close")}>×</button></div>
     <div class="tk-view"><canvas width="1600" height="1000" role="img" aria-label={t("tk.title")}></canvas></div>
     <div class="tk-opts">
-      <label>{t("tk.name")}<input type="text" name="nome" maxlength="24" autocomplete="nickname" required aria-describedby="tk-err"></label>
+      <label>{t("tk.name")}<input type="text" name="name" maxlength="24" autocomplete="nickname" required aria-describedby="tk-err"></label>
       <p class="tk-err" id="tk-err" role="alert" data-ticket-err></p>
       <fieldset><legend>{t("tk.color")}: <span data-ticket-color>{t("tk.c.yellow")}</span></legend>
-        <div class="tk-colors">{COLORS.map(([id, hex], i) => <label style={`--c:${hex}`} title={t(`tk.c.${id}`)}><input type="radio" name="colore" value={hex} data-nome={t(`tk.c.${id}`)} checked={i === 0}><span><span class="sr-only">{t(`tk.c.${id}`)}</span></span></label>)}</div>
+        <div class="tk-colors">{COLORS.map(([id, hex], i) => <label style={`--c:${hex}`} title={t(`tk.c.${id}`)}><input type="radio" name="color" value={hex} data-colorname={t(`tk.c.${id}`)} checked={i === 0}><span><span class="sr-only">{t(`tk.c.${id}`)}</span></span></label>)}</div>
       </fieldset>
-      <fieldset><legend>{t("tk.lupo")}</legend>
-        <div class="tk-lupi">{LUPI.map(([id, k]) => <label><input type="radio" name="lupo" value={id} checked={id === "dorme"}><span class="tk-posa" data-posa={id || "no"} aria-hidden="true"><i></i><b></b></span><span class="tk-nome">{t(k)}</span></label>)}</div>
+      <fieldset><legend>{t("tk.wolf")}</legend>
+        <div class="tk-wolves">{WOLVES.map(([id, k]) => <label><input type="radio" name="wolf" value={id} checked={id === "asleep"}><span class="tk-pose" data-pose={id || "no"} aria-hidden="true"><i></i><b></b></span><span class="tk-name">{t(k)}</span></label>)}</div>
       </fieldset>
       <div class="tk-go"><button class="btn" value="png">{t("tk.png")}</button><button class="btn" value="pdf">{t("tk.pdf")}</button></div>
       <p class="tk-msg" role="status" data-ticket-msg></p>

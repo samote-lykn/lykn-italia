@@ -1,38 +1,38 @@
-// Decide quando far arrivare LYKYOU in 3D (spec §50.4). Finché non serve, qui non si scarica né three.js né il modello.
+// Decides when to bring in the 3D LYKYOU (spec §50.4). Until needed, neither three.js nor the model is downloaded here.
 const box = document.querySelector("[data-lykyou]");
 if (box) {
-  const avvia = box.querySelector("[data-avvia]"), tasti = box.querySelector(".tred-tasti");
-  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const rete = navigator.connection;
-  const aRichiesta = calmo || rete?.saveData || /2g/.test(rete?.effectiveType || "");
-  let lupo, partito, coda; // coda: il pulsante premuto mentre il 3D sta ancora arrivando
-  const stato = (s) => { box.dataset.stato = s; };
+  const start = box.querySelector("[data-start]"), buttons = box.querySelector(".lyk3d-buttons");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const network = navigator.connection;
+  const onRequest = calm || network?.saveData || /2g/.test(network?.effectiveType || "");
+  let wolf, booted, queued; // queue: the button pressed while the 3D is still arriving
+  const setState = (s) => { box.dataset.state = s; };
 
-  const parti = () => (partito ??= (async () => {
+  const boot = () => (booted ??= (async () => {
     try {
-      const { crea } = await import("./lykyou/scena.js");
-      lupo = await crea(box, { calmo, perso: () => { lupo = null; stato("fermo"); } });
-      const fuoco = document.activeElement === avvia;
-      stato("vivo");
-      if (fuoco) tasti.querySelector("[data-fa]").focus();
-      if (coda) lupo[coda]();
-    } catch { stato("fermo"); } // R-3D-13: resta l'immagine, senza messaggi
+      const { create } = await import("./lykyou/scene.js");
+      wolf = await create(box, { calm, onLost: () => { wolf = null; setState("still"); } });
+      const hadFocus = document.activeElement === start;
+      setState("live");
+      if (hadFocus) buttons.querySelector("[data-act]").focus();
+      if (queued) wolf[queued]();
+    } catch { setState("still"); } // R-3D-13: the image stays, without messages
   })());
 
-  tasti.addEventListener("click", (e) => {
-    const fa = e.target.closest("[data-fa]")?.dataset.fa;
-    if (!fa) return;
-    if (lupo) lupo[fa](); else { coda = fa; parti(); }
+  buttons.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (!act) return;
+    if (wolf) wolf[act](); else { queued = act; boot(); }
   });
-  tasti.addEventListener("keydown", (e) => {
+  buttons.addEventListener("keydown", (e) => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (d && lupo) { e.preventDefault(); lupo.gira(d); }
+    if (d && wolf) { e.preventDefault(); wolf.turn(d); }
   });
-  avvia.addEventListener("click", () => { avvia.textContent = box.dataset.attesa; avvia.setAttribute("aria-busy", "true"); parti(); });
+  start.addEventListener("click", () => { start.textContent = box.dataset.waittext; start.setAttribute("aria-busy", "true"); boot(); });
 
-  if (aRichiesta) stato("tocco");
+  if (onRequest) setState("tap");
   else {
-    stato("attesa");
-    new IntersectionObserver((v, o) => { if (v.some((x) => x.isIntersecting)) { o.disconnect(); parti(); } }, { rootMargin: "120px 0px" }).observe(box);
+    setState("loading");
+    new IntersectionObserver((v, o) => { if (v.some((x) => x.isIntersecting)) { o.disconnect(); boot(); } }, { rootMargin: "120px 0px" }).observe(box);
   }
 }

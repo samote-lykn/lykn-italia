@@ -1,9 +1,9 @@
-// Modifica diretta nelle celle delle tabelle del pannello (spec §48).
-// Qui c'è solo il riquadro sulla cella: campi, lettura e salvataggio arrivano da admin.js.
+// Direct editing in the cells of the panel tables (spec §48).
+// Here there is only the box over the cell: fields, reading and saving come from admin.js.
 import { esc } from "../lib/util.js";
 import { ico, bt } from "./admin-icons.js";
 
-/** Campi che si modificano in ogni colonna (R-INL-5: gli altri restano nella finestra). */
+/** Fields editable in each column (R-INL-5: the others stay in the dialog). */
 export const INLINE = {
   events: { date: ["date"], title: ["title"], people: ["people"], place: ["venue", "city"], kind: ["kind"], status: ["status"], en: ["titleEn"] },
   releases: { date: ["date"], title: ["title", "titleTh"], artist: ["artist"], type: ["type"], links: ["spotifyUrl", "youtubeUrl", "otherUrl"] },
@@ -18,15 +18,15 @@ export const INLINE = {
   persona: { question: ["question"], en: ["questionEn"] },
 };
 
-/** Pulsante trasparente grande come la cella: così funzionano anche tastiera e screen reader. */
+/** Transparent button as big as the cell: this way keyboard and screen readers work too. */
 export const cellBtn = (c, d, name) =>
   `<button type="button" class="tb-ed" data-cell="${c.k}" data-id="${esc(d.id)}" aria-haspopup="dialog" aria-expanded="false" aria-label="Modifica ${esc(c.label)}: ${esc(name)}">${ico("edit")}</button>`;
 
 const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 
 /**
- * Apre il riquadro sulla cella di btn. html = campi già pronti, onReady(form) per collegarli.
- * save(form) salva; se fallisce lancia l'errore, che compare nel riquadro senza perdere il testo (R-INL-6).
+ * Opens the box over btn's cell. html = fields ready to use, onReady(form) to wire them.
+ * save(form) saves; if it fails it throws the error, shown in the box without losing the text (R-INL-6).
  */
 export function openCell(box, btn, { title, html, note = "", onReady, save }) {
   const td = btn.closest("td"), ac = new AbortController(), on = { signal: ac.signal };
@@ -43,7 +43,7 @@ export function openCell(box, btn, { title, html, note = "", onReady, save }) {
   const dirty = () => snapshot(form) !== start;
 
   const dockH = () => { const k = document.getElementById("adm-dock")?.getBoundingClientRect(); return k?.height && k.top > innerHeight / 2 ? innerHeight - k.top : 0; };
-  // resta sulla cella senza uscire dalla tabella; in fondo alla pagina sale, così Salva non finisce sotto il menu
+  // stays over the cell without leaving the table; at the page bottom it moves up, so Save doesn't end up under the menu
   const place = () => {
     const b = box.getBoundingClientRect(), r = td.getBoundingClientRect();
     if (!r.width) return;
@@ -74,7 +74,7 @@ export function openCell(box, btn, { title, html, note = "", onReady, save }) {
   const out = (e) => !form.contains(e.target) && !e.target.closest?.("dialog");
   const gone = () => !form.isConnected && (close(), true);
   document.addEventListener("pointerdown", (e) => { if (!gone() && out(e) && !dirty()) close(); }, on);
-  // R-INL-3: con una modifica in sospeso un clic fuori non fa altro, così non si perde e non si salva per sbaglio
+  // R-INL-3: with an edit pending a click outside does nothing else, so nothing is lost or saved by mistake
   document.addEventListener("click", (e) => {
     if (gone() || !out(e)) return;
     if (!dirty()) return close();

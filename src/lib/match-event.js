@@ -1,4 +1,4 @@
-// Riconosce se una riga importata parla di un evento già nel pannello (spec §43, R-AGG-1…4). Solo confronti, nessun salvataggio.
+// Tells whether an imported row is about an event already in the panel (spec §43, R-AGG-1…4). Only comparisons, no saving.
 import { CONFIG } from "../../site.config.mjs";
 import { dayKeyIn, evTz } from "./tz.js";
 
@@ -6,10 +6,10 @@ const GROUP = "lykn";
 const MEMBERS = (CONFIG.people || []).map(([id]) => id).filter((id) => id !== GROUP);
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 const HOLDER = /(^|[^\p{L}\p{N}])(da annunciare|da definire|da confermare|tba|tbd|tbc|to be (announced|confirmed|defined))(?![\p{L}\p{N}])/u;
-// parole che non distinguono un evento dall'altro: articoli, "live" e i nomi delle persone (già confrontate a parte)
+// words that don't tell one event from another: articles, "live" and people's names (already compared separately)
 const COMMON = new Set([...MEMBERS, GROUP, "live", "the", "a", "an", "and", "with", "of", "at", "in", "on", "x", "e", "ed", "di", "del", "della", "dei", "con", "il", "la", "lo", "i", "gli", "le", "da", "per"]);
 
-/** Titolo segnaposto: "Evento da annunciare – Nut", "TBA"… */
+/** Placeholder title: "Evento da annunciare – Nut", "TBA"… */
 export const isPlaceholder = (title) => HOLDER.test(norm(title));
 
 const words = (s) => {
@@ -17,7 +17,7 @@ const words = (s) => {
   const own = all.filter((w) => !COMMON.has(w));
   return new Set(own.length ? own : all);
 };
-function distance(a, b) { // Levenshtein, per gli errori di battitura
+function distance(a, b) { // Levenshtein, for typos
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
@@ -28,7 +28,7 @@ function distance(a, b) { // Levenshtein, per gli errori di battitura
 }
 export const sameTitle = (a, b) => norm(a).replace(/\s+/g, " ") === norm(b).replace(/\s+/g, " ");
 
-/** Titoli simili: almeno metà delle parole in comune, uno contenuto nell'altro, o quasi le stesse lettere. */
+/** Similar titles: at least half the words in common, one inside the other, or nearly the same letters. */
 export function similarTitle(a, b) {
   const A = words(a), B = words(b);
   if (!A.size || !B.size) return false;
@@ -39,10 +39,10 @@ export function similarTitle(a, b) {
   return 1 - distance(x, y) / Math.max(x.length, y.length) >= 0.8;
 }
 
-// "LYKN" e i cinque membri uno per uno sono la stessa cosa (R-AGG-2)
+// "LYKN" and the five members listed one by one are the same thing (R-AGG-2)
 const peopleKey = (p = []) => (p.includes(GROUP) || MEMBERS.every((m) => p.includes(m)) ? GROUP : [...p].sort().join(","));
 
-/** Eventi del pannello a cui può corrispondere la riga, dal più probabile. day: giorno della riga (AAAA-MM-GG). */
+/** Panel events the row may match, most likely first. day: day of the row (YYYY-MM-DD). */
 export function findMatches(ev, day, existing) {
   const mine = peopleKey(ev.people);
   return existing.filter((e) => e.date && dayKeyIn(e.date, evTz(e)) === day).map((e) => {
@@ -58,8 +58,8 @@ export function findMatches(ev, day, existing) {
 
 const TEXT = ["title", "kind", "venue", "address", "city", "country", "ticketUrl", "description", "imageUrl", "imageAlt", "titleEn", "descriptionEn"];
 /**
- * Solo i campi che cambiano sovrascrivendo old con ev (R-AGG-8): le celle vuote non cancellano niente.
- * Unica eccezione: il titolo inglese segnaposto sparisce quando arriva il titolo vero.
+ * Only the fields that change when overwriting old with ev (R-AGG-8): empty cells delete nothing.
+ * Single exception: the placeholder English title disappears when the real title arrives.
  */
 export function patchFor(old, ev, { statusGiven = true } = {}) {
   const out = {};

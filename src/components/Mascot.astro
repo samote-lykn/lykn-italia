@@ -1,0 +1,16 @@
+---
+// LYKYOU peeking out of the ticket (R-DIA-8, R-DOO-6). data-mood: "awake" | "singing" | "asleep".
+// Layered drawing (src/styles/doodle.css), so lashes, gaze and ears move on their own.
+import { T, langOf } from "../lib/i18n.js";
+interface Props { mood: string }
+const t = T(langOf(Astro));
+const { mood } = Astro.props;
+---
+<button class="mascot" type="button" aria-label={t("h.wave")} data-mood={mood}>
+  <span class="mascot-cut"><span class="mascot-head">
+    <span class="mascot-face"></span><span class="ear ear-l"></span><span class="ear ear-r"></span>
+    <span class="eyes"><span class="iris"></span><span class="pupil"></span><span class="glints"></span></span>
+    <span class="lids-shut"></span>
+  </span></span>
+  <span class="paws"></span>
+</button>

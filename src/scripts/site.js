@@ -1,8 +1,8 @@
-// JavaScript del sito pubblico: menu, avviso cookie, player su consenso, commenti anonimi.
+// JavaScript of the public site: menu, cookie notice, players after consent, anonymous comments.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { swapText } from "./effetti.js";
-import { eNuovo } from "./visita.js";
+import { swapText } from "./effects.js";
+import { isNewEvent } from "./visit.js";
 import { T, pageLang, LOCALE, countryLabel } from "../lib/i18n.js";
 import "./scroll-help.js";
 const LINK_RE = /https?:\/\/|www\./i; // §39 R-BOT-5
@@ -17,8 +17,8 @@ const store = {
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "long", year: "numeric" });
 
-// ---------- Menu (§26): tendina "Link" su PC, riquadri "Link" e "Altro" sopra il dock su iPad e telefono ----------
-// Un solo sottomenu aperto alla volta; si chiude con Esc, con un clic fuori o scegliendo una voce.
+// ---------- Menu (§26): "Link" dropdown on PC, "Link" and "Altro" boxes above the dock on iPad and phone ----------
+// Only one submenu open at a time; it closes with Esc, a click outside or by choosing an entry.
 const subBtns = [...document.querySelectorAll("[data-sub]")];
 let openBtn = null;
 function closeSub(focus = false) {
@@ -36,7 +36,7 @@ function openSub(b) {
   b.setAttribute("aria-expanded", "true");
   openBtn = b;
   if (box.classList.contains("pop")) {
-    // il riquadro sta sopra il pulsante del dock, senza uscire dallo schermo
+    // the box sits above the dock button, without leaving the screen
     const r = b.getBoundingClientRect(), w = box.offsetWidth;
     box.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px";
   }
@@ -50,7 +50,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openBtn)
 document.addEventListener("focusin", (e) => { if (openBtn && !e.target.closest(".sub") && e.target !== openBtn) closeSub(); });
 addEventListener("resize", () => closeSub());
 
-// ---------- File di card che scorrono di lato: sfumatura sui bordi dove c'è altro da vedere ----------
+// ---------- Rows of cards that scroll sideways: fade at the edges where there is more to see ----------
 document.querySelectorAll(".x-fade").forEach((row) => {
   const sync = () => {
     const max = row.scrollWidth - row.clientWidth;
@@ -62,7 +62,7 @@ document.querySelectorAll(".x-fade").forEach((row) => {
   sync();
 });
 
-// ---------- Avviso cookie tecnici (§26.3) ----------
+// ---------- Technical cookie notice (§26.3) ----------
 const ck = document.querySelector("[data-cookie]");
 if (ck && !store.get("cookieOk", false)) {
   ck.hidden = false;
@@ -74,13 +74,13 @@ if (ck && !store.get("cookieOk", false)) {
   });
 }
 
-// ---------- Selettore lingua (R-I18N-2/3): ricorda la scelta e tiene i filtri della pagina ----------
+// ---------- Language switcher (R-I18N-2/3): remembers the choice and keeps the page filters ----------
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {
   try { localStorage.setItem("lang", a.dataset.langSwitch); } catch {}
   a.href = a.href.split(/[?#]/)[0] + location.search + location.hash;
 }));
 
-// ---------- Player esterni: si caricano solo dopo il consenso ----------
+// ---------- External players: loaded only after consent ----------
 function loadEmbed(el) {
   const f = document.createElement("iframe");
   f.src = el.dataset.src;
@@ -102,7 +102,7 @@ document.addEventListener("click", (ev) => {
   } else loadEmbed(box);
 });
 
-// ---------- Commenti anonimi ----------
+// ---------- Anonymous comments ----------
 document.querySelectorAll("[data-comments]").forEach(async (block) => {
   const target = block.dataset.comments;
   const form = block.querySelector("form");
@@ -112,14 +112,14 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
-    if (fd.get("website")) return; // trappola anti-bot
+    if (fd.get("website")) return; // bot trap
     const text = String(fd.get("text") || "").trim();
     if (text.length < 2) {
       msg.textContent = t("c.min");
       form.elements.text.focus();
       return;
     }
-    // §39 R-BOT-5: niente link (lo controllano anche le regole del database)
+    // §39 R-BOT-5: no links (the database rules check it too)
     if (LINK_RE.test(text) || LINK_RE.test(String(fd.get("name") || ""))) {
       msg.textContent = t("c.noLinks");
       form.elements.text.focus();
@@ -136,7 +136,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
     try {
       if (!DEMO_MODE) {
         const { fs, db } = await firebase();
-        // §39 R-BOT-1: messaggio e contatore del giorno nella stessa operazione
+        // §39 R-BOT-1: message and day counter in the same operation
         const batch = fs.writeBatch(db);
         batch.set(fs.doc(db, "throttle", String(Math.floor(Date.now() / 86400000))), { last: fs.serverTimestamp(), count: fs.increment(1) }, { merge: true });
         batch.set(fs.doc(fs.collection(db, "comments")), {
@@ -144,7 +144,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
           name: String(fd.get("name") || "").trim().slice(0, 40),
           text: text.slice(0, 1000),
           ...(/^[A-Z]{2}$/.test(String(fd.get("country") || "")) && { country: String(fd.get("country")) }),
-          ...(form.elements.to && { to: String(fd.get("to")) }), // bacheca LYKYOU: destinatario (R-LY-10)
+          ...(form.elements.to && { to: String(fd.get("to")) }), // LYKYOU board: recipient (R-LY-10)
           createdAt: fs.serverTimestamp(),
           approved: false,
         });
@@ -156,7 +156,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
       swapText(msg, DEMO_MODE ? t("c.demo") : t("c.sent"));
     } catch (err) {
       console.error(err);
-      // §39 R-BOT-3: il limite del sito (o un link sfuggito al controllo) → riprova più tardi; il testo resta nel modulo
+      // §39 R-BOT-3: the site limit (or a link that slipped through) → try later; the text stays in the form
       msg.textContent = err?.code === "permission-denied" ? t("c.busy") : t("c.fail");
     } finally {
       btn.disabled = false;
@@ -164,7 +164,7 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
     }
   });
 
-  if (!list) return; // la bacheca mostra i messaggi nel mosaico (wall.js)
+  if (!list) return; // the board shows the messages in the mosaic (wall.js)
   try {
     let comments;
     if (DEMO_MODE) {
@@ -185,9 +185,9 @@ document.querySelectorAll("[data-comments]").forEach(async (block) => {
   }
 });
 
-// ---------- Novità dall'ultima visita: stella sui biglietti della pagina Eventi (§42 R-DIA-10) ----------
-document.querySelectorAll(".event[data-creato]").forEach((el) => {
-  if (!eNuovo(el.dataset.creato)) return;
-  el.classList.add("nuovo");
+// ---------- News since the last visit: star on the tickets of the Events page (§42 R-DIA-10) ----------
+document.querySelectorAll(".event[data-created]").forEach((el) => {
+  if (!isNewEvent(el.dataset.created)) return;
+  el.classList.add("is-new");
   el.querySelector(".kind").append(` · ${t("h.new")}`);
 });

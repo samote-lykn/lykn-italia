@@ -1,7 +1,7 @@
-// Colora la cartina dei fan (spec §19) con i conteggi di stats/countries: { IT: 12, TH: 30, … }.
+// Colours the fan map (spec §19) with the counts in stats/countries: { IT: 12, TH: 30, … }.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { reduceMotion } from "./effetti.js";
+import { reduceMotion } from "./effects.js";
 import { T, pageLang, countryLabel } from "../lib/i18n.js";
 
 const box = document.querySelector("[data-fanmap]");
@@ -35,7 +35,7 @@ async function init(box) {
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const max = entries[0]?.[1] || 1;
 
-  // colore: dal giallo all'arancione, in scala logaritmica così anche i paesi con pochi messaggi si vedono
+  // colour: from yellow to orange, on a log scale so countries with few messages show too
   const paths = [...svg.querySelectorAll("path")];
   const lit = [];
   for (const p of paths) {
@@ -56,7 +56,7 @@ async function init(box) {
     ? entries.slice(0, 5).map(([c, n]) => `<li><span>${countryLabel(c, lang)}</span><b>${msgs(n)}</b></li>`).join("")
     : `<li class="muted">${t("map.empty")}</li>`;
 
-  // nome e numero al passaggio del mouse o al tocco
+  // name and number on mouse over or tap
   const show = (e) => {
     const p = e.target.closest?.("path.on");
     if (!p) { tip.hidden = true; return; }

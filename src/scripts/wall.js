@@ -1,9 +1,9 @@
-// Mosaico dei messaggi LYKYOU (spec §21.3–21.4).
-// Legge 50 messaggi approvati della bacheca alla volta (i più recenti prima), li sparge come foglietti
-// colorati secondo il destinatario e li apre ingranditi in una finestra con le frecce ‹ ›.
+// Mosaic of LYKYOU messages (spec §21.3–21.4).
+// Reads 50 approved board messages at a time (most recent first), scatters them as notes
+// coloured by recipient and opens them enlarged in a dialog with the ‹ › arrows.
 import { DEMO_MODE } from "../../site.config.mjs";
 import { firebase } from "./firebase.js";
-import { reduceMotion } from "./effetti.js";
+import { reduceMotion } from "./effects.js";
 import { T, pageLang, LOCALE, countryLabel } from "../lib/i18n.js";
 import { esc } from "../lib/util.js";
 import { GROUP, RECIPIENTS_DOC, tintOf } from "../lib/recipients.js";
@@ -20,9 +20,9 @@ async function init(box) {
   const moreBtn = box.querySelector("[data-more]");
   const endMsg = box.querySelector("[data-end]");
   const dlg = box.querySelector("dialog");
-  const latest = document.querySelector("[data-latest]"); // ultimi 4 messaggi, sopra il modulo
+  const latest = document.querySelector("[data-latest]"); // last 4 messages, above the form
 
-  // ---- Destinatari: elenco di partenza dalla build, poi quello vero dal database (R-LY-11) ----
+  // ---- Recipients: initial list from the build, then the real one from the database (R-LY-11) ----
   let recipients = JSON.parse(box.dataset.recipients || "[]");
   const byId = () => Object.fromEntries(recipients.map((r) => [r.id, r]));
   let rmap = byId();
@@ -33,7 +33,7 @@ async function init(box) {
       if (snap.exists() && Array.isArray(snap.data().items)) {
         recipients = snap.data().items;
         rmap = byId();
-        // aggiorna anche la tendina "A" del modulo
+        // also updates the form's "To" dropdown
         document.querySelectorAll("select[data-recipients]").forEach((sel) => {
           sel.innerHTML = recipients.filter((r) => !r.hidden).map((r, i) => `<option value="${esc(r.id)}"${i ? "" : " selected"}>${esc(r.name)}</option>`).join("");
         });
@@ -45,7 +45,7 @@ async function init(box) {
   const toOf = (m) => rmap[m.to || GROUP] || { id: m.to, name: m.to || "LYKN", color: "" };
   const fromOf = (m) => m.name || t("c.anon");
 
-  // ---- Caricamento a pagine da 50 (R-LY-6) ----
+  // ---- Loading in pages of 50 (R-LY-6) ----
   const messages = [];
   let cursor = null, done = false, loading = false;
   const demo = DEMO_MODE ? demoMessages() : null;
@@ -88,7 +88,7 @@ async function init(box) {
     }
   }
 
-  // Foglietto: rotazione e larghezza "casuali" ma stabili (dipendono dal messaggio, non cambiano a ogni caricamento).
+  // Note: "random" but stable rotation and width (they depend on the message, they don't change at every load).
   function noteHtml(m, index, inBatch) {
     const to = toOf(m);
     const h = hash(m.id || String(index));
@@ -97,21 +97,21 @@ async function init(box) {
     const text = m.text.length > 120 ? m.text.slice(0, 118).trimEnd() + "…" : m.text;
     const tint = tintOf(to);
     const style = `--rot:${rot}deg;--d:${reduceMotion ? 0 : inBatch * 35}ms${tint ? `;--tint:${tint}` : ""}`;
-    return `<li class="note-wrap ${size}"><button type="button" class="note${tint ? "" : " gruppo"}" data-i="${index}" style="${style}">
+    return `<li class="note-wrap ${size}"><button type="button" class="note${tint ? "" : " to-group"}" data-i="${index}" style="${style}">
       <span class="note-to"><span class="k">${t("w.to")}</span> ${esc(to.name)}</span>
       <span class="note-text">${esc(text)}</span>
       <span class="note-from"><span class="k">${t("w.from")}</span> ${esc(fromOf(m))}${m.country ? ` <span class="flag">${esc(countryLabel(m.country, lang).split(" ")[0])}</span>` : ""}</span>
     </button></li>`;
   }
 
-  // ---- Messaggio ingrandito (R-LY-7, D38) ----
+  // ---- Enlarged message (R-LY-7, D38) ----
   let cur = -1, opener = null;
   const big = dlg.querySelector(".note-big");
   function show(i) {
     cur = i;
     const m = messages[i], to = toOf(m), tint = tintOf(to);
-    big.classList.toggle("gruppo", !tint);
-    big.style.setProperty("--tint", tint || "var(--sole)");
+    big.classList.toggle("to-group", !tint);
+    big.style.setProperty("--tint", tint || "var(--sun)");
     dlg.querySelector(".note-to").innerHTML = `<span class="k">${t("w.to")}</span> ${esc(to.name)}`;
     dlg.querySelector(".note-text").textContent = m.text;
     dlg.querySelector(".note-from").innerHTML = `<span class="k">${t("w.from")}</span> ${esc(fromOf(m))}`;
@@ -140,17 +140,17 @@ async function init(box) {
   dlg.querySelector("[data-prev]").onclick = () => step(-1);
   dlg.querySelector("[data-next]").onclick = () => step(1);
   dlg.querySelector("[data-close]").onclick = () => dlg.close();
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // clic fuori dal messaggio
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click outside the message
   dlg.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
   });
   dlg.addEventListener("close", () => {
-    // riporta il fuoco sul foglietto del messaggio che si stava leggendo
+    // returns focus to the note of the message being read
     ((fromLatest ? latest : list).querySelector(`.note[data-i="${cur}"]`) || opener)?.focus({ preventScroll: false });
   });
 
-  // ---- Altri messaggi: in automatico arrivati in fondo, oppure col pulsante ----
+  // ---- More messages: automatic at the bottom, or with the button ----
   moreBtn.onclick = () => loadMore();
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) loadMore(); }, { rootMargin: "200px 0px" }).observe(moreBtn.parentElement);
@@ -164,7 +164,7 @@ function hash(s) {
   return h >>> 0;
 }
 
-// Modalità demo: 68 messaggi di esempio, così si vedono anche il caricamento a pagine e le frecce.
+// Demo mode: 68 sample messages, so page loading and arrows show too.
 function demoMessages() {
   const to = ["lykn", "lykn", "nut", "hong", "tui", "william", "lego"];
   const names = ["Luca", "", "Mai", "Giulia", "Ploy", "Sofia", "", "Ana", "Marco", "Nina", "Kaew", "Elena"];

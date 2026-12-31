@@ -1,180 +1,180 @@
-/* Stile doodle (spec §47): matita e acquerello sopra global.css. Pagine pubbliche e pannello (che aggiunge doodle-admin.css).
-   Se una cornice non arriva resta il bordo normale: per questo i colori dei bordi non sono trasparenti (R-DOO-11).
-   Disegni: design/doodle/. */
+/* Doodle style (spec §47): pencil and watercolour on top of global.css. Public pages and panel (which adds doodle-admin.css).
+   If a frame doesn't load the normal border stays: that's why the border colours aren't transparent (R-DOO-11).
+   Drawings: design/doodle/. */
 :root {
-  --forte: url("../assets/doodle/cornice-forte.webp");
-  --leggera: url("../assets/doodle/cornice-leggera.webp");
-  --piccola: url("../assets/doodle/cornice-piccola.webp");
-  --c-campo: url("../assets/doodle/cornice-campo.webp");
-  --grana: url("../assets/doodle/grana.webp");
-  --stella: url("../assets/doodle/stella.webp") center / contain no-repeat;
+  --frame-strong: url("../assets/doodle/frame-strong.webp");
+  --frame-light: url("../assets/doodle/frame-light.webp");
+  --frame-small: url("../assets/doodle/frame-small.webp");
+  --frame-field-src: url("../assets/doodle/frame-field.webp");
+  --grain: url("../assets/doodle/grain.webp");
+  --star: url("../assets/doodle/star.webp") center / contain no-repeat;
 }
 
-/* ---------- Contorni a matita (R-DOO-3) ---------- */
-.btn, .cal-arrow, .scroll-help button, .socials a, .chip input:checked + span, .chip-btn[aria-pressed="true"], .sub, .ck, dialog.f-modal, .pc-dialog { border: 2px solid var(--blu); border-radius: 13px; border-image: var(--piccola) 60 / 20px / 2px; }
-input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select, .chip span, .chip-btn, .btn:disabled, .cal-arrow:disabled, .checks { border: 2px solid var(--campo); border-radius: 13px; border-image: var(--c-campo) 60 / 20px / 2px; }
-.f-cols .socials.small a { border-width: 1px; border-radius: 10px; border-image: var(--piccola) 60 / 15px / 1px; }
-.quiz-a .btn.right { border-image-source: url("../assets/doodle/cornice-si.webp"); }
-.btn.ghost:is([data-reset], [data-freset], [data-unf-in]), .quiz-a .btn.wrong { border-image-source: url("../assets/doodle/cornice-no.webp"); }
-.scheda, .settimana, .cta, .comment-form, .release, .postcard, .filters, section.official, .vuoto, .elenco, .bub, .pc { border: 2px solid var(--riga); border-radius: 16px; border-image: var(--leggera) 60 / 24px / 2px; }
+/* ---------- Pencil outlines (R-DOO-3) ---------- */
+.btn, .cal-arrow, .scroll-help button, .socials a, .chip input:checked + span, .chip-btn[aria-pressed="true"], .sub, .ck, dialog.f-modal, .pc-dialog { border: 2px solid var(--navy); border-radius: 13px; border-image: var(--frame-small) 60 / 20px / 2px; }
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select, .chip span, .chip-btn, .btn:disabled, .cal-arrow:disabled, .checks { border: 2px solid var(--frame-field); border-radius: 13px; border-image: var(--frame-field-src) 60 / 20px / 2px; }
+.f-cols .socials.small a { border-width: 1px; border-radius: 10px; border-image: var(--frame-small) 60 / 15px / 1px; }
+.quiz-a .btn.right { border-image-source: url("../assets/doodle/frame-ok.webp"); }
+.btn.ghost:is([data-reset], [data-freset], [data-unf-in]), .quiz-a .btn.wrong { border-image-source: url("../assets/doodle/frame-no.webp"); }
+.panel, .week-strip, .cta, .comment-form, .release, .postcard, .filters, section.official, .empty-box, .day-list, .bub, .pc { border: 2px solid var(--line); border-radius: 16px; border-image: var(--frame-light) 60 / 24px / 2px; }
 .bub { border-image-width: 20px; }
-/* dove una foto arriva fino al bordo la cornice sta sopra, altrimenti la foto la coprirebbe */
+/* where a photo reaches the edge the frame sits on top, otherwise the photo would cover it */
 .video, .sc-card { overflow: visible; border: 0; border-radius: 16px; }
 .video > .embed { border-radius: 16px 16px 0 0; } .sc-poster, .sc-poster img { border-radius: 16px 0 0 0; }
 .mem-card, .con-photo, .pc-thumbs button { border: 0; border-radius: 13px; }
 .con-photo, .pc-thumbs button { position: relative; }
-.video::after, .sc-card::after, .mem-card::after, .con-photo::after, .pc-thumbs button::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 2px solid var(--riga); border-radius: inherit; border-image: var(--leggera) 60 / 24px; pointer-events: none; }
+.video::after, .sc-card::after, .mem-card::after, .con-photo::after, .pc-thumbs button::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 2px solid var(--line); border-radius: inherit; border-image: var(--frame-light) 60 / 24px; pointer-events: none; }
 .video::after, .sc-card::after { border-image-outset: 2px; }
-.note::after, .note-big::after { content: ""; position: absolute; inset: -10px 0 0; border: 2px solid var(--riga); border-radius: inherit; border-image: var(--leggera) 60 / 18px / 2px; pointer-events: none; }
-.mem-card::after, .con-photo::after, .pc-thumbs button::after { border-image: var(--c-campo) 60 / 18px; }
-.mem-card.found { box-shadow: none; } .mem-card.found::after { border-image-source: var(--piccola); }
-.awd.won { box-shadow: none; border-image-source: var(--forte); }
-.scheda .scheda { border-image-width: 20px; }
+.note::after, .note-big::after { content: ""; position: absolute; inset: -10px 0 0; border: 2px solid var(--line); border-radius: inherit; border-image: var(--frame-light) 60 / 18px / 2px; pointer-events: none; }
+.mem-card::after, .con-photo::after, .pc-thumbs button::after { border-image: var(--frame-field-src) 60 / 18px; }
+.mem-card.found { box-shadow: none; } .mem-card.found::after { border-image-source: var(--frame-small); }
+.awd.won { box-shadow: none; border-image-source: var(--frame-strong); }
+.panel .panel { border-image-width: 20px; }
 
-/* ---------- Acquerello sulle superfici colorate (R-DOO-4) ---------- */
-.pezzo, .segui, .ev, .settimana > li:first-child, .event .date { background-image: var(--grana); background-size: 420px; }
+/* ---------- Watercolour on the coloured surfaces (R-DOO-4) ---------- */
+.dc-part, .follow-box, .ev, .week-strip > li:first-child, .event .date { background-image: var(--grain); background-size: 420px; }
 
-/* ---------- Biglietto della home ---------- */
-/* Due pezzi veri: ognuno ha i suoi quarti di cerchio ritagliati (clip-path) e contornati (::after), quindi strappandosi
-   li porta con se'. I ritagli escono di 6px dagli altri lati, dove la matita sporge dal bordo. */
-.corpo { border-image: var(--forte) 60 / 28px 0 28px 28px / 2px 0 2px 2px; clip-path: polygon(-6px -6px, calc(100% - 14px) -6px, calc(100% - 14.0px) 0, calc(100% - 13.8px) 2.4px, calc(100% - 13.2px) 4.8px, calc(100% - 12.1px) 7.0px, calc(100% - 10.7px) 9.0px, calc(100% - 9.0px) 10.7px, calc(100% - 7.0px) 12.1px, calc(100% - 4.8px) 13.2px, calc(100% - 2.4px) 13.8px, 100% 14.0px, 100% calc(100% - 14.0px), calc(100% - 2.4px) calc(100% - 13.8px), calc(100% - 4.8px) calc(100% - 13.2px), calc(100% - 7.0px) calc(100% - 12.1px), calc(100% - 9.0px) calc(100% - 10.7px), calc(100% - 10.7px) calc(100% - 9.0px), calc(100% - 12.1px) calc(100% - 7.0px), calc(100% - 13.2px) calc(100% - 4.8px), calc(100% - 13.8px) calc(100% - 2.4px), calc(100% - 14.0px) 100%, calc(100% - 14px) calc(100% + 6px), -6px calc(100% + 6px)); }
-.talloncino { margin-left: -1px; border-left: 0; border-image: var(--forte) 60 / 28px 28px 28px 0 / 2px 2px 2px 0; clip-path: polygon(calc(100% + 6px) -6px, 14px -6px, 14.0px 0, 13.8px 2.4px, 13.2px 4.8px, 12.1px 7.0px, 10.7px 9.0px, 9.0px 10.7px, 7.0px 12.1px, 4.8px 13.2px, 2.4px 13.8px, 0 14.0px, 0 calc(100% - 14.0px), 2.4px calc(100% - 13.8px), 4.8px calc(100% - 13.2px), 7.0px calc(100% - 12.1px), 9.0px calc(100% - 10.7px), 10.7px calc(100% - 9.0px), 12.1px calc(100% - 7.0px), 13.2px calc(100% - 4.8px), 13.8px calc(100% - 2.4px), 14.0px 100%, 14px calc(100% + 6px), calc(100% + 6px) calc(100% + 6px)); }
-.corpo::before, .talloncino::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; border-left: 3px dashed var(--blu); }
-.corpo::before { left: auto; right: 0; opacity: 0; transition: opacity .2s; } .strappato .corpo::before { opacity: 1; }
-.corpo::after, .talloncino::after { content: ""; position: absolute; left: 0; top: -3px; bottom: -3px; width: 18px; background: radial-gradient(circle at 0 0, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px) top / 18px 18px no-repeat, radial-gradient(circle at 0 100%, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px) bottom / 18px 18px no-repeat; pointer-events: none; }
-.corpo::after { left: auto; right: 0; background-image: radial-gradient(circle at 100% 0, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px), radial-gradient(circle at 100% 100%, #0000 14px, var(--blu) 14.5px 16.5px, #0000 17px); }
-.solo .corpo { border-image: var(--forte) 60 / 28px / 2px; clip-path: none; } .solo .corpo::before, .solo .corpo::after { content: none; }
-/* con poco margine ai lati si apre meno, per restare dentro lo schermo */
-@media (min-width: 1000px) and (max-width: 1219.98px) { .strappato .talloncino { transform: translate(6px, 3px) rotate(1.4deg); } }
+/* ---------- Home ticket ---------- */
+/* Two real pieces: each has its own quarter circles cut out (clip-path) and outlined (::after), so when torn
+   it takes them along. The cut-outs reach 6px past the other sides, where the pencil sticks out of the edge. */
+.dc-main { border-image: var(--frame-strong) 60 / 28px 0 28px 28px / 2px 0 2px 2px; clip-path: polygon(-6px -6px, calc(100% - 14px) -6px, calc(100% - 14.0px) 0, calc(100% - 13.8px) 2.4px, calc(100% - 13.2px) 4.8px, calc(100% - 12.1px) 7.0px, calc(100% - 10.7px) 9.0px, calc(100% - 9.0px) 10.7px, calc(100% - 7.0px) 12.1px, calc(100% - 4.8px) 13.2px, calc(100% - 2.4px) 13.8px, 100% 14.0px, 100% calc(100% - 14.0px), calc(100% - 2.4px) calc(100% - 13.8px), calc(100% - 4.8px) calc(100% - 13.2px), calc(100% - 7.0px) calc(100% - 12.1px), calc(100% - 9.0px) calc(100% - 10.7px), calc(100% - 10.7px) calc(100% - 9.0px), calc(100% - 12.1px) calc(100% - 7.0px), calc(100% - 13.2px) calc(100% - 4.8px), calc(100% - 13.8px) calc(100% - 2.4px), calc(100% - 14.0px) 100%, calc(100% - 14px) calc(100% + 6px), -6px calc(100% + 6px)); }
+.dc-stub { margin-left: -1px; border-left: 0; border-image: var(--frame-strong) 60 / 28px 28px 28px 0 / 2px 2px 2px 0; clip-path: polygon(calc(100% + 6px) -6px, 14px -6px, 14.0px 0, 13.8px 2.4px, 13.2px 4.8px, 12.1px 7.0px, 10.7px 9.0px, 9.0px 10.7px, 7.0px 12.1px, 4.8px 13.2px, 2.4px 13.8px, 0 14.0px, 0 calc(100% - 14.0px), 2.4px calc(100% - 13.8px), 4.8px calc(100% - 13.2px), 7.0px calc(100% - 12.1px), 9.0px calc(100% - 10.7px), 10.7px calc(100% - 9.0px), 12.1px calc(100% - 7.0px), 13.2px calc(100% - 4.8px), 13.8px calc(100% - 2.4px), 14.0px 100%, 14px calc(100% + 6px), calc(100% + 6px) calc(100% + 6px)); }
+.dc-main::before, .dc-stub::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; border-left: 3px dashed var(--navy); }
+.dc-main::before { left: auto; right: 0; opacity: 0; transition: opacity .2s; } .torn .dc-main::before { opacity: 1; }
+.dc-main::after, .dc-stub::after { content: ""; position: absolute; left: 0; top: -3px; bottom: -3px; width: 18px; background: radial-gradient(circle at 0 0, #0000 14px, var(--navy) 14.5px 16.5px, #0000 17px) top / 18px 18px no-repeat, radial-gradient(circle at 0 100%, #0000 14px, var(--navy) 14.5px 16.5px, #0000 17px) bottom / 18px 18px no-repeat; pointer-events: none; }
+.dc-main::after { left: auto; right: 0; background-image: radial-gradient(circle at 100% 0, #0000 14px, var(--navy) 14.5px 16.5px, #0000 17px), radial-gradient(circle at 100% 100%, #0000 14px, var(--navy) 14.5px 16.5px, #0000 17px); }
+.solo .dc-main { border-image: var(--frame-strong) 60 / 28px / 2px; clip-path: none; } .solo .dc-main::before, .solo .dc-main::after { content: none; }
+/* with little margin on the sides it opens less, to stay within the screen */
+@media (min-width: 1000px) and (max-width: 1219.98px) { .torn .dc-stub { transform: translate(6px, 3px) rotate(1.4deg); } }
 
-/* Qui LYKYOU e' appoggiato sul talloncino: allo strappo si muove con lui. Stesso movimento e stesso perno, l'angolo in alto
-   a sinistra del talloncino, che visto da LYKYOU (right 60px, largo 200px, top -23px) sta a 9px e 143px. */
+/* Here LYKYOU rests on the stub: when torn he moves with it. Same movement and same pivot, the top left corner
+   of the stub, which seen from LYKYOU (right 60px, 200px wide, top -23px) is at 9px and 143px. */
 @media (min-width: 641px) and (max-width: 999.98px) {
-  .talloncino { transform-origin: 0 0; } .lupo { transform-origin: 9px 143px; transition: transform .6s var(--ease); }
-  .strappato .talloncino, .oggi:has(> .strappato:not(.solo)) .lupo { transform: translate(12px, 3px) rotate(1.4deg); }
+  .dc-stub { transform-origin: 0 0; } .mascot { transform-origin: 9px 143px; transition: transform .6s var(--ease); }
+  .torn .dc-stub, .today-block:has(> .torn:not(.solo)) .mascot { transform: translate(12px, 3px) rotate(1.4deg); }
 }
 
-/* LYKYOU a strati: ogni strato e' grande quanto il disegno intero (900 x 712) */
-.lupo { --testa: url("../assets/doodle/lykyou-testa.webp"); --giu: 0%; aspect-ratio: 900 / 712; width: 236px; top: -34px; }
-.lupo span { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
-.lupo .taglio { background: none; clip-path: inset(-40% -20% 9.3%); }
-.lupo .testa-lupo { background: none; animation: spunta .8s var(--ease) both .15s; transform-origin: 50% 100%; }
-.lupo .viso, .lupo .or { background-image: var(--testa); }
-/* Le orecchie si piegano (matrix = inclinazione lungo la linea della base): i punti della base restano fermi,
-   quindi non si apre una fessura e non si muove nessun pezzo di testa. Una rotazione sposterebbe la base. */
-.lupo .viso { clip-path: polygon(0% -20%, 25.00% -20%, 25.00% calc(39.29% - var(--giu)), 43.56% calc(33.57% - var(--giu)), 43.56% -20%, 56.44% -20%, 56.44% calc(33.47% - var(--giu)), 75.89% calc(39.35% - var(--giu)), 75.89% -20%, 100% -20%, 100% 100%, 0% 100%); }
-.lupo .or.s { clip-path: polygon(24.89% -20%, 43.67% -20%, 43.67% calc(33.82% - var(--giu)), 24.89% calc(39.60% - var(--giu))); transform-origin: 25.33% calc(39.47% - var(--giu)); }
-.lupo .or.d { clip-path: polygon(56.33% -20%, 76.00% -20%, 76.00% calc(39.67% - var(--giu)), 56.33% calc(33.72% - var(--giu))); transform-origin: 75.33% calc(39.47% - var(--giu)); }
-.lupo.ciao .or.s { animation: orecchio-s .5s 2; } .lupo.ciao .or.d { animation: orecchio-d .5s .12s 2; }
-@keyframes orecchio-s { 50% { transform: matrix(1.031, 0, .126, 1, 0, 0); } }
-@keyframes orecchio-d { 50% { transform: matrix(1.031, 0, -.126, 1, 0, 0); } }
-.lupo .occhi { transform-box: border-box; transform-origin: 50% 61%; background: none; }
-.lupo .iride { background-image: url("../assets/doodle/lykyou-occhi.webp"); }
-.lupo .pup { background-image: url("../assets/doodle/lykyou-pupille.webp"); }
-.lupo .luci { background-image: url("../assets/doodle/lykyou-palpebre.webp"); }
-.lupo .dorme { background-image: url("../assets/doodle/lykyou-chiusi.webp"); }
-.lupo .zampe { background-image: url("../assets/doodle/lykyou-zampe.webp"); }
-.lupo .dorme { display: none; }
-.lupo[data-umore="dorme"] .occhi { display: none; } .lupo[data-umore="dorme"] .dorme { display: block; }
-.lupo[data-umore="canta"] { --testa: url("../assets/doodle/lykyou-testa-canta.webp"); --giu: 5.3%; }
-.lupo[data-umore="canta"] .occhi { top: -5.3%; bottom: 5.3%; }
-.voce { right: 632px; }
+/* Layered LYKYOU: each layer is as big as the whole drawing (900 x 712) */
+.mascot { --head: url("../assets/doodle/lykyou-head.webp"); --bottom-bar: 0%; aspect-ratio: 900 / 712; width: 236px; top: -34px; }
+.mascot span { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.mascot .mascot-cut { background: none; clip-path: inset(-40% -20% 9.3%); }
+.mascot .mascot-head { background: none; animation: peek .8s var(--ease) both .15s; transform-origin: 50% 100%; }
+.mascot .mascot-face, .mascot .ear { background-image: var(--head); }
+/* The ears bend (matrix = tilt along the line of the base): the points of the base stay still,
+   so no gap opens and no piece of the head moves. A rotation would shift the base. */
+.mascot .mascot-face { clip-path: polygon(0% -20%, 25.00% -20%, 25.00% calc(39.29% - var(--bottom-bar)), 43.56% calc(33.57% - var(--bottom-bar)), 43.56% -20%, 56.44% -20%, 56.44% calc(33.47% - var(--bottom-bar)), 75.89% calc(39.35% - var(--bottom-bar)), 75.89% -20%, 100% -20%, 100% 100%, 0% 100%); }
+.mascot .ear.ear-l { clip-path: polygon(24.89% -20%, 43.67% -20%, 43.67% calc(33.82% - var(--bottom-bar)), 24.89% calc(39.60% - var(--bottom-bar))); transform-origin: 25.33% calc(39.47% - var(--bottom-bar)); }
+.mascot .ear.ear-r { clip-path: polygon(56.33% -20%, 76.00% -20%, 76.00% calc(39.67% - var(--bottom-bar)), 56.33% calc(33.72% - var(--bottom-bar))); transform-origin: 75.33% calc(39.47% - var(--bottom-bar)); }
+.mascot.hello .ear.ear-l { animation: ear-left .5s 2; } .mascot.hello .ear.ear-r { animation: ear-right .5s .12s 2; }
+@keyframes ear-left { 50% { transform: matrix(1.031, 0, .126, 1, 0, 0); } }
+@keyframes ear-right { 50% { transform: matrix(1.031, 0, -.126, 1, 0, 0); } }
+.mascot .eyes { transform-box: border-box; transform-origin: 50% 61%; background: none; }
+.mascot .iris { background-image: url("../assets/doodle/lykyou-eyes.webp"); }
+.mascot .pupil { background-image: url("../assets/doodle/lykyou-pupils.webp"); }
+.mascot .glints { background-image: url("../assets/doodle/lykyou-lids.webp"); }
+.mascot .lids-shut { background-image: url("../assets/doodle/lykyou-shut.webp"); }
+.mascot .paws { background-image: url("../assets/doodle/lykyou-paws.webp"); }
+.mascot .lids-shut { display: none; }
+.mascot[data-mood="asleep"] .eyes { display: none; } .mascot[data-mood="asleep"] .lids-shut { display: block; }
+.mascot[data-mood="singing"] { --head: url("../assets/doodle/lykyou-head-singing.webp"); --bottom-bar: 5.3%; }
+.mascot[data-mood="singing"] .eyes { top: -5.3%; bottom: 5.3%; }
+.mascot-voice { right: 632px; }
 
-/* ---------- Settimana e calendario ---------- */
-.settimana > li { border-left: 2px dashed var(--riga); }
+/* ---------- Week and calendar ---------- */
+.week-strip > li { border-left: 2px dashed var(--line); }
 .ev { border-radius: 12px 9px 13px 8px; }
 .day.has { border-radius: 13px 10px 14px 9px; }
-.day.today, .wk-day.today { outline: 0; box-shadow: none; border: 2px solid var(--blu); border-image: var(--piccola) 60 / 18px / 1px; }
-.segui { position: relative; padding-left: 190px; border: 2px solid var(--blu); border-radius: 18px; border-image: var(--forte) 60 / 28px / 2px; }
-.segui::before { content: ""; position: absolute; left: 30px; top: 50%; width: 140px; aspect-ratio: 1; translate: 0 -52%; background: url("../assets/doodle/calendario.webp") center / contain no-repeat; }
+.day.today, .wk-day.today { outline: 0; box-shadow: none; border: 2px solid var(--navy); border-image: var(--frame-small) 60 / 18px / 1px; }
+.follow-box { position: relative; padding-left: 190px; border: 2px solid var(--navy); border-radius: 18px; border-image: var(--frame-strong) 60 / 28px / 2px; }
+.follow-box::before { content: ""; position: absolute; left: 30px; top: 50%; width: 140px; aspect-ratio: 1; translate: 0 -52%; background: url("../assets/doodle/calendar.webp") center / contain no-repeat; }
 
-/* ---------- Membri senza foto (R-DOO-7) ---------- */
-.pc .foto.disegno { background: none; } .pc .foto.disegno img { object-fit: contain; }
+/* ---------- Members without a photo (R-DOO-7) ---------- */
+.pc .photo.drawing { background: none; } .pc .photo.drawing img { object-fit: contain; }
 
-/* ---------- Bacheca, eventi, linea del tempo ---------- */
-.messaggio::before { content: ""; display: block; width: 180px; aspect-ratio: 4 / 3; margin: 0 auto 6px; background: url("../assets/doodle/busta.webp") center / contain no-repeat; }
-.event { border-radius: 16px; border-image: var(--forte) 60 / 24px / 2px; }
+/* ---------- Board, events, timeline ---------- */
+.invite::before { content: ""; display: block; width: 180px; aspect-ratio: 4 / 3; margin: 0 auto 6px; background: url("../assets/doodle/envelope.webp") center / contain no-repeat; }
+.event { border-radius: 16px; border-image: var(--frame-strong) 60 / 24px / 2px; }
 .event .date { border-right-style: dashed; }
 .timeline::before { border-left-style: dashed; }
-.tl-dot { width: 32px; height: 32px; border: 0; border-radius: 0; background: var(--stella); }
+.tl-dot { width: 32px; height: 32px; border: 0; border-radius: 0; background: var(--star); }
 
-/* ---------- Giochi e pagine vuote (R-DOO-8, R-DOO-9) ---------- */
+/* ---------- Games and empty pages (R-DOO-8, R-DOO-9) ---------- */
 .game-card > p.muted { margin-bottom: 8px; }
 .game-fig { display: block; width: 200px; max-width: 100%; height: auto; margin: 0 auto 4px; }
-.mem-back { background: url("../assets/doodle/retro.webp") center / cover; } .mem-back::after { content: none; }
-.vuoto img { display: block; width: min(280px, 70vw); height: auto; margin: 0 auto; }
+.mem-back { background: url("../assets/doodle/back.webp") center / cover; } .mem-back::after { content: none; }
+.empty-box img { display: block; width: min(280px, 70vw); height: auto; margin: 0 auto; }
 
-/* ---------- Icone e piede ---------- */
-.ico .macchia { fill: #ffd95a; stroke: none; }
-.mainnav .sub a .ico:not(.caret) { display: block; } /* tra 1000 e 1300 px spariscono solo le icone della barra, non quelle dei menu */
+/* ---------- Icons and footer ---------- */
+.ico .stain { fill: #ffd95a; stroke: none; }
+.mainnav .sub a .ico:not(.caret) { display: block; } /* between 1000 and 1300 px only the bar icons disappear, not those of the menus */
 .site-foot { position: relative; }
-.site-foot::before { content: ""; position: absolute; inset: -22px 0 auto; height: 24px; background: url("../assets/doodle/bordo.webp") 0 0 / 600px 24px repeat-x; pointer-events: none; }
+.site-foot::before { content: ""; position: absolute; inset: -22px 0 auto; height: 24px; background: url("../assets/doodle/edge.webp") 0 0 / 600px 24px repeat-x; pointer-events: none; }
 
 @media (max-width: 999.98px) {
-  .lupo { width: 200px; top: -23px; } .voce { right: 280px; }
+  .mascot { width: 200px; top: -23px; } .mascot-voice { right: 280px; }
 }
 @media (max-width: 640px) {
-  .lupo { width: 172px; top: -18px; right: 8px; } .voce { right: 192px; }
-  .corpo { border-image: var(--forte) 60 / 26px 26px 0 26px / 2px 2px 0 2px; clip-path: inset(-6px -6px 0); }
-  .talloncino { margin: -1px 0 0; border-top: 0; border-image: var(--forte) 60 / 0 26px 26px 26px / 0 2px 2px 2px; clip-path: inset(0 -6px -6px); }
-  .solo .corpo { border-image: var(--forte) 60 / 26px / 2px; clip-path: none; }
-  .corpo::before, .talloncino::before { left: 20px; right: 20px; top: 0; bottom: auto; border-left: 0; border-top: 3px dashed var(--blu); } .corpo::before { top: auto; bottom: 0; }
-  .corpo::after, .talloncino::after { content: none; }
-  .settimana > li { border-left: 0; }
-  .segui { padding: 170px 22px 28px; } .segui::before { left: 50%; top: 20px; translate: -50% 0; }
+  .mascot { width: 172px; top: -18px; right: 8px; } .mascot-voice { right: 192px; }
+  .dc-main { border-image: var(--frame-strong) 60 / 26px 26px 0 26px / 2px 2px 0 2px; clip-path: inset(-6px -6px 0); }
+  .dc-stub { margin: -1px 0 0; border-top: 0; border-image: var(--frame-strong) 60 / 0 26px 26px 26px / 0 2px 2px 2px; clip-path: inset(0 -6px -6px); }
+  .solo .dc-main { border-image: var(--frame-strong) 60 / 26px / 2px; clip-path: none; }
+  .dc-main::before, .dc-stub::before { left: 20px; right: 20px; top: 0; bottom: auto; border-left: 0; border-top: 3px dashed var(--navy); } .dc-main::before { top: auto; bottom: 0; }
+  .dc-main::after, .dc-stub::after { content: none; }
+  .week-strip > li { border-left: 0; }
+  .follow-box { padding: 170px 22px 28px; } .follow-box::before { left: 50%; top: 20px; translate: -50% 0; }
 }
 
-/* tabelle pubbliche e dell'import: linee a matita */
+/* public and import tables: pencil lines */
 .pc-table, .import-table table { border-collapse: separate; border-spacing: 0; }
-.pc-table :is(th, td), .import-table :is(th, td) { border-image: var(--leggera) 60 / 0 0 18px 0 / 0; }
+.pc-table :is(th, td), .import-table :is(th, td) { border-image: var(--frame-light) 60 / 0 0 18px 0 / 0; }
 .pc-table tr:last-child td, .import-table tr:last-child td { border-image: none; }
 
-/* lingua: un pulsante con la bandierina che apre il menu */
+/* language: a button with the little flag that opens the menu */
 .lang-dd { position: relative; }
-.lang-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--testo); font: 400 1rem var(--body); cursor: pointer; }
-.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--carta); }
+.lang-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 400 1rem var(--body); cursor: pointer; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--paper); }
 .lang-btn .caret { width: 14px; height: 14px; transition: rotate .2s; } .lang-btn[aria-expanded="true"] .caret { rotate: 180deg; }
 .lang-dd .sub { left: auto; right: 0; margin: 0; width: 168px; }
-.lang-dd .sub a { display: flex; gap: 10px; min-height: 44px; box-sizing: border-box; } .lang-dd .sub a[aria-current] { background: var(--sole2); }
-@media (max-width: 359.98px) { .top .logo small { display: none; } .voce { top: 2px; right: 184px; font-size: .92rem; } }
+.lang-dd .sub a { display: flex; gap: 10px; min-height: 44px; box-sizing: border-box; } .lang-dd .sub a[aria-current] { background: var(--sun2); }
+@media (max-width: 359.98px) { .top .logo small { display: none; } .mascot-voice { top: 2px; right: 184px; font-size: .92rem; } }
 
-/* ---------- Ticket ricordo (spec §49) ---------- */
+/* ---------- Keepsake ticket (spec §49) ---------- */
 html:not(.js) .tk-open { display: none; }
 dialog.tk { width: min(560px, calc(100vw - 24px)); }
 .tk .fm-in { gap: 12px; }
-/* spazio fisso, sempre con il posto per LYKYOU: cambiando scelta i pulsanti non si spostano */
-.tk-view { aspect-ratio: 16 / 10; border-radius: 12px; background: var(--cielo); overflow: hidden; }
+/* fixed space, always with room for LYKYOU: changing the choice doesn't move the buttons */
+.tk-view { aspect-ratio: 16 / 10; border-radius: 12px; background: var(--sky); overflow: hidden; }
 .tk-view canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .tk-opts { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.tk fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tk legend { padding: 0; margin-bottom: 6px; font-size: .9rem; color: var(--muto); }
-.tk-err, .tk-msg { margin: 0; min-height: 1.4em; font-size: .9rem; line-height: 1.4; } .tk-err { color: var(--no); margin-top: -6px; }
+.tk fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tk legend { padding: 0; margin-bottom: 6px; font-size: .9rem; color: var(--muted); }
+.tk-err, .tk-msg { margin: 0; min-height: 1.4em; font-size: .9rem; line-height: 1.4; } .tk-err { color: var(--bad); margin-top: -6px; }
 .tk-colors { display: grid; grid-template-columns: repeat(6, minmax(0, 50px)); }
 .tk-colors label { position: relative; display: grid; place-items: center; height: 44px; cursor: pointer; }
 .tk-colors input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.tk-colors label > span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--blu); background: var(--c); }
-.tk-colors input:checked + span { box-shadow: 0 0 0 3px var(--carta), 0 0 0 5px var(--blu); }
-.tk-colors input:focus-visible + span { outline: 3px solid var(--blu); outline-offset: 6px; }
+.tk-colors label > span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--navy); background: var(--c); }
+.tk-colors input:checked + span { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--navy); }
+.tk-colors input:focus-visible + span { outline: 3px solid var(--navy); outline-offset: 6px; }
 .tk-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-/* scelta di LYKYOU: quattro disegnini, ognuno con il suo pezzo di ticket */
-.tk-lupi { --w: 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.tk-lupi label { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 0; cursor: pointer; text-align: center; font-size: .9rem; line-height: 1.2; }
-.tk-lupi input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.tk-posa { position: relative; display: block; width: var(--w); height: calc(var(--w) * 1.06); }
-.tk-posa::before { content: ""; position: absolute; inset: calc(var(--w) * .71) 0 0; border: 2px solid var(--blu); border-radius: 6px; background: var(--ticket, var(--sole)); }
-.tk-posa :is(i, b) { position: absolute; left: 0; width: var(--w); aspect-ratio: 900 / 712; background: center / 100% 100% no-repeat; }
-.tk-posa i { top: 0; clip-path: inset(0 0 4px); }
-.tk-posa b { top: 0; background-image: url("../assets/doodle/lykyou-zampe.webp"); }
-[data-posa="dorme"] i { background-image: url("../assets/doodle/lykyou-chiusi.webp"), url("../assets/doodle/lykyou-testa.webp"); }
-[data-posa="chiuso"] i { background-image: url("../assets/doodle/lykyou-palpebre.webp"), url("../assets/doodle/lykyou-pupille.webp"), url("../assets/doodle/lykyou-occhi.webp"), url("../assets/doodle/lykyou-testa.webp"); }
-[data-posa="aperto"] i { background-image: url("../assets/doodle/lykyou-palpebre.webp"), url("../assets/doodle/lykyou-pupille.webp"), url("../assets/doodle/lykyou-occhi.webp"), url("../assets/doodle/lykyou-testa-canta.webp"); background-position: 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 0; }
-[data-posa="no"] :is(i, b) { display: none; }
-.tk-nome { padding: 2px 6px; border-radius: 8px; }
-.tk-lupi label:hover .tk-nome { background: var(--sole2); }
-.tk-lupi input:checked ~ .tk-nome { background: var(--blu); color: var(--carta); }
-.tk-lupi input:focus-visible ~ .tk-posa { outline: 3px solid var(--blu); outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 359.98px) { .tk-lupi { --w: 54px; } .tk-nome { padding-inline: 3px; } .tk-go .btn { padding-inline: 2px; font-size: .95rem; white-space: nowrap; } }
+/* LYKYOU choice: four little drawings, each with its piece of ticket */
+.tk-wolves { --w: 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tk-wolves label { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 0; cursor: pointer; text-align: center; font-size: .9rem; line-height: 1.2; }
+.tk-wolves input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tk-pose { position: relative; display: block; width: var(--w); height: calc(var(--w) * 1.06); }
+.tk-pose::before { content: ""; position: absolute; inset: calc(var(--w) * .71) 0 0; border: 2px solid var(--navy); border-radius: 6px; background: var(--ticket, var(--sun)); }
+.tk-pose :is(i, b) { position: absolute; left: 0; width: var(--w); aspect-ratio: 900 / 712; background: center / 100% 100% no-repeat; }
+.tk-pose i { top: 0; clip-path: inset(0 0 4px); }
+.tk-pose b { top: 0; background-image: url("../assets/doodle/lykyou-paws.webp"); }
+[data-pose="asleep"] i { background-image: url("../assets/doodle/lykyou-shut.webp"), url("../assets/doodle/lykyou-head.webp"); }
+[data-pose="closed"] i { background-image: url("../assets/doodle/lykyou-lids.webp"), url("../assets/doodle/lykyou-pupils.webp"), url("../assets/doodle/lykyou-eyes.webp"), url("../assets/doodle/lykyou-head.webp"); }
+[data-pose="opened"] i { background-image: url("../assets/doodle/lykyou-lids.webp"), url("../assets/doodle/lykyou-pupils.webp"), url("../assets/doodle/lykyou-eyes.webp"), url("../assets/doodle/lykyou-head-singing.webp"); background-position: 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 calc(var(--w) * -.042), 0 0; }
+[data-pose="no"] :is(i, b) { display: none; }
+.tk-name { padding: 2px 6px; border-radius: 8px; }
+.tk-wolves label:hover .tk-name { background: var(--sun2); }
+.tk-wolves input:checked ~ .tk-name { background: var(--navy); color: var(--paper); }
+.tk-wolves input:focus-visible ~ .tk-pose { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 8px; }
+@media (max-width: 359.98px) { .tk-wolves { --w: 54px; } .tk-name { padding-inline: 3px; } .tk-go .btn { padding-inline: 2px; font-size: .95rem; white-space: nowrap; } }
 .tk-go { margin-top: 4px; } .tk-go .btn { justify-content: center; padding-inline: 8px; }
-/* finestre larghe ma basse: anteprima a sinistra, scelte a destra */
+/* wide but short windows: preview on the left, choices on the right */
 @media (min-width: 900px) {
   dialog.tk { width: min(1080px, calc(100vw - 48px)); }
   .tk .fm-in { grid-template-columns: minmax(0, 1fr) 340px; gap: 14px 24px; align-items: center; } .tk .fm-head { grid-column: 1 / -1; }

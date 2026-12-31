@@ -1,6 +1,6 @@
-// Import massivo degli eventi da Excel (spec §22 e §43): modello scaricabile, controllo riga per riga,
-// domanda per gli eventi già presenti (sovrascrivi, aggiungi, salta), salvataggio a gruppi.
-// Tutto nel browser: il file non va su nessun server (R-IMP-10). ExcelJS si scarica solo quando si apre l'import.
+// Bulk import of events from Excel (spec §22 and §43): downloadable template, row by row check,
+// question for events already there (overwrite, add, skip), saving in batches.
+// All in the browser: the file goes to no server (R-IMP-10). ExcelJS is downloaded only when the import opens.
 import { CONFIG } from "../../site.config.mjs";
 import { esc, slugify, eventSlug } from "../lib/util.js";
 import { countries } from "../lib/i18n.js";
@@ -12,7 +12,7 @@ const MAX_ROWS = 500; // R-IMP-9
 const KINDS = [["Concerto", "concert"], ["Evento ufficiale", "official"], ["Evento fanpage", "fanclub"]];
 const STATUSES = [["In programma", "scheduled"], ["Rinviato", "postponed"], ["Annullato", "cancelled"]];
 const TZS = [["Bangkok", BANGKOK], ["Roma", ROME]];
-// colonne del modello (R-IMP-5): [intestazione, campo, obbligatoria, larghezza, spiegazione]
+// template columns (R-IMP-5): [header, field, required, width, explanation]
 const COLS = [
   ["Titolo", "title", true, 34, "Nome dell'evento."],
   ["Data", "day", true, 13, "gg/mm/aaaa, es. 16/12/2026. Va bene anche una cella data di Excel."],
@@ -24,7 +24,7 @@ const COLS = [
   ["Locale", "venue", false, 22, "Nome del posto."],
   ["Indirizzo", "address", false, 26, "Via e numero."],
   ["Città", "city", false, 14, ""],
-  ["Paese", "country", false, 12, "Codice di 2 lettere (TH, IT) o nome in italiano o inglese (Thailandia, Thailand). Vuoto = Italia."],
+  ["Paese", "country", false, 12, "Codice di 2 lettere (TH, IT) o nome in italiano o inglese (Thailandia, Thailand). Empty = Italia."],
   ["Link biglietti", "ticketUrl", false, 30, "Indirizzo completo https://… Solo rivenditori ufficiali."],
   ["Descrizione", "description", false, 40, "Testo libero (riga vuota = nuovo paragrafo)."],
   ["Locandina (URL)", "imageUrl", false, 30, "Indirizzo https://… dell'immagine."],
@@ -40,7 +40,7 @@ export async function lib() {
   return ExcelJS;
 }
 
-// ---------- Modello da scaricare (R-IMP-4/6) ----------
+// ---------- Template to download (R-IMP-4/6) ----------
 async function downloadTemplate() {
   const X = await lib();
   const wb = new X.Workbook();
@@ -83,9 +83,9 @@ async function downloadTemplate() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-// ---------- Lettura del file ----------
+// ---------- Reading the file ----------
 export const norm = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\*/g, "").replace(/\s+/g, " ").trim();
-// valore di una cella ExcelJS → testo o Date
+// value of an ExcelJS cell → text or Date
 export function cellValue(v) {
   if (v == null) return "";
   if (v instanceof Date) return v;
@@ -106,7 +106,7 @@ export async function readXlsx(file, cols = COLS, sheet = "Eventi") {
   ws.eachRow({ includeEmpty: false }, (row) => { const vals = []; for (let i = 1; i <= Math.max(cols.length, row.cellCount); i++) vals.push(cellValue(row.getCell(i).value)); rows.push(vals); });
   return reorder(rows, cols);
 }
-// CSV con virgola o punto e virgola (Excel italiano usa ";"), virgolette per i testi con separatori
+// CSV with comma or semicolon (Italian Excel uses ";"), quotes for texts with separators
 export function parseCsv(text, cols = COLS) {
   text = text.replace(/^﻿/, "");
   const first = text.split(/\r?\n/)[0] || "";
@@ -129,7 +129,7 @@ export function parseCsv(text, cols = COLS) {
   if (cur || row.length) { row.push(cur); rows.push(row); }
   return reorder(rows, cols);
 }
-// le colonne si riconoscono dall'intestazione, quindi l'ordine nel file può cambiare
+// columns are recognised by their header, so the order in the file can change
 function reorder(rows, COLS) {
   const head = (rows.shift() || []).map(norm);
   const idx = COLS.map(([h]) => head.indexOf(norm(h)));
@@ -138,10 +138,10 @@ function reorder(rows, COLS) {
   return rows.map((r) => Object.fromEntries(COLS.map(([, key], i) => [key, idx[i] >= 0 ? r[idx[i]] ?? "" : ""])));
 }
 
-// ---------- Controllo delle righe (R-IMP-7/8) ----------
+// ---------- Checking the rows (R-IMP-7/8) ----------
 export function parseDay(v) {
   if (v instanceof Date) return `${v.getUTCFullYear()}-${String(v.getUTCMonth() + 1).padStart(2, "0")}-${String(v.getUTCDate()).padStart(2, "0")}`;
-  if (typeof v === "number" && v > 20000) return parseDay(new Date(Math.round((v - 25569) * 86400000))); // numero di serie di Excel
+  if (typeof v === "number" && v > 20000) return parseDay(new Date(Math.round((v - 25569) * 86400000))); // Excel serial number
   const s = String(v).trim();
   let m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
   if (m) {
@@ -176,16 +176,16 @@ function checkRows(raw, existing) {
   const countryCodes = new Map();
   for (const lang of ["it", "en"]) for (const [code, name] of countries(lang)) {
     countryCodes.set(norm(code), code);
-    countryCodes.set(norm(name.replace(/^\S+\s/, "")), code); // nome senza bandiera
+    countryCodes.set(norm(name.replace(/^\S+\s/, "")), code); // name without the flag
     countryCodes.set(norm(name), code);
   }
-  const seen = new Set(); // righe ripetute nel file
+  const seen = new Set(); // repeated rows in the file
   const out = [];
   raw.forEach((r, i) => {
-    const line = i + 2; // riga nel foglio (1 = intestazione)
+    const line = i + 2; // row in the sheet (1 = header)
     const vals = Object.values(r).map((v) => (v instanceof Date ? "x" : String(v).trim()));
-    if (!vals.some(Boolean)) return; // riga vuota
-    if (String(r.title).trim() === EXAMPLE[0]) return; // riga di esempio rimasta uguale
+    if (!vals.some(Boolean)) return; // empty row
+    if (String(r.title).trim() === EXAMPLE[0]) return; // example row left unchanged
     const errors = [];
     const s = (k) => String(r[k] ?? "").trim();
     const title = s("title");
@@ -193,7 +193,7 @@ function checkRows(raw, existing) {
     const day = s("day") || r.day instanceof Date ? parseDay(r.day) : null;
     if (!s("day") && !(r.day instanceof Date)) errors.push("Data mancante");
     else if (!day) errors.push(`Data non valida ("${s("day")}"): usa gg/mm/aaaa`);
-    // §30 R-NT-2: ora vuota o "da definire" = evento senza orario
+    // §30 R-NT-2: empty time or "da definire" = event without a time
     const noTime = !(r.time instanceof Date) && typeof r.time !== "number" && /^(|[-–—]+|da definire|tba|tbd|n\/?d|\?)$/i.test(s("time"));
     const time = noTime ? "12:00" : parseTime(r.time);
     if (!noTime && !time) errors.push(`Ora non valida ("${s("time")}"): usa hh:mm, oppure lasciala vuota se non è ancora comunicata`);
@@ -226,19 +226,19 @@ function checkRows(raw, existing) {
       const key = norm(title) + "|" + day;
       twice = seen.has(key);
       seen.add(key);
-      // §43: eventi del pannello a cui la riga può corrispondere, con i soli campi che cambierebbero
+      // §43: panel events the row may match, with only the fields that would change
       options = findMatches(ev, day, existing).map((old) => ({ old, patch: patchFor(old, ev, { statusGiven: Boolean(s("status")) }) }));
       if (twice || (options[0] && !Object.keys(options[0].patch).length)) state = "dup";
       else if (options.length) state = "ask";
     }
-    // un titolo vero non si sostituisce con un segnaposto (R-AGG-4): la riga parte da "Salta"
+    // a real title is never replaced by a placeholder (R-AGG-4): the row starts on "Skip"
     const onlyHolder = state === "ask" && isPlaceholder(title) && !isPlaceholder(options[0].old.title);
     out.push({ line, ev, errors, state, day, time, options, twice, onlyHolder, choice: onlyHolder ? "skip" : "", target: 0 });
   });
   return out;
 }
 
-// ---------- Riquadro nel pannello (R-IMP-1/2) ----------
+// ---------- Box in the panel (R-IMP-1/2) ----------
 export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask = async () => true }) {
   box.innerHTML = `<div class="import">
         <ol class="import-steps">
@@ -291,7 +291,7 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
   const show = (k, e) => (k === "date" ? when(e) : k === "people" ? (e.people || []).map(personName).join(", ") : k === "kind" ? KIND[e.kind] : k === "status" ? STATUS[e.status || "scheduled"] : String(e[k] ?? "").trim());
   const LABEL = { date: "Quando", ...Object.fromEntries(COLS.map(([h, k]) => [k, h])) };
 
-  /** Confronto dei campi che cambiano (R-AGG-5). */
+  /** Comparison of the fields that change (R-AGG-5). */
   function diffHtml({ old, patch }) {
     const next = { ...old, ...patch };
     const keys = ["title", "date", "kind", "people", "status", ...Object.keys(patch)].filter((k, i, a) => k in patch && a.indexOf(k) === i && k !== "tz" && k !== "noTime");
@@ -338,7 +338,7 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
       todo: asks.filter(([r]) => !r.choice).length,
     });
     const summary = ({ add, over, skip }) => [plural(add.length, "nuovo", "nuovi"), plural(over.length, "sovrascritto", "sovrascritti"), plural(skip.length, "saltato", "saltati")].join(", ");
-    /** Aggiorna riepilogo, doppioni e pulsante (R-AGG-6/7). */
+    /** Updates summary, duplicates and button (R-AGG-6/7). */
     function sync() {
       const p = plan();
       const ids = p.over.map((r) => r.options[r.target].old.id);
@@ -362,7 +362,7 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
       const used = new Set();
       for (const [r, i] of asks) {
         if (b.dataset.all === "skip" || r.onlyHolder) r.choice = "skip";
-        else { // ogni evento a una riga sola: se il primo è già preso si prova il successivo
+        else { // each event to one row only: if the first is taken, the next one is tried
           const free = r.options.findIndex((o) => !used.has(o.old.id));
           if (free >= 0) { r.target = free; used.add(r.options[free].old.id); }
           r.choice = free >= 0 ? "over" : "";
@@ -393,14 +393,14 @@ export function openImport(box, { fb, existing, uniqueSlug, touchMeta, done, ask
         taken.push(slug);
         ops.push((b) => b.set(fs.doc(fs.collection(db, "events")), { ...ev, date: fs.Timestamp.fromDate(ev.date), slug, updatedAt: fs.serverTimestamp() }));
       }
-      for (const r of over) { // stesso documento e stesso indirizzo (R-AGG-9)
+      for (const r of over) { // same document and same address (R-AGG-9)
         const { old, patch } = r.options[r.target];
         const data = { ...patch, updatedAt: fs.serverTimestamp() };
         if (patch.date) data.date = fs.Timestamp.fromDate(patch.date);
-        if (patch.title && isPlaceholder(old.title) && !isPlaceholder(patch.title)) data.createdAt = fs.serverTimestamp(); // stella delle novità (R-AGG-10)
+        if (patch.title && isPlaceholder(old.title) && !isPlaceholder(patch.title)) data.createdAt = fs.serverTimestamp(); // star of the news (R-AGG-10)
         ops.push((b) => b.update(fs.doc(db, "events", old.id), data));
       }
-      for (let i = 0; i < ops.length; i += 400) { // a gruppi (R-IMP-11)
+      for (let i = 0; i < ops.length; i += 400) { // in batches (R-IMP-11)
         const batch = fs.writeBatch(db);
         ops.slice(i, i + 400).forEach((op) => op(batch));
         await batch.commit();

@@ -1,32 +1,32 @@
-// Sezioni del sito che si possono accendere e spegnere dal pannello (spec §28, R-SEZ-1).
-// key: nome dell'interruttore in settings/site.sections; path: indirizzo (anche sotto /en/);
-// cols: raccolte del database che la sezione mostra (R-SEZ-4: con la sezione spenta non si leggono dall'esterno).
-// Home e Privacy non sono qui: restano sempre accese.
+// Site sections that can be switched on and off from the panel (spec §28, R-SEZ-1).
+// key: name of the switch in settings/site.sections; path: address (under /en/ too);
+// cols: database collections shown by the section (R-SEZ-4: with the section off they can't be read from outside).
+// Home and Privacy are not here: they are always on.
 export const SITE_SECTIONS = [
-  { key: "events", label: "Eventi", path: "/eventi/", cols: ["events"] },
+  { key: "events", label: "Eventi", path: "/events/", cols: ["events"] },
   { key: "board", label: "LYKYOU (bacheca dei messaggi)", path: "/fan/", cols: [] },
   { key: "bio", label: "LYKN (biografia, membri, timeline, premi)", path: "/bio/", cols: ["pages", "timeline", "awards"] },
   { key: "video", label: "Video", path: "/video/", cols: ["videos"] },
-  { key: "music", label: "Musica", path: "/musica/", cols: ["releases"] },
+  { key: "music", label: "Musica", path: "/music/", cols: ["releases"] },
   { key: "news", label: "News", path: "/news/", cols: ["posts"] },
-  { key: "fanpage", label: "Fanpage (chi siamo e contatti)", path: "/contatti/", cols: [] },
+  { key: "fanpage", label: "Fanpage (chi siamo e contatti)", path: "/contacts/", cols: [] },
   { key: "cinema", label: "Cinema", path: "/cinema/", cols: ["screen"] },
   { key: "photocard", label: "Photocard", path: "/photocard/", cols: ["photocards"] },
-  { key: "games", label: "Giochi", path: "/giochi/", cols: ["memory", "quiz", "persona"] },
-  { key: "world", label: "Il mondo di LYKYOU", path: "/mondo/", cols: [] },
+  { key: "games", label: "Giochi", path: "/games/", cols: ["memory", "quiz", "persona"] },
+  { key: "world", label: "Il mondo di LYKYOU", path: "/world/", cols: [] },
 ];
 
-// Blocchi della home senza una pagina propria (spec §50, R-3D-4): stesso interruttore, nessun indirizzo da togliere.
+// Home blocks without a page of their own (spec §50, R-3D-4): same switch, no address to remove.
 export const HOME_BLOCKS = [{ key: "lykyou3d", label: "LYKYOU in 3D (blocco della home)" }];
 
-// Sezioni nuove che restano spente finché non le si accende dal pannello (spec §51, R-MON-3).
-const SPENTE = new Set(["world"]);
+// New sections that stay off until switched on from the panel (spec §51, R-MON-3).
+const OFF_BY_DEFAULT = new Set(["world"]);
 
-/** Una sezione è accesa se non è stata spenta esplicitamente (i siti esistenti restano come sono). */
-export const isOn = (settings, key) => (SPENTE.has(key) ? settings?.sections?.[key] === true : settings?.sections?.[key] !== false);
+/** A section is on unless explicitly switched off (existing sites stay as they are). */
+export const isOn = (settings, key) => (OFF_BY_DEFAULT.has(key) ? settings?.sections?.[key] === true : settings?.sections?.[key] !== false);
 
-/** Come isOn, ma in locale mostra anche le sezioni ancora in prova. */
-export const siVede = (settings, key) => isOn(settings, key) || (import.meta.env.DEV && SPENTE.has(key));
+/** Like isOn, but locally it also shows the sections still being tried out. */
+export const isShown = (settings, key) => isOn(settings, key) || (import.meta.env.DEV && OFF_BY_DEFAULT.has(key));
 
-/** Sezione a cui appartiene un percorso (senza /en), o undefined. */
+/** Section a path belongs to (without /en), or undefined. */
 export const sectionOf = (path) => SITE_SECTIONS.find((s) => path.startsWith(s.path));

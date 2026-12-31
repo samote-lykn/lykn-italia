@@ -1,12 +1,13 @@
 import { defineConfig } from "astro/config";
-// .env (valori di Firebase) va letto prima di site.config.mjs: questo file e il passaggio finale della build girano fuori da Vite
+// .env (Firebase values) must be read before site.config.mjs: this file and the last build step run outside Vite
 try { process.loadEnvFile(); } catch {}
 const { CONFIG } = await import("./site.config.mjs");
 import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { newPath, writeOldAddresses } from "./src/lib/old-addresses.js";
 
-// §28 R-SEZ-3: le pagine di una sezione spenta dal pannello non vengono pubblicate.
-// Scrivendo l'indirizzo a mano si arriva alla pagina 404.
+// §28 R-SEZ-3: the pages of a section switched off in the panel are not published.
+// Typing the address by hand leads to the 404 page.
 const sectionsOff = {
   name: "sections-off",
   hooks: {
@@ -17,15 +18,25 @@ const sectionsOff = {
       const root = fileURLToPath(dir);
       for (const s of SITE_SECTIONS.filter((x) => !isOn(settings, x.key))) {
         for (const p of [s.path, "/en" + s.path]) await rm(root + p.slice(1), { recursive: true, force: true });
-        // §42 R-DIA-11: senza la sezione Eventi non c'è nemmeno il calendario da seguire
-        if (s.key === "events") for (const p of ["calendario.ics", "en/calendario.ics"]) await rm(root + p, { force: true });
-        logger.info(`sezione spenta, pagine tolte: ${s.path}`);
+        // §42 R-DIA-11: without the Events section there is no calendar to follow either
+        if (s.key === "events") for (const p of ["calendar.ics", "en/calendar.ics"]) await rm(root + p, { force: true });
+        logger.info(`section off, pages removed: ${s.path}`);
       }
     },
   },
 };
 
-// Barra per lasciare note a Claude Code sulla pagina: solo con "npm run dev", mai nella build.
+// The Italian addresses used before the rename. It runs after sectionsOff, so a section switched off gets no old address either.
+const oldAddresses = {
+  name: "old-addresses",
+  hooks: {
+    "astro:build:done": async ({ dir, logger }) => {
+      logger.info(`old addresses redirected: ${await writeOldAddresses(fileURLToPath(dir), CONFIG)}`);
+    },
+  },
+};
+
+// Toolbar to leave notes for Claude Code on the page: only with "npm run dev", never in the build.
 const agentationDev = {
   name: "agentation-dev",
   hooks: {
@@ -37,12 +48,12 @@ const agentationDev = {
   },
 };
 
-// In sviluppo Astro mostra una sua pagina "404: Not Found" fuori da /lykn-italia/ o senza la "/" finale.
-// Qui si fa come online: la radice porta alla home, manca la "/" → si aggiunge, il resto → la nostra pagina 404.
-const pagina404Dev = {
-  name: "pagina-404-dev",
+// In development Astro shows its own "404: Not Found" page outside /lykn-italia/ or without the final "/".
+// Here we do as online: the root leads home, a missing "/" is added, everything else → our 404 page.
+const page404Dev = {
+  name: "page-404-dev",
   apply: "serve",
-  enforce: "post", // Astro mette i suoi controlli in cima alla fila: il nostro va aggiunto dopo, davanti ai suoi
+  enforce: "post", // Astro puts its checks at the head of the queue: ours is added later, ahead of them
   configureServer: (server) => () => {
     const base = CONFIG.base;
     const handle = (req, res, next) => {
@@ -53,6 +64,8 @@ const pagina404Dev = {
       if (path === "/" || path + "/" === base) return go(base);
       if (!path.startsWith(base)) return go(base + "404/");
       if (!path.endsWith("/")) return go(path + "/");
+      const moved = newPath(path.slice(base.length));
+      if (moved) return go(base + moved);
       next();
     };
     server.middlewares.stack.unshift({ route: "", handle });
@@ -63,9 +76,9 @@ export default defineConfig({
   site: CONFIG.siteUrl,
   base: CONFIG.base,
   trailingSlash: "always",
-  integrations: [sectionsOff, agentationDev],
-  vite: { plugins: [pagina404Dev] },
+  integrations: [sectionsOff, oldAddresses, agentationDev],
+  vite: { plugins: [page404Dev] },
   build: { format: "directory" },
-  // Sito in italiano e inglese (spec §18): italiano all'indirizzo principale, inglese sotto /en/.
+  // Site in Italian and English (spec §18): Italian at the main address, English under /en/.
   i18n: { locales: ["it", "en"], defaultLocale: "it", routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false } },
 });

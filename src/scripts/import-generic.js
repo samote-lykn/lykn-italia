@@ -1,6 +1,6 @@
-// Import da Excel per le liste senza un import dedicato (spec §37 R-MASS-9…12): Video, News, Biografia,
-// Timeline, Premi, Cinema, Photocard. Le colonne sono i campi della sezione; restano fuori i campi a più righe
-// con una schermata loro (cast, piattaforme, card, immagini, blocchi) e i campi SEO. Tutto nel browser.
+// Excel import for the lists without a dedicated one (spec §37 R-MASS-9…12): Videos, News, Biography,
+// Timeline, Awards, Cinema, Photocards. The columns are the section's fields; multi-row fields with a
+// screen of their own (cast, platforms, cards, images, blocks) and SEO fields are left out. All in the browser.
 import { CONFIG } from "../../site.config.mjs";
 import { esc } from "../lib/util.js";
 import { bt } from "./admin-icons.js";
@@ -9,10 +9,10 @@ import { lib, norm, readXlsx, parseCsv, parseDay } from "./import-events.js";
 const MAX_ROWS = 500;
 const SIMPLE = (t = "text") => ["text", "url", "textarea", "textarea-short", "number", "date", "datetime", "people"].includes(t) || t.startsWith("select:");
 const optsOf = (type) => type.slice(7).split("|").map((o) => o.split("="));
-// intestazione corta: il testo prima della parentesi ("Link (YouTube…)" → "Link")
+// short header: the text before the parenthesis ("Link (YouTube…)" → "Link")
 const shortLabel = (label) => label.replace(/^🇬🇧\s*(.*?) in inglese.*$/u, "$1 EN").replace(/\s*\(.*$/s, "").replace(/\s*\/.*$/, "").trim();
 
-// "Già presente" (R-MASS-11)
+// "Already there" (R-MASS-11)
 const DUP = {
   videos: (d) => norm(d.url),
   posts: (d) => d.date && norm(d.title) + "|" + d.date.toISOString().slice(0, 10),
@@ -29,7 +29,7 @@ const DUP_TEXT = {
   memory: "Stessa foto già presente.", quiz: "Stessa domanda già presente.", persona: "Stessa domanda già presente.",
 };
 
-/** Colonne del modello: [intestazione, campo, obbligatoria, larghezza, spiegazione, tipo] */
+/** Template columns: [header, field, required, width, explanation, type] */
 export function columnsOf(section, people) {
   const seen = new Set();
   return section.fields.filter(([k, , t]) => SIMPLE(t) && !k.startsWith("seo")).map(([k, label, type = "text", req]) => {

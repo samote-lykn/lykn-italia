@@ -1,25 +1,25 @@
 ---
-// Photocard dei membri: in home con la prossima data di ognuno, nella Bio con il ruolo.
+// Member photocards: on the home page with everyone's next date, in the Bio with their role.
 import { u } from "../lib/seo.js";
 import { personColors } from "../lib/util.js";
 import { langOf, lp } from "../lib/i18n.js";
 interface Props { members: any[]; next?: Record<string, string>; toEvents?: boolean }
-// toEvents: con la sezione Bio spenta la carta porta agli eventi di quel membro
+// toEvents: with the Bio section off the card leads to that member's events
 const { members, next, toEvents = false } = Astro.props;
 import { CONFIG } from "../../site.config.mjs";
 const colors = personColors(CONFIG.people || [], members) as Record<string, string>;
 const lang = langOf(Astro);
-// senza foto: LYKYOU nel colore del membro (R-DOO-7); chi non ha un disegno suo usa quello neutro
-const DISEGNI = ["nut", "hong", "tui", "william", "lego"];
+// no photo: LYKYOU in the member's colour (R-DOO-7); whoever has no drawing of their own gets the neutral one
+const DRAWN = ["nut", "hong", "tui", "william", "lego"];
 ---
 <ul class="members x-fade">
   {members.map((m) => (
-    <li><a class="pc" href={u(lp(lang, toEvents ? `/eventi/?persone=${m.slug}` : `/bio/${m.slug}/`))} style={`--tint:${colors[m.slug] || "#5a9bf0"}`}>
-      <div class={m.imageUrl ? "foto" : "foto disegno"}>{m.imageUrl
+    <li><a class="pc" href={u(lp(lang, toEvents ? `/events/?people=${m.slug}` : `/bio/${m.slug}/`))} style={`--tint:${colors[m.slug] || "#5a9bf0"}`}>
+      <div class={m.imageUrl ? "photo" : "photo drawing"}>{m.imageUrl
         ? <img src={m.imageUrl} alt="" width="240" height="320" loading="lazy">
-        : <img src={u(`/img/doodle/membro-${DISEGNI.includes(m.slug) ? m.slug : "lykyou"}.webp`)} alt="" width="400" height="533" loading="lazy" decoding="async">}</div>
+        : <img src={u(`/img/doodle/member-${DRAWN.includes(m.slug) ? m.slug : "lykyou"}.webp`)} alt="" width="400" height="533" loading="lazy" decoding="async">}</div>
       <h3 translate="no">{m.title}</h3>
-      {next ? <p data-prossima={m.slug}>{next[m.slug]}</p> : m.role && <p>{m.role}</p>}
+      {next ? <p data-nextdate={m.slug}>{next[m.slug]}</p> : m.role && <p>{m.role}</p>}
     </a></li>
   ))}
 </ul>

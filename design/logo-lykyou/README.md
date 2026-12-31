@@ -1,17 +1,17 @@
-# LYKYOU come logo (specifica §46)
+# LYKYOU as a logo (spec §46)
 
-`lykyouLogo.ts` disegna quattro versioni, tutte 1080 × 1080 con sfondo trasparente. Usa la stessa testa di `../404/lykyou404.ts`.
+`lykyouLogo.ts` draws four versions, all 1080 × 1080 with a transparent background. It uses the same head as `../404/lykyou404.ts`.
 
-| Versione | Originale | Dove si usa (`public/`) |
+| Version | Original | Where it is used (`public/`) |
 |---|---|---|
-| `lykyouLogo` | `logo.png` | non usata, di riserva |
-| `lykyouLogoS`, linee spesse | `logo-piccolo.png` | non usata, di riserva |
-| `lykyouFlag` | `logo-italia.png` | `logo.webp` (caricamento), `logo-512.png`, `og-default.png` |
-| `lykyouFlagS`, linee spesse | `logo-italia-piccolo.png` | `logo-italia.webp` (header), `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` |
+| `lykyouLogo` | `logo.png` | not used, spare |
+| `lykyouLogoS`, thick lines | `logo-small.png` | not used, spare |
+| `lykyouFlag` | `logo-italia.png` | `logo.webp` (loading), `logo-512.png`, `og-default.png` |
+| `lykyouFlagS`, thick lines | `logo-italia-small.png` | `logo-italia.webp` (header), `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` |
 
-Per rifarlo serve un progetto di [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2, come per la 404.
-Copia `lykyouLogo.ts` e `lykyou404.ts` in `src/canvas-core/`. Per ogni versione serve anche un file che la avvia
-in `src/hosts/`, come `../404/page-lykyou404.ts`, e, per le tre diverse da `lykyouLogo`, un file con il suo nome
-in `src/canvas-core/` che la riesporta (`export { lykyouFlagS } from "./lykyouLogo";`). Poi:
+To make them again you need an [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2 project, as for the 404.
+Copy `lykyouLogo.ts` and `lykyou404.ts` into `src/canvas-core/`. Each version also needs a file that starts it
+in `src/hosts/`, like `../404/page-lykyou404.ts`, and, for the three other than `lykyouLogo`, a file with its name
+in `src/canvas-core/` that re-exports it (`export { lykyouFlagS } from "./lykyouLogo";`). Then:
 
-    node tools/still.mjs lykyouFlagS --out out/logo-italia-piccolo.png
+    node tools/still.mjs lykyouFlagS --out out/logo-italia-small.png

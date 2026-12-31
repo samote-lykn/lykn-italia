@@ -14,8 +14,8 @@
 } }
 </script>
 <style>
-  :root { --abisso: #04080A; --ghiaccio: #8FE3E8; --testo: #EEF6F7; --muto: #9FB3B7; --display: "Unbounded", "Arial Black", sans-serif; }
-  html, body { margin: 0; height: 100%; background: var(--abisso); color: var(--testo); overflow: hidden; color-scheme: dark; }
+  :root { --abyss: #04080A; --ice: #8FE3E8; --text: #EEF6F7; --muted: #9FB3B7; --display: "Unbounded", "Arial Black", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--abyss); color: var(--text); overflow: hidden; color-scheme: dark; }
   .hero { position: relative; height: 100vh; cursor: crosshair; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   canvas.confetti { pointer-events: none; }
@@ -23,9 +23,9 @@
     background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #fff 0, rgba(200,184,255,.55) 20%, rgba(143,227,232,.12) 50%, transparent 75%); }
   .hint { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; z-index: 2; cursor: pointer;
     background: none; border: 1px solid rgba(190,235,240,.25); border-radius: 99px; padding: 10px 20px;
-    font: 400 .7rem var(--display); letter-spacing: .32em; text-transform: uppercase; color: var(--muto); animation: pulse 2.2s ease-in-out infinite; }
-  .hint:focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 3px; }
-  @keyframes pulse { 50% { color: var(--testo); border-color: var(--ghiaccio) } }
+    font: 400 .7rem var(--display); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); animation: pulse 2.2s ease-in-out infinite; }
+  .hint:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+  @keyframes pulse { 50% { color: var(--text); border-color: var(--ice) } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .err { position: absolute; inset: 0; display: grid; place-content: center; font-family: var(--display); }
   @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
@@ -53,7 +53,7 @@ const hint = document.querySelector(".hint");
 const flashEl = document.querySelector(".flash");
 const confetti = new Confetti(document.querySelector("canvas.confetti"));
 
-/* ---------- renderer, camera, luci ---------- */
+/* ---------- renderer, camera, lights ---------- */
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas: document.querySelector("canvas.gl"), antialias: true, powerPreference: "high-performance" });
@@ -71,7 +71,7 @@ const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 10
 camera.position.set(0, 0, 7);
 const CAM_Z = 7, TITLE_Z = -2.6;
 
-// Ambiente "da palco" per i riflessi: pannelli luminosi rosa, lilla, ghiaccio.
+// "Stage" environment for the reflections: glowing pink, lilac and ice panels.
 const pmrem = new THREE.PMREMGenerator(renderer);
 const env = new THREE.Scene();
 env.background = new THREE.Color(0x03070a);
@@ -92,7 +92,7 @@ const lights = [[0xff8fd8, -3.5, 2.2], [0xc8b8ff, 3.5, 1.6], [0x8fe3e8, 0, -2.8]
 const impactLight = new THREE.PointLight(0xffffff, 0, 9, 2);
 scene.add(impactLight);
 
-/* ---------- fondale con il titolo ---------- */
+/* ---------- backdrop with the title ---------- */
 const titleCanvas = document.createElement("canvas");
 const titleTex = new THREE.CanvasTexture(titleCanvas);
 titleTex.colorSpace = THREE.SRGBColorSpace;
@@ -100,7 +100,7 @@ const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBas
 backdrop.position.z = TITLE_Z;
 scene.add(backdrop);
 
-// qualche luce sfocata che si muove davanti al fondale
+// a few blurred lights moving in front of the backdrop
 const bokehTex = (() => {
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -115,7 +115,7 @@ for (let i = 0; i < 18; i++) {
   s.position.z = -1.8; scene.add(s); bokeh.push(s);
 }
 
-/* ---------- vetro ---------- */
+/* ---------- glass ---------- */
 const glassMat = new THREE.MeshPhysicalMaterial({
   color: 0xf2fdff, metalness: 0, roughness: 0.18, transmission: 1, thickness: 0.4, ior: 1.5,
   iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 640],
@@ -125,7 +125,7 @@ const glassMat = new THREE.MeshPhysicalMaterial({
 let paneW = 1, paneH = 1;
 const pane = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.06), glassMat);
 scene.add(pane);
-// filo luminoso sui bordi delle schegge (con il bloom diventa il bagliore del vetro tagliato)
+// bright line on the shard edges (bloom turns it into the glow of cut glass)
 const edgeMat = new THREE.LineBasicMaterial({ color: 0xc8f6fa, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
 const shards = new THREE.Group();
 scene.add(shards);
@@ -145,15 +145,15 @@ async function layout() {
   titleTex.needsUpdate = true;
 }
 
-/* ---------- post-produzione: bagliore sui bordi del vetro ---------- */
+/* ---------- post-processing: glow on the glass edges ---------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.5, 0.88);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-/* ---------- frattura ---------- */
-const S = 100; // la frattura lavora in "centesimi di unità"
+/* ---------- fracture ---------- */
+const S = 100; // the fracture works in "hundredths of a unit"
 let state = "whole"; // whole | breaking | broken | rewinding
 let tBreak = 0, impact = new THREE.Vector3(), rewindStart = 0;
 
@@ -247,14 +247,14 @@ hint.addEventListener("click", () => {
 const mouse = new THREE.Vector2(), mouseT = new THREE.Vector2();
 hero.addEventListener("pointermove", (e) => mouseT.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight));
 
-/* ---------- animazione ---------- */
+/* ---------- animation ---------- */
 const clock = new THREE.Clock();
 let shake = 0;
 const G = new THREE.Vector3(0, -2.6, 0);
 const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3();
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-// rallentatore: impatto a velocità piena, poi "bullet time", poi di nuovo normale
+// slow motion: impact at full speed, then "bullet time", then normal again
 function timeScale(t) {
   if (t < 0.42) return 1;
   if (t < 1.5) return 0.2;
@@ -273,7 +273,7 @@ function update(dt, t) {
   lights.forEach((l, i) => { l.position.x = Math.sin(t * 0.3 + i * 2.1) * 4; l.position.y = Math.cos(t * 0.23 + i) * 2.5; });
   for (const s of bokeh) { const u = s.userData; s.position.x = u.x + Math.sin(t * u.sp + u.ph) * 0.6; s.position.y = u.y + Math.cos(t * u.sp * 0.8 + u.ph) * 0.4; }
 
-  // vetro smerigliato da intero, limpido quando è rotto
+  // frosted glass when whole, clear when broken
   const targetRough = state === "whole" ? 0.18 : 0.05;
   glassMat.roughness += (targetRough - glassMat.roughness) * Math.min(1, dt * 4);
 
@@ -283,7 +283,7 @@ function update(dt, t) {
     for (const m of shards.children) {
       const u = m.userData;
       if (!u.live) continue;
-      if (tb < 0.33) { // crepa: le schegge si staccano appena
+      if (tb < 0.33) { // crack: the shards barely part
         m.position.z = u.home.z + Math.sin(u.dist * 40) * 0.02 * Math.min(1, tb / 0.1);
         continue;
       }
@@ -343,7 +343,7 @@ let rt;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(async () => { await layout(); if (reduceMotion) composer.render(); }, 150); });
 
 if (reduceMotion) {
-  // nessuna animazione: vetro limpido, titolo leggibile
+  // no animation: clear glass, readable title
   glassMat.roughness = 0.05; pane.visible = false; hint.hidden = true;
   composer.render();
 } else {

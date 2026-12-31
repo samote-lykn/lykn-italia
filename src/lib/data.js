@@ -1,5 +1,5 @@
-// Dati letti DURANTE LA BUILD (in Node, non nel browser) tramite l'API REST di Firestore.
-// Le collezioni pubbliche sono leggibili senza chiavi segrete (vedi firestore.rules).
+// Data read DURING THE BUILD (in Node, not in the browser) through the Firestore REST API.
+// Public collections can be read without secret keys (see firestore.rules).
 import { CONFIG, DEMO_MODE } from "../../site.config.mjs";
 import { DEMO } from "./demo.js";
 import { slugify, eventSlug } from "./util.js";
@@ -21,7 +21,7 @@ function parseValue(v) {
 }
 const parseDoc = (d) => ({
   id: d.name.split("/").pop(),
-  ...(d.createTime && { createdAt: new Date(d.createTime) }), // §42 R-DIA-10: quando è stato aggiunto (il campo createdAt, se c'è, vince: §43 R-AGG-10)
+  ...(d.createTime && { createdAt: new Date(d.createTime) }), // §42 R-DIA-10: when it was added (the createdAt field, if there, wins: §43 R-AGG-10)
   ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, parseValue(v)])),
 });
 
@@ -31,7 +31,7 @@ async function fetchCollection(col) {
   do {
     const url = `${API}/${col}?pageSize=300&key=${CONFIG.firebase.apiKey}${token ? `&pageToken=${token}` : ""}`;
     const res = await fetch(url, { headers: await appCheckHeaders(CONFIG.firebase) });
-    // §28 R-SEZ-4: le raccolte di una sezione spenta non si leggono dall'esterno: per il sito sono vuote
+    // §28 R-SEZ-4: the collections of a section switched off can't be read from outside: for the site they are empty
     if (res.status === 403) return [];
     if (!res.ok) throw new Error(`Firestore ${col}: HTTP ${res.status} ${await res.text()}`);
     const json = await res.json();
@@ -43,7 +43,7 @@ async function fetchCollection(col) {
 
 const cache = new Map();
 const raw = (col) => (DEMO_MODE ? Promise.resolve(structuredClone(DEMO[col] || [])) : fetchCollection(col));
-// §28 R-SEZ-2: i contenuti di una sezione spenta non compaiono da nessuna parte (anche in demo)
+// §28 R-SEZ-2: the content of a section switched off shows nowhere (in demo too)
 const SECTION_OF_COL = Object.fromEntries(SITE_SECTIONS.flatMap((s) => s.cols.map((c) => [c, s.key])));
 function load(col) {
   if (!cache.has(col)) {
@@ -55,7 +55,7 @@ function load(col) {
   return cache.get(col);
 }
 
-/** Garantisce uno slug unico per ogni documento (per i dati creati prima della v1.1). */
+/** Makes sure every document has a unique slug (for data created before v1.1). */
 function withSlugs(items, make) {
   const seen = new Set();
   return items.map((x) => {
@@ -92,15 +92,15 @@ export async function getTimeline() {
 export async function getAwards() {
   return (await load("awards")).sort((a, b) => (b.year || 0) - (a.year || 0) || (a.result === "won" ? -1 : 1));
 }
-/** Cinema (spec §27.1): dal più recente. */
+/** Cinema (spec §27.1): most recent first. */
 export async function getScreen() {
   return (await load("screen")).filter((x) => x.date && (x.cast || []).length).sort(by("date", -1));
 }
-/** Photocard (spec §27.2): edizioni dalla più recente. */
+/** Photocards (spec §27.2): editions, most recent first. */
 export async function getPhotocards() {
   return (await load("photocards")).sort((a, b) => (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(String(b.title)));
 }
-/** Giochi (spec §38): foto del Memory, domande del quiz e del test "Che membro sei?". */
+/** Games (spec §38): Memory photos, questions of the quiz and of the "Che membro sei?" test. */
 export async function getGames() {
   const [memory, quiz, persona] = await Promise.all([load("memory"), load("quiz"), load("persona")]);
   return { memory: memory.filter((m) => m.imageUrl && m.person), quiz, persona: persona.sort((a, b) => (a.order ?? 99) - (b.order ?? 99)) };
@@ -109,7 +109,7 @@ export async function getMeta() {
   return (await load("settings")).find((s) => s.id === "meta") || {};
 }
 
-/** Inizio di oggi, ora italiana (la build gira con TZ=Europe/Rome). */
+/** Start of today, Italian time (the build runs with TZ=Europe/Rome). */
 export function startOfToday() {
   const d = new Date();
   d.setHours(0, 0, 0, 0);

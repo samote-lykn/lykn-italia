@@ -19,9 +19,9 @@ const p = L(Astro.props.p, lang);
 const path = `/bio/${p.slug}/`;
 const isMember = p.type === "member";
 const [pages, events, timeline, awards, screen, settings] = await Promise.all([getPages(), getEvents(), getTimeline(), getAwards(), getScreen(), getSettings()]);
-// id della persona nel calendario e nei premi = slug della pagina del membro (come per i colori)
+// the person's id in calendar and awards = slug of the member's page (as for the colours)
 const person = isMember ? Astro.props.p.slug : undefined;
-// R-CIN-5: serie e film del membro (solo con la sezione Cinema accesa, R-SEZ-2)
+// R-CIN-5: the member's series and films (only with the Cinema section on, R-SEZ-2)
 const films = isMember && isOn(settings, "cinema") ? screen.filter((x) => (x.cast || []).some((c: any) => c.person === Astro.props.p.slug)) : [];
 const social = isMember ? memberChannels(Astro.props.p) : [];
 const ld = isMember

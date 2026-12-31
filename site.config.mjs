@@ -1,46 +1,46 @@
 // ============================================================
-//  CONFIGURAZIONE DEL SITO — è l'unico file da modificare
+//  SITE CONFIGURATION — the only file to edit
 // ============================================================
 //
-// La config Firebase NON è un segreto: è pensata per stare nel codice
-// del browser. La sicurezza la fanno le regole in firestore.rules.
+// The Firebase config is NOT a secret: it is meant to live in the
+// browser code. Security comes from the rules in firestore.rules.
 //
-// Finché manca PUBLIC_FIREBASE_API_KEY in .env, il sito viene generato in
-// MODALITÀ DEMO con dati finti.
+// While PUBLIC_FIREBASE_API_KEY is missing in .env, the site is built in
+// DEMO MODE with made-up data.
 
-// Valori di Firebase: sul computer vengono dal file .env (vedi .env.example),
-// nella pubblicazione dalle "Variables" del repository GitHub (Settings → Secrets and variables → Actions).
-// Nel codice del browser Astro inserisce solo le variabili che iniziano con PUBLIC_.
+// Firebase values: on your computer they come from .env (see .env.example),
+// when publishing from the "Variables" of the GitHub repository (Settings → Secrets and variables → Actions).
+// In the browser code Astro includes only the variables that start with PUBLIC_.
 const E = import.meta.env ?? (typeof process !== "undefined" ? process.env : {});
-// In alternativa alle sei variabili separate: PUBLIC_FIREBASE_CONFIG con tutto l'oggetto firebaseConfig su una riga,
-// come JSON oppure copiato così com'è dalla console ({ apiKey: "…", authDomain: "…", … }).
+// Instead of the six separate variables: PUBLIC_FIREBASE_CONFIG with the whole firebaseConfig object on one line,
+// as JSON or copied as it is from the console ({ apiKey: "…", authDomain: "…", … }).
 const FB = (() => {
   const raw = (E.PUBLIC_FIREBASE_CONFIG || "").trim();
   if (!raw) return {};
   try {
     return JSON.parse(raw);
   } catch {
-    try { // oggetto JavaScript: chiavi senza virgolette, apici singoli, virgola finale
+    try { // JavaScript object: unquoted keys, single quotes, trailing comma
       return JSON.parse(raw.replace(/;\s*$/, "").replace(/'/g, '"').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":').replace(/,\s*}/g, "}"));
     } catch {
-      console.warn("PUBLIC_FIREBASE_CONFIG non è leggibile: controlla che sia l'oggetto firebaseConfig su una riga.");
+      console.warn("PUBLIC_FIREBASE_CONFIG can't be read: check that it is the firebaseConfig object on one line.");
       return {};
     }
   }
 })();
 
 export const CONFIG = {
-  // Nome della band (compare come testo, mai con il logo ufficiale: R-FAN-2).
+  // Band name (shown as text, never with the official logo: R-FAN-2).
   bandName: "LYKN",
-  // Nome del fan site (D17).
+  // Fan site name (D17).
   siteName: "LYKN Italia",
-  // Motto della fanpage: in testata e nel footer.
+  // Fanpage motto: in the header and the footer.
   motto: ["Baby, Back in line.", "LYKN NEVER DIE!"],
-  // Persone che si possono segnare su un evento (filtro "Persone presenti", D23).
-  // "lykn" = tutto il gruppo: filtrando per un membro compaiono anche gli eventi del gruppo (D24).
+  // People who can be marked on an event ("Persone presenti" filter, D23).
+  // "lykn" = the whole group: filtering by a member also shows the group events (D24).
   people: [["lykn", "LYKN"], ["nut", "Nut"], ["hong", "Hong"], ["tui", "Tui"], ["william", "William"], ["lego", "Lego"]],
-  // Canali ufficiali (spec §20, R-V17-4..7). I campi "Canale ufficiale" del pannello, se compilati, hanno la precedenza.
-  // ATTENZIONE: gli account dei membri vengono da siti di fan: verificali (spunta blu) prima di pubblicare.
+  // Official channels (spec §20, R-V17-4..7). The panel's "Canale ufficiale" fields, when filled in, win.
+  // WARNING: the members' accounts come from fan sites: check them (blue tick) before publishing.
   official: {
     band: {
       x: "https://x.com/LYKNofficial",
@@ -57,34 +57,34 @@ export const CONFIG = {
       lego: { x: "https://x.com/realxlg", instagram: "https://www.instagram.com/le_tsgo_eating/", tiktok: "https://www.tiktok.com/@lgeat", spotify: "https://open.spotify.com/artist/3GSFe2yYu6yHS0hI1k4ElL" },
     },
   },
-  // Descrizione usata da Google e dalle anteprime social quando una pagina non ne ha una sua.
+  // Description used by Google and social previews when a page has none of its own.
   description: "Fan site italiano non ufficiale dei LYKN: date dei concerti, video, musica, biografia e bacheca dei fan.",
 
-  // Indirizzo del sito, senza "/" finale.
-  //  - con dominio personalizzato: siteUrl "https://nomeband.it", base "/"
-  //  - senza dominio:              siteUrl "https://UTENTE.github.io", base "/NOME-REPO/"
+  // Site address, without the final "/".
+  //  - with a custom domain:    siteUrl "https://bandname.com", base "/"
+  //  - without a domain:        siteUrl "https://USER.github.io", base "/REPO-NAME/"
   siteUrl: "https://samote-lykn.github.io",
   base: "/lykn-italia/",
 
-  // Repository GitHub "utente/nome-repo": serve al pulsante "Pubblica ora" del pannello.
+  // GitHub repository "user/repo-name": used by the panel's "Pubblica ora" button.
   githubRepo: "samote-lykn/lykn-italia",
 
   firebase: {
-    apiKey: FB.apiKey || E.PUBLIC_FIREBASE_API_KEY || "INSERISCI_API_KEY",
-    authDomain: FB.authDomain || E.PUBLIC_FIREBASE_AUTH_DOMAIN || "INSERISCI.firebaseapp.com",
-    projectId: FB.projectId || E.PUBLIC_FIREBASE_PROJECT_ID || "INSERISCI",
-    storageBucket: FB.storageBucket || E.PUBLIC_FIREBASE_STORAGE_BUCKET || "INSERISCI.appspot.com",
+    apiKey: FB.apiKey || E.PUBLIC_FIREBASE_API_KEY || "INSERT_API_KEY",
+    authDomain: FB.authDomain || E.PUBLIC_FIREBASE_AUTH_DOMAIN || "INSERT.firebaseapp.com",
+    projectId: FB.projectId || E.PUBLIC_FIREBASE_PROJECT_ID || "INSERT",
+    storageBucket: FB.storageBucket || E.PUBLIC_FIREBASE_STORAGE_BUCKET || "INSERT.appspot.com",
     messagingSenderId: FB.messagingSenderId || E.PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "000000000000",
-    appId: FB.appId || E.PUBLIC_FIREBASE_APP_ID || "INSERISCI_APP_ID",
+    appId: FB.appId || E.PUBLIC_FIREBASE_APP_ID || "INSERT_APP_ID",
   },
 
-  // §39 Firebase App Check con reCAPTCHA v3: chiave del SITO (pubblica). Vuota = App Check spento.
+  // §39 Firebase App Check with reCAPTCHA v3: SITE key (public). Empty = App Check off.
   appCheck: { siteKey: (E.PUBLIC_RECAPTCHA_SITE_KEY || "").trim() },
 
-  // Statistiche visite (gratis, senza cookie → niente banner GDPR).
+  // Visit statistics (free, no cookies → no GDPR banner).
   // provider: "goatcounter" | "cloudflare" | null
   analytics: { provider: "goatcounter", id: "lyknitalia" },
 
 };
 
-export const DEMO_MODE = CONFIG.firebase.apiKey.startsWith("INSERISCI");
+export const DEMO_MODE = CONFIG.firebase.apiKey.startsWith("INSERT");

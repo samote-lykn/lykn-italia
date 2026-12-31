@@ -1,11 +1,11 @@
 ---
-// Cartina dei fan (spec §19): i paesi si colorano nel browser leggendo un solo documento, stats/countries (R-MAP-5).
+// Fan map (spec §19): countries are coloured in the browser reading a single document, stats/countries (R-MAP-5).
 import { worldPaths, MAP_W, MAP_H } from "../lib/worldmap.js";
 import { langOf, T } from "../lib/i18n.js";
 const t = T(langOf(Astro));
 const paths = worldPaths();
 ---
-<section class="fanmap scheda" aria-labelledby="map-title" data-fanmap>
+<section class="fanmap panel" aria-labelledby="map-title" data-fanmap>
   <div class="fanmap-head">
     <div>
       <h2 id="map-title" set:html={t("map.title")} />

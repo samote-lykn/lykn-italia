@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Vuoto from "../components/Vuoto.astro";
+import Empty from "../components/Empty.astro";
 import Timeline from "../components/Timeline.astro";
 import { CONFIG } from "../../site.config.mjs";
 import { getReleases } from "../lib/data.js";
@@ -14,16 +14,16 @@ const t = T(lang);
 const [releases, settings] = await Promise.all([getReleases(), getSettings()]);
 const spotify = bandChannels(settings).find(([k]) => k === "spotify")?.[2];
 const spotifyTitle = t("music.spotify", { band: CONFIG.bandName });
-// Timeline delle uscite (spec §25.2, R-DISC-1/2, D57): dall'ultima in alto alla prima in fondo.
-// La card porta a Spotify (o YouTube); se ci sono entrambi compaiono due pulsanti.
+// Release timeline (spec §25.2, R-DISC-1/2, D57): from the latest at the top to the first at the bottom.
+// The card leads to Spotify (or YouTube); if both are there two buttons show.
 const PEOPLE: [string, string][] = CONFIG.people || [];
 const nameOf = (id: string) => PEOPLE.find(([k]) => k === id)?.[1] || id;
-// §36 R-SPOT-11: chip degli artisti presenti (LYKN e i membri con uscite soliste)
+// §36 R-SPOT-11: chips of the artists present (LYKN and the members with solo releases)
 const artists = PEOPLE.filter(([id]) => releases.some((r: any) => (r.artist || "lykn") === id));
 const month = new Intl.DateTimeFormat(LOCALE[lang], { month: "short", year: "numeric", timeZone: ROME });
 const items = releases.filter((r) => r.date).map((raw) => {
   const r = L(raw, lang);
-  const page = u(lp(lang, `/musica/${r.slug}/`));
+  const page = u(lp(lang, `/music/${r.slug}/`));
   const listen = r.spotifyUrl || r.youtubeUrl || r.otherUrl;
   const actions: [string, string, boolean?][] = [];
   if (r.spotifyUrl) actions.push([t("rel.listen", { p: "Spotify" }), r.spotifyUrl, true]);
@@ -37,7 +37,7 @@ const items = releases.filter((r) => r.date).map((raw) => {
   };
 });
 ---
-<Layout title={t("music.title")} description={t("music.desc", { band: CONFIG.bandName })} path="/musica/" jsonLd={[breadcrumbs([[t("music.title"), "/musica/"]], lang)]}>
+<Layout title={t("music.title")} description={t("music.desc", { band: CONFIG.bandName })} path="/music/" jsonLd={[breadcrumbs([[t("music.title"), "/music/"]], lang)]}>
   <h1>{t("music.title")}</h1>
   {spotify && (
     <section class="artist" aria-label={spotifyTitle}>
@@ -59,11 +59,11 @@ const items = releases.filter((r) => r.date).map((raw) => {
       <Timeline items={items} label={t("music.timeline")} level={3} />
       <p class="muted" data-none hidden>{t("music.noMatch")}</p>
     </section>
-  ) : <Vuoto text={t("music.none")} />}
+  ) : <Empty text={t("music.none")} />}
 </Layout>
 
 <script>
-  // §36 R-SPOT-11: filtro per artista; le card visibili riprendono l'alternanza sinistra/destra
+  // §36 R-SPOT-11: artist filter; the visible cards alternate left/right again
   import { T, pageLang } from "../lib/i18n.js";
   const t = T(pageLang());
   const bar = document.querySelector("[data-disc-filter]");

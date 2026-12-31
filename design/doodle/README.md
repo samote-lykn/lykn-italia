@@ -1,13 +1,13 @@
-# Stile doodle (specifica §47)
+# Doodle style (spec §47)
 
-- `lykyouDoodle.ts`: tutti i disegni e le cornici, fatti in codice. Usa le forme di `../404/lykyou404.ts`.
-- `immagini.mjs`: trasforma i PNG grandi nelle immagini leggere di `src/assets/doodle/` e `public/img/doodle/`.
-- `grana.mjs`: crea le macchie di acquerello che si ripetono (`src/assets/doodle/grana.webp`).
-- Le icone del menu sono in `src/lib/icons.js`, lo stile in `src/styles/doodle.css`.
+- `lykyouDoodle.ts`: all the drawings and frames, made in code. It uses the shapes of `../404/lykyou404.ts`.
+- `images.mjs`: turns the large PNGs into the light images of `src/assets/doodle/` and `public/img/doodle/`.
+- `grain.mjs`: makes the repeating watercolour stains (`src/assets/doodle/grain.webp`).
+- The menu icons are in `src/lib/icons.js`, the style in `src/styles/doodle.css`.
 
-Per rifare i disegni serve un progetto di [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2 (`scaffold.mjs`):
-copia i due file `.ts` in `src/canvas-core/`, crea per ogni disegno un file con il suo nome che lo riesporta, poi
+To make the drawings again you need an [anidoodle](https://github.com/alexgreensh/anidoodle) 0.10.2 project (`scaffold.mjs`):
+copy the two `.ts` files into `src/canvas-core/`, add for each drawing a file with its name that re-exports it, then
 
-    node tools/still.mjs stTesta --out png/stTesta.png --scale 2
+    node tools/still.mjs stHead --out png/stHead.png --scale 2
 
-e infine `node design/doodle/immagini.mjs png`.
+and finally `node design/doodle/images.mjs png`.

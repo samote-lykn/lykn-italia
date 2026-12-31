@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;900&display=swap" rel="stylesheet">
 <style>
-  :root { --abisso: #04080A; --ghiaccio: #8FE3E8; --testo: #EEF6F7; --muto: #9FB3B7; --display: "Unbounded", "Arial Black", sans-serif; }
-  html, body { margin: 0; height: 100%; background: var(--abisso); color: var(--testo); overflow: hidden; color-scheme: dark; }
+  :root { --abyss: #04080A; --ice: #8FE3E8; --text: #EEF6F7; --muted: #9FB3B7; --display: "Unbounded", "Arial Black", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--abyss); color: var(--text); overflow: hidden; color-scheme: dark; }
   .hero { position: relative; height: 100vh; cursor: crosshair; }
   .hero.shake { animation: shake .28s cubic-bezier(.36,.07,.19,.97); }
   @keyframes shake { 20% { translate: -7px 4px } 40% { translate: 6px -5px } 60% { translate: -4px 3px } 80% { translate: 2px -1px } }
@@ -17,9 +17,9 @@
   canvas.confetti { pointer-events: none; }
   .hint { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; z-index: 2; cursor: pointer;
     background: none; border: 1px solid rgba(190,235,240,.25); border-radius: 99px; padding: 10px 20px;
-    font: 400 .7rem var(--display); letter-spacing: .32em; text-transform: uppercase; color: var(--muto); animation: pulse 2.2s ease-in-out infinite; }
-  .hint:focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 3px; }
-  @keyframes pulse { 50% { color: var(--testo); border-color: var(--ghiaccio) } }
+    font: 400 .7rem var(--display); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); animation: pulse 2.2s ease-in-out infinite; }
+  .hint:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+  @keyframes pulse { 50% { color: var(--text); border-color: var(--ice) } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .err { position: absolute; inset: 0; display: grid; place-content: center; font-family: var(--display); }
   @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
@@ -38,11 +38,11 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform sampler2D uTex;
-uniform vec2 uImpact;     // punto colpito, coordinate 0..1
-uniform float uCrack;     // secondi dalla crepa (-1 = intatto)
-uniform float uShatter;   // secondi dalla rottura (-1 = no)
-uniform float uGlass;     // 0..1 presenza della lastra (si riforma dopo un reset)
-uniform float uFlash;     // lampo
+uniform vec2 uImpact;     // point hit, coordinates 0..1
+uniform float uCrack;     // seconds since the crack (-1 = intact)
+uniform float uShatter;   // seconds since the break (-1 = no)
+uniform float uGlass;     // 0..1 presence of the sheet (it forms again after a reset)
+uniform float uFlash;     // flash
 uniform vec2 uMouse;
 uniform float uSeed;
 out vec4 o;
@@ -53,7 +53,7 @@ float h21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx +
 vec2 h22(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
 float vnoise(float x) { float i = floor(x), f = fract(x); return mix(h11(i), h11(i + 1.), smoothstep(0., 1., f)); }
 
-// Luci del palco (bokeh) sullo sfondo verde-acqua scuro. blur = quanto sono sfocate.
+// Stage lights (bokeh) on the dark teal background. blur = how blurred they are.
 vec3 stage(vec2 uv, float blur) {
   float asp = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * asp, uv.y) + uMouse * .03;
@@ -71,12 +71,12 @@ vec3 stage(vec2 uv, float blur) {
   return col;
 }
 
-// Gocce sul vetro. xy = normale (per la rifrazione), z = maschera della goccia (lì il vetro è limpido).
+// Drops on the glass. xy = normal (for refraction), z = drop mask (there the glass is clear).
 vec3 rain(vec2 uv, float t) {
   float asp = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * asp, uv.y);
   vec2 n = vec2(0); float m = 0.;
-  // goccioline ferme che compaiono e svaniscono
+  // still droplets that appear and fade
   for (int L = 0; L < 2; L++) {
     float sc = L == 0 ? 22. : 38.;
     vec2 g = p * sc + float(L) * 13.1;
@@ -89,7 +89,7 @@ vec3 rain(vec2 uv, float t) {
     float k = smoothstep(r, r * .55, length(d));
     n += d / max(r, 1e-3) * k; m = max(m, k);
   }
-  // gocce grandi che scivolano lasciando una scia
+  // big drops that slide down leaving a trail
   float cw = .085;
   float col = floor(p.x / cw);
   float cr = h11(col * 13.7 + uSeed);
@@ -111,7 +111,7 @@ void main() {
   float asp = uRes.x / uRes.y;
   float t = uTime;
 
-  // --- crepe a ragnatela intorno al punto colpito ---
+  // --- cobweb cracks around the point hit ---
   vec2 v = vec2((uv.x - uImpact.x) * asp, uv.y - uImpact.y);
   float r = length(v);
   float ang = atan(v.y, v.x);
@@ -132,7 +132,7 @@ void main() {
   float line = smoothstep(lw, 0., edge) * cracked;
   float glow = exp(-edge * 260.) * cracked;
 
-  // --- caduta delle schegge ---
+  // --- falling shards ---
   float alive = 1.;
   vec2 fall = vec2(0);
   if (uShatter >= 0.) {
@@ -143,7 +143,7 @@ void main() {
   }
   float glass = alive * uGlass;
 
-  // --- rifrazione: gocce + inclinazione di ogni scheggia ---
+  // --- refraction: drops + tilt of each shard ---
   vec3 rn = rain(uv, t);
   vec2 tilt = (h22(cid + uSeed) - .5) * .018 * cracked;
   vec2 off = (rn.xy * .03 + tilt) * glass + fall * (1. - alive) * 0.;
@@ -159,7 +159,7 @@ void main() {
   vec4 tb = textureLod(uTex, su - vec2(ca, 0.) * dir.x, lod);
   col = col * (1. - tg.a) + vec3(tr.r, tg.g, tb.b);
 
-  // --- aspetto del vetro: tinta, riflesso che scorre, luci sulle gocce, bordi delle crepe ---
+  // --- glass look: tint, sliding reflection, lights on the drops, crack edges ---
   col = mix(col, col * vec3(.82, .95, 1.) + vec3(.015, .04, .05), glass * .7);
   float shade = (h21(cid * 2.1 + uSeed) - .5) * .14 * cracked * glass;
   col += shade;
@@ -171,9 +171,9 @@ void main() {
   col += (line * vec3(1.) * 1.3 + glow * vec3(.56, .89, .91) * .55) * glass * spark;
   col += vec3(1., .98, 1.) * smoothstep(.045, 0., r) * cracked * .8 * glass;
 
-  // lampo
+  // flash
   col += uFlash * vec3(.75, .82, 1.) * (.25 + .55 * exp(-r * 2.5));
-  // vignettatura
+  // vignette
   col *= .55 + .45 * smoothstep(1.25, .25, length((uv - .5) * vec2(asp * .7, 1.)));
   o = vec4(col, 1.);
 }
@@ -216,7 +216,7 @@ gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const U = {};
 for (const n of ["uRes", "uTime", "uTex", "uImpact", "uCrack", "uShatter", "uGlass", "uFlash", "uMouse", "uSeed"]) U[n] = gl.getUniformLocation(prog, n);
 
-// texture del titolo (cromato, con trasparenza)
+// title texture (chrome, with transparency)
 const tex = gl.createTexture();
 const titleCanvas = document.createElement("canvas");
 async function buildTexture() {
@@ -240,7 +240,7 @@ function resize() {
 let rt;
 addEventListener("resize", () => { resize(); clearTimeout(rt); rt = setTimeout(buildTexture, 150); });
 
-// stato della scena
+// scene state
 let state = "whole"; // whole | cracked | shattered
 let impact = [0.57, 0.56], crackAt = -1, shatterAt = -1, glassFrom = 0, glassTo = 1, glassAt = 0;
 let flash = 0, nextStorm = 6000, seed = Math.random() * 100;
@@ -282,7 +282,7 @@ function frame(ms) {
   const t = ms / 1000;
   mouse = mouse.map((m, i) => m + (mouseT[i] - m) * 0.06);
   flash *= Math.pow(0.02, dt);
-  // temporale: un lampo ogni tanto (mai più di uno ogni 5 s)
+  // storm: a flash now and then (never more than one every 5 s)
   if (ms > nextStorm) { if (canFlash()) flash = Math.max(flash, 0.55); nextStorm = ms + 7000 + Math.random() * 9000; }
   const g = glassFrom + (glassTo - glassFrom) * Math.min(1, (now() - glassAt) / 1.4);
 
@@ -303,7 +303,7 @@ function frame(ms) {
 resize();
 await buildTexture();
 if (reduceMotion) {
-  glassFrom = glassTo = 0.35; // vetro appena accennato, nessuna animazione
+  glassFrom = glassTo = 0.35; // barely visible glass, no animation
   hint.hidden = true;
   frame(performance.now());
   addEventListener("resize", () => setTimeout(() => frame(performance.now()), 200));
